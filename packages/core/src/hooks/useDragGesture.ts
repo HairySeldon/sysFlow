@@ -16,6 +16,9 @@ export function useDragGesture(
     startPosition: { x: number; y: number };
   } | null>(null);
 
+  const dragStateRef = useRef(dragState);
+  dragStateRef.current = dragState;
+
   const [hoveredContainerId, setHoveredContainerId] = useState<string | null>(null);
   const activeHoveredEntity = useRef<NodeEntity | ContainerEntity | null>(null);
   const activeHoveredEdge = useRef<EdgeEntity | null>(null);
@@ -116,13 +119,20 @@ export function useDragGesture(
     [graph, strategy, screenToWorld]
   );
 
-  const handlePointerMove = useCallback(
-    (e: React.PointerEvent) => {
-      if (!dragState) return;
+  const updateDragAtScreenPos = useCallback(
+    (clientX: number, clientY: number) => {
+      const currentDrag = dragStateRef.current;
+      if (!currentDrag) return;
 
-      const cursorWorld = screenToWorld(e.clientX, e.clientY);
-      const hoveredEntity = findEntityAtWorld(cursorWorld, dragState.draggedEntity.id);
-      const hoveredEdge = findEdgeNearWorld(cursorWorld, dragState.draggedEntity.id);
+      const cursorWorld = screenToWorld(clientX, clientY);
+      const hoveredEntity = findEntityAtWorld(
+        cursorWorld,
+        currentDrag.draggedEntity.id
+      );
+      const hoveredEdge = findEdgeNearWorld(
+        cursorWorld,
+        currentDrag.draggedEntity.id
+      );
 
       activeHoveredEntity.current = hoveredEntity;
       activeHoveredEdge.current = hoveredEdge;
@@ -135,13 +145,13 @@ export function useDragGesture(
 
       const ghostPos = strategy.onDragMove
         ? strategy.onDragMove({
-            draggedEntity: dragState.draggedEntity,
+            draggedEntity: currentDrag.draggedEntity,
             cursorWorld,
-            startWorldPos: dragState.startPosition,
+            startWorldPos: currentDrag.startPosition,
             hoveredEntity,
             hoveredEdge,
             graph,
-            layout
+            layout,
           })
         : cursorWorld;
 
@@ -149,7 +159,14 @@ export function useDragGesture(
         setDragState((prev) => (prev ? { ...prev, ghostPosition: ghostPos } : null));
       }
     },
-    [dragState, screenToWorld, strategy, graph, layout, findEntityAtWorld, findEdgeNearWorld]
+    [screenToWorld, strategy, graph, layout, findEntityAtWorld, findEdgeNearWorld]
+  );
+
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      updateDragAtScreenPos(e.clientX, e.clientY);
+    },
+    [updateDragAtScreenPos]
   );
 
   const handlePointerUp = useCallback(
@@ -187,6 +204,7 @@ export function useDragGesture(
     hoveredContainerId,
     handlePointerDown,
     handlePointerMove,
-    handlePointerUp
+    handlePointerUp,
+    updateDragAtScreenPos,
   };
 }

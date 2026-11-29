@@ -10,7 +10,8 @@ export declare function useCanvasTransform(containerRef: React.RefObject<HTMLDiv
     max: number;
 }): {
     transform: ViewportTransform;
-    setTransform: import('react').Dispatch<import('react').SetStateAction<ViewportTransform>>;
+    setTransform: (updater: ViewportTransform | ((prev: ViewportTransform) => ViewportTransform)) => void;
+    panBy: (dx: number, dy: number) => void;
     screenToWorld: (screenX: number, screenY: number) => {
         x: number;
         y: number;

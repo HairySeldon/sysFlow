@@ -21,5 +21,6 @@ export declare function useDragGesture(graph: LogicalGraph, layout: LayoutResult
     handlePointerDown: (entity: NodeEntity | ContainerEntity, e: React.PointerEvent) => void;
     handlePointerMove: (e: React.PointerEvent) => void;
     handlePointerUp: (e: React.PointerEvent) => void;
+    updateDragAtScreenPos: (clientX: number, clientY: number) => void;
 };
 //# sourceMappingURL=useDragGesture.d.ts.map

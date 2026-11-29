@@ -21,6 +21,7 @@ import { MeasureLayer } from './MeasureLayer';
 import { GraphEdgeLayer } from './GraphEdgeLayer';
 import { GraphNode } from './GraphNode';
 import { GraphContainer } from './GraphContainer';
+import { useEdgeAutoScroll } from '../hooks/useEdgeAutoScroll';
 
 // --- Theme Tokens & Converter ---
 export interface SysFlowThemeTokens {
@@ -130,6 +131,9 @@ export interface SysFlowCanvasProps {
   onNodeDelete?: (nodeId: ID) => void;
   onContainerDelete?: (containerId: ID) => void;
   onEdgeDelete?: (edgeId: ID) => void;
+  edgeScrollMode?: 'interaction' | 'always' | 'off';
+  edgeScrollThreshold?: number;
+  edgeScrollSpeed?: number;
 }
 
 interface DrawingSourceState {
@@ -177,6 +181,9 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
   onNodeDelete,
   onContainerDelete,
   onEdgeDelete,
+  edgeScrollMode = 'always',
+  edgeScrollThreshold = 48,
+  edgeScrollSpeed = 900,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const internalEngineRef = useRef<LayoutEngine | null>(null);
@@ -188,6 +195,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
 
   const {
     transform,
+    panBy,
     screenToWorld,
     onWheel,
     startPan,
@@ -265,6 +273,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
     handlePointerDown: onEntityPointerDown,
     handlePointerMove: onEntityPointerMove,
     handlePointerUp: onEntityPointerUp,
+    updateDragAtScreenPos, 
   } = useDragGesture(graph, layout, interactionStrategy, screenToWorld, onChange);
 
   const generateId = () => {
@@ -277,6 +286,97 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
       return v.toString(16);
     });
   };
+
+  const lastPointerScreenRef = useRef<{ x: number; y: number } | null>(null);
+  const interactionStartScreenRef = useRef<{ x: number; y: number } | null>(null);
+  const [hasMovedDuringInteraction, setHasMovedDuringInteraction] = useState(false);
+
+  const markInteractionStart = useCallback((clientX: number, clientY: number) => {
+    lastPointerScreenRef.current = { x: clientX, y: clientY };
+    interactionStartScreenRef.current = { x: clientX, y: clientY };
+    setHasMovedDuringInteraction(false);
+  }, []);
+
+  const checkInteractionMoved = useCallback(
+    (clientX: number, clientY: number) => {
+      lastPointerScreenRef.current = { x: clientX, y: clientY };
+      if (!hasMovedDuringInteraction && interactionStartScreenRef.current) {
+        const dist = Math.hypot(
+          clientX - interactionStartScreenRef.current.x,
+          clientY - interactionStartScreenRef.current.y
+        );
+        if (dist > 4) {
+          setHasMovedDuringInteraction(true);
+        }
+      }
+    },
+    [hasMovedDuringInteraction]
+  );
+
+  const isActiveInteraction =
+    (Boolean(dragState) && hasMovedDuringInteraction) ||
+    (Boolean(marqueeBox) && hasMovedDuringInteraction) ||
+    (Boolean(effectiveDrawingEdge && drawingSource && !portPrompt) &&
+      hasMovedDuringInteraction);
+
+  const isEdgeScrollEnabled =
+    edgeScrollMode === 'off' || isPanning.current || Boolean(portPrompt)
+      ? false
+      : edgeScrollMode === 'always'
+      ? true
+      : isActiveInteraction;
+
+  useEdgeAutoScroll({
+    containerRef,
+    enabled: isEdgeScrollEnabled,
+    pointerRef: lastPointerScreenRef,
+    panBy,
+    edgeThreshold: edgeScrollThreshold,
+    maxSpeed: edgeScrollSpeed,
+    onScrollTick: (pointer) => {
+      const worldPos = screenToWorld(pointer.x, pointer.y);
+
+      if (effectiveDrawingEdge && drawingSource) {
+        setDrawingCursorWorld(worldPos);
+      }
+
+      if (marqueeBox) {
+        setMarqueeBox((prev) =>
+          prev ? { ...prev, currentX: worldPos.x, currentY: worldPos.y } : null
+        );
+      }
+
+      if (!effectiveDrawingEdge && dragState) {
+        updateDragAtScreenPos(pointer.x, pointer.y);
+      }
+    },
+  });
+
+  useEffect(() => {
+    if (!dragState) return;
+
+    const handleWindowMove = (e: PointerEvent) => {
+      checkInteractionMoved(e.clientX, e.clientY);
+      if (!containerRef.current?.contains(e.target as Node)) {
+        updateDragAtScreenPos(e.clientX, e.clientY);
+      }
+    };
+
+    const handleWindowUp = (e: PointerEvent) => {
+      if (!containerRef.current?.contains(e.target as Node)) {
+        onEntityPointerUp(e as unknown as React.PointerEvent);
+      }
+      interactionStartScreenRef.current = null;
+      setHasMovedDuringInteraction(false);
+    };
+
+    window.addEventListener('pointermove', handleWindowMove);
+    window.addEventListener('pointerup', handleWindowUp);
+    return () => {
+      window.removeEventListener('pointermove', handleWindowMove);
+      window.removeEventListener('pointerup', handleWindowUp);
+    };
+  }, [dragState, checkInteractionMoved, updateDragAtScreenPos, onEntityPointerUp]);
 
   // Resolve candidate ports for a node based on mode (flow vs system) and layout direction
   const getCandidatePorts = useCallback(
@@ -449,6 +549,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
         if (candidates.length === 1) {
           setDrawingSource({ nodeId: node.id, portId: candidates[0].id });
           setDrawingCursorWorld(screenToWorld(clientX, clientY));
+          markInteractionStart(clientX, clientY)
         } else {
           setPortPrompt({
             role: 'source',
@@ -825,6 +926,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
 
       const worldPos = screenToWorld(e.clientX, e.clientY);
       marqueeStartScreenRef.current = { x: e.clientX, y: e.clientY };
+      markInteractionStart(e.clientX, e.clientY)
       setMarqueeBox({
         startX: worldPos.x,
         startY: worldPos.y,
@@ -839,6 +941,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
   };
 
   const handleCanvasPointerMove = (e: React.PointerEvent) => {
+    checkInteractionMoved(e.clientX, e.clientY)
     if (effectiveDrawingEdge && drawingSource) {
       setDrawingCursorWorld(screenToWorld(e.clientX, e.clientY));
     }
@@ -856,6 +959,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
   };
 
   const handleCanvasPointerUp = (e: React.PointerEvent) => {
+    interactionStartScreenRef.current = null; setHasMovedDuringInteraction(false);
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
@@ -966,6 +1070,11 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
       onPointerDown={handleCanvasPointerDown}
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
+      onPointerLeave={() => {
+        if (edgeScrollMode === 'always' && !dragState && !marqueeBox && !drawingSource) {
+          lastPointerScreenRef.current = null;
+        }
+      }}
       tabIndex={0}
     >
       <MeasureLayer

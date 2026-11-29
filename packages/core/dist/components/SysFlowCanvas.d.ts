@@ -75,6 +75,9 @@ export interface SysFlowCanvasProps {
     onNodeDelete?: (nodeId: ID) => void;
     onContainerDelete?: (containerId: ID) => void;
     onEdgeDelete?: (edgeId: ID) => void;
+    edgeScrollMode?: 'interaction' | 'always' | 'off';
+    edgeScrollThreshold?: number;
+    edgeScrollSpeed?: number;
 }
 export declare const SysFlowCanvas: React.FC<SysFlowCanvasProps>;
 //# sourceMappingURL=SysFlowCanvas.d.ts.map
