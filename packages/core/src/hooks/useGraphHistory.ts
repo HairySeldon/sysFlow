@@ -688,8 +688,22 @@ export function useGraphHistory(
   const pasteEntity = useCallback(() => {
     if (!clipboard) return;
     const base = clipboard.entity;
-    const newId = `${base.id}_copy_${Date.now().toString().slice(-4)}`;
-    const cloned = { ...base, id: newId, label: `${base.label} (Copy)` };
+    const newId = generateUUID(); // Ensure valid UUIDv4
+    
+    // Remap ports to the new entity ID
+    const newPorts = base.ports?.map((port) => ({
+      ...port,
+      id: port.id.includes('_') 
+        ? `${newId}_${port.id.split('_').slice(1).join('_')}`
+        : `${newId}_${port.id}`,
+    })) || [];
+
+    const cloned = { 
+      ...base, 
+      id: newId, 
+      label: base.label ? `${base.label} (Copy)` : '',
+      ports: newPorts,
+    };
 
     if ('collapsed' in cloned) {
       pushState({
