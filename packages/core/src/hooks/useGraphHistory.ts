@@ -688,32 +688,39 @@ export function useGraphHistory(
   const pasteEntity = useCallback(() => {
     if (!clipboard) return;
     const base = clipboard.entity;
-    const newId = generateUUID(); // Ensure valid UUIDv4
-    
-    // Remap ports to the new entity ID
-    const newPorts = base.ports?.map((port) => ({
-      ...port,
-      id: port.id.includes('_') 
-        ? `${newId}_${port.id.split('_').slice(1).join('_')}`
-        : `${newId}_${port.id}`,
-    })) || [];
+    const newId = generateUUID();
 
-    const cloned = { 
-      ...base, 
-      id: newId, 
-      label: base.label ? `${base.label} (Copy)` : '',
-      ports: newPorts,
-    };
+    if ('ports' in base) {
+      // TypeScript reliably narrows `base` to NodeEntity
+      const newPorts = (base.ports || []).map((port) => ({
+        ...port,
+        id: port.id.includes('_')
+          ? `${newId}_${port.id.split('_').slice(1).join('_')}`
+          : `${newId}_${port.id}`,
+      }));
 
-    if ('collapsed' in cloned) {
+      const clonedNode: NodeEntity = {
+        ...base,
+        id: newId,
+        label: base.label ? `${base.label} (Copy)` : '',
+        ports: newPorts,
+      };
+
       pushState({
         ...currentGraph,
-        containers: { ...currentGraph.containers, [newId]: cloned as ContainerEntity },
+        nodes: { ...currentGraph.nodes, [newId]: clonedNode },
       });
     } else {
+      // `base` is ContainerEntity
+      const clonedContainer: ContainerEntity = {
+        ...base,
+        id: newId,
+        label: base.label ? `${base.label} (Copy)` : '',
+      };
+
       pushState({
         ...currentGraph,
-        nodes: { ...currentGraph.nodes, [newId]: cloned as NodeEntity },
+        containers: { ...currentGraph.containers, [newId]: clonedContainer },
       });
     }
   }, [clipboard, currentGraph, pushState]);
