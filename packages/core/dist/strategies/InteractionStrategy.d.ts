@@ -3,6 +3,7 @@ import { LayoutResult } from '../layout/LayoutEngine';
 
 export interface DragContext {
     draggedEntity: NodeEntity | ContainerEntity;
+    selectedEntities?: (NodeEntity | ContainerEntity)[];
     cursorWorld: {
         x: number;
         y: number;

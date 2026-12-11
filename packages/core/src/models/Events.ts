@@ -12,6 +12,13 @@ export type GraphAction =
       };
     }
   | {
+     type: 'ENTITIES_REPARENT';
+      payload: {
+        entityIds: ID[];
+        newParentId: ID | null;
+      };
+    }
+  | {
       type: 'NODE_UPDATE';
       payload: {
         id: ID;

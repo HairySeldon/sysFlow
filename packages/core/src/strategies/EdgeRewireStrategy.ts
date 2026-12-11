@@ -15,7 +15,21 @@ export class EdgeRewireStrategy implements InteractionStrategy {
   }
 
   public onDragEnd(context: DragContext): GraphAction | null {
-    const { draggedEntity, hoveredEdge, hoveredEntity, cursorWorld, startWorldPos, graph } = context;
+    const {
+      draggedEntity,
+      selectedEntities,
+      hoveredEdge,
+      hoveredEntity,
+      cursorWorld,
+      startWorldPos,
+      graph,
+    } = context;
+
+    const entities =
+      selectedEntities && selectedEntities.length > 1
+        ? selectedEntities
+        : [draggedEntity];
+    const isMulti = entities.length > 1;
 
     const dragDist = Math.hypot(
       cursorWorld.x - startWorldPos.x,
@@ -24,20 +38,52 @@ export class EdgeRewireStrategy implements InteractionStrategy {
 
     // 1. Reparenting: Dropped explicitly onto another container
     if (hoveredEntity && graph.containers[hoveredEntity.id]) {
-      if (hoveredEntity.id !== draggedEntity.id && draggedEntity.parentId !== hoveredEntity.id) {
+      const reparentIds = entities
+        .filter((e) => e.id !== hoveredEntity.id && e.parentId !== hoveredEntity.id)
+        .map((e) => e.id);
+
+      if (reparentIds.length === 0) return null;
+
+      if (isMulti) {
         return {
-          type: 'ENTITY_REPARENT',
+          type: 'ENTITIES_REPARENT',
           payload: {
-            entityId: draggedEntity.id,
-            newParentId: hoveredEntity.id
-          }
+            entityIds: reparentIds,
+            newParentId: hoveredEntity.id,
+          },
         };
       }
-      return null;
+
+      return {
+        type: 'ENTITY_REPARENT',
+        payload: {
+          entityId: reparentIds[0],
+          newParentId: hoveredEntity.id,
+        },
+      };
     }
 
-    // 2. Drag Off Edge: Dropped onto empty canvas away from original position
+    // 2. Drag Off Edge / Unparent: Dropped onto empty canvas away from original position
     if (!hoveredEntity && !hoveredEdge) {
+      if (isMulti) {
+        if (dragDist >= this.dragOffThreshold) {
+          const unparentIds = entities
+            .filter((e) => e.parentId !== null && e.parentId !== undefined)
+            .map((e) => e.id);
+
+          if (unparentIds.length > 0) {
+            return {
+              type: 'ENTITIES_REPARENT',
+              payload: {
+                entityIds: unparentIds,
+                newParentId: null,
+              },
+            };
+          }
+        }
+        return null;
+      }
+
       const incomingEdges = Object.values(graph.edges).filter(
         (e) => e.targetId === draggedEntity.id
       );
@@ -57,14 +103,13 @@ export class EdgeRewireStrategy implements InteractionStrategy {
             payload: {
               nodeId: draggedEntity.id,
               incomingEdgeId: incomingEdges[0].id,
-              outgoingEdgeId: outgoingEdges[0].id
-            }
+              outgoingEdgeId: outgoingEdges[0].id,
+            },
           };
         }
       }
 
-      // FIX: Only unparent if explicitly dragged past dragOffThreshold!
-      // Prevents clicks, button taps, and micro-movements from dropping parenting.
+      // Only unparent if explicitly dragged past dragOffThreshold
       if (
         dragDist >= this.dragOffThreshold &&
         draggedEntity.parentId !== null &&
@@ -74,11 +119,16 @@ export class EdgeRewireStrategy implements InteractionStrategy {
           type: 'ENTITY_REPARENT',
           payload: {
             entityId: draggedEntity.id,
-            newParentId: null
-          }
+            newParentId: null,
+          },
         };
       }
 
+      return null;
+    }
+
+    // Edge rewiring only applies to single-node drags
+    if (isMulti) {
       return null;
     }
 
@@ -113,8 +163,8 @@ export class EdgeRewireStrategy implements InteractionStrategy {
           edgeId: hoveredEdge.id,
           newSourceId: hoveredEdge.sourceId,
           newTargetId: draggedEntity.id,
-          newTargetPortId: findTargetPort(draggedEntity)
-        }
+          newTargetPortId: findTargetPort(draggedEntity),
+        },
       };
     }
 
@@ -131,8 +181,8 @@ export class EdgeRewireStrategy implements InteractionStrategy {
             edgeId: incomingEdge.id,
             newSourceId: incomingEdge.sourceId,
             newTargetId: draggedEntity.id,
-            newTargetPortId: findTargetPort(draggedEntity)
-          }
+            newTargetPortId: findTargetPort(draggedEntity),
+          },
         };
       }
     }

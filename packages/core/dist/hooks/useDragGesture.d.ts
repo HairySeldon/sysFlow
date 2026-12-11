@@ -1,13 +1,14 @@
-import { NodeEntity, ContainerEntity, LogicalGraph, GraphAction } from '../models';
+import { ID, NodeEntity, ContainerEntity, LogicalGraph, GraphAction } from '../models';
 import { InteractionStrategy } from '../strategies/InteractionStrategy';
 import { LayoutResult } from '../layout/LayoutEngine';
 
 export declare function useDragGesture(graph: LogicalGraph, layout: LayoutResult, strategy: InteractionStrategy, screenToWorld: (x: number, y: number) => {
     x: number;
     y: number;
-}, onChange: (action: GraphAction) => void): {
+}, onChange: (action: GraphAction) => void, selectedIds?: ID[]): {
     dragState: {
         draggedEntity: NodeEntity | ContainerEntity;
+        draggedEntities: (NodeEntity | ContainerEntity)[];
         ghostPosition: {
             x: number;
             y: number;
@@ -22,5 +23,6 @@ export declare function useDragGesture(graph: LogicalGraph, layout: LayoutResult
     handlePointerMove: (e: React.PointerEvent) => void;
     handlePointerUp: (e: React.PointerEvent) => void;
     updateDragAtScreenPos: (clientX: number, clientY: number) => void;
+    consumeSuppressClick: () => boolean;
 };
 //# sourceMappingURL=useDragGesture.d.ts.map

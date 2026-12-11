@@ -273,8 +273,16 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
     handlePointerDown: onEntityPointerDown,
     handlePointerMove: onEntityPointerMove,
     handlePointerUp: onEntityPointerUp,
-    updateDragAtScreenPos, 
-  } = useDragGesture(graph, layout, interactionStrategy, screenToWorld, onChange);
+    updateDragAtScreenPos,
+    consumeSuppressClick,
+  } = useDragGesture(
+    graph,
+    layout,
+    interactionStrategy,
+    screenToWorld,
+    onChange,
+    selectedIds
+  );
 
   const generateId = () => {
     if (typeof crypto !== 'undefined' && crypto.randomUUID) {
@@ -1271,6 +1279,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
                 onMouseLeave={() => {}}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (consumeSuppressClick()) return;
                   if (effectiveDrawingEdge) {
                     handleDrawingNodeClick(node, e.clientX, e.clientY);
                     return;
@@ -1298,6 +1307,11 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
           >
             <div style={{ padding: '8px 12px', fontWeight: 600 }}>
               {dragState.draggedEntity.label}
+              {dragState.draggedEntities.length > 1 && (
+                <span style={{ marginLeft: 8, opacity: 0.75, fontSize: '0.85em' }}>
+                  +{dragState.draggedEntities.length - 1} more
+                </span>
+              )}
             </div>
           </div>
         )}

@@ -256,6 +256,37 @@ export function useGraphHistory(
           next.containers[entityId] = { ...next.containers[entityId], parentId: newParentId };
         }
         pushState(next);
+      } else if (action.type === 'ENTITIES_REPARENT') {
+        const { entityIds, newParentId } = action.payload;
+        if (!entityIds || entityIds.length === 0) return;
+
+        const nextNodes = { ...prev.nodes };
+        const nextContainers = { ...prev.containers };
+        let changed = false;
+
+        for (const entityId of entityIds) {
+          if (nextNodes[entityId] && nextNodes[entityId].parentId !== newParentId) {
+            nextNodes[entityId] = { ...nextNodes[entityId], parentId: newParentId };
+            changed = true;
+          } else if (
+            nextContainers[entityId] &&
+            nextContainers[entityId].parentId !== newParentId
+          ) {
+            nextContainers[entityId] = {
+              ...nextContainers[entityId],
+              parentId: newParentId,
+            };
+            changed = true;
+          }
+        }
+
+        if (changed) {
+          pushState({
+            ...prev,
+            nodes: nextNodes,
+            containers: nextContainers,
+          });
+        }
       } else if (action.type === 'EDGE_SPLIT_INSERT_NODE') {
         const { edge, direction, suggestedNewNodeId, suggestedNewEdge1Id, suggestedNewEdge2Id } =
           action.payload;

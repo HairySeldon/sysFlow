@@ -8,16 +8,22 @@ export function useDragGesture(
   layout: LayoutResult,
   strategy: InteractionStrategy,
   screenToWorld: (x: number, y: number) => { x: number; y: number },
-  onChange: (action: GraphAction) => void
+  onChange: (action: GraphAction) => void,
+  selectedIds: ID[] = []
 ) {
   const [dragState, setDragState] = useState<{
     draggedEntity: NodeEntity | ContainerEntity;
+    draggedEntities: (NodeEntity | ContainerEntity)[];
     ghostPosition: { x: number; y: number };
     startPosition: { x: number; y: number };
   } | null>(null);
 
   const dragStateRef = useRef(dragState);
   dragStateRef.current = dragState;
+
+  const startScreenPosRef = useRef<{ x: number; y: number } | null>(null);
+  const didDragMoveRef = useRef(false);
+  const suppressNextClickRef = useRef(false);
 
   const [hoveredContainerId, setHoveredContainerId] = useState<string | null>(null);
   const activeHoveredEntity = useRef<NodeEntity | ContainerEntity | null>(null);
@@ -109,20 +115,44 @@ export function useDragGesture(
         return;
       }
 
+      const isMulti = selectedIds.length > 1 && selectedIds.includes(entity.id);
+      const draggedEntities = isMulti
+        ? selectedIds
+            .map((id): NodeEntity | ContainerEntity | undefined =>
+              graph.nodes[id] ?? graph.containers[id]
+            )
+            .filter((ent): ent is NodeEntity | ContainerEntity => Boolean(ent))
+        : [entity];
+
+      startScreenPosRef.current = { x: e.clientX, y: e.clientY };
+      didDragMoveRef.current = false;
+      suppressNextClickRef.current = false;
+
       const worldPos = screenToWorld(e.clientX, e.clientY);
       setDragState({
         draggedEntity: entity,
+        draggedEntities: draggedEntities.length > 0 ? draggedEntities : [entity],
         ghostPosition: worldPos,
-        startPosition: worldPos
+        startPosition: worldPos,
       });
     },
-    [graph, strategy, screenToWorld]
+    [graph, strategy, screenToWorld, selectedIds]
   );
 
-  const updateDragAtScreenPos = useCallback(
+const updateDragAtScreenPos = useCallback(
     (clientX: number, clientY: number) => {
       const currentDrag = dragStateRef.current;
       if (!currentDrag) return;
+
+      if (!didDragMoveRef.current && startScreenPosRef.current) {
+        const screenDist = Math.hypot(
+          clientX - startScreenPosRef.current.x,
+          clientY - startScreenPosRef.current.y
+        );
+        if (screenDist > 4) {
+          didDragMoveRef.current = true;
+        }
+      }
 
       const cursorWorld = screenToWorld(clientX, clientY);
       const hoveredEntity = findEntityAtWorld(
@@ -146,6 +176,7 @@ export function useDragGesture(
       const ghostPos = strategy.onDragMove
         ? strategy.onDragMove({
             draggedEntity: currentDrag.draggedEntity,
+            selectedEntities: currentDrag.draggedEntities,
             cursorWorld,
             startWorldPos: currentDrag.startPosition,
             hoveredEntity,
@@ -171,24 +202,42 @@ export function useDragGesture(
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent) => {
-      if (!dragState) return;
+      const currentDrag = dragStateRef.current;
+      if (!currentDrag) return;
+
+      if (didDragMoveRef.current) {
+        suppressNextClickRef.current = true;
+        window.setTimeout(() => {
+          suppressNextClickRef.current = false;
+        }, 0);
+      }
+      startScreenPosRef.current = null;
+      didDragMoveRef.current = false;
 
       const cursorWorld = screenToWorld(e.clientX, e.clientY);
-      const hoveredEntity = findEntityAtWorld(cursorWorld, dragState.draggedEntity.id);
-      const hoveredEdge = findEdgeNearWorld(cursorWorld, dragState.draggedEntity.id);
+      const hoveredEntity = findEntityAtWorld(cursorWorld, currentDrag.draggedEntity.id);
+      const hoveredEdge = findEdgeNearWorld(cursorWorld, currentDrag.draggedEntity.id);
 
       const action = strategy.onDragEnd({
-        draggedEntity: dragState.draggedEntity,
+        draggedEntity: currentDrag.draggedEntity,
+        selectedEntities: currentDrag.draggedEntities,
         cursorWorld,
-        startWorldPos: dragState.startPosition,
+        startWorldPos: currentDrag.startPosition,
         hoveredEntity,
         hoveredEdge,
         graph,
-        layout
+        layout,
       });
 
-      if (action) {
-        onChange(action);
+     try {
+        if (action) {
+          onChange(action);
+        }
+      } finally {
+        setDragState(null);
+        setHoveredContainerId(null);
+        activeHoveredEntity.current = null;
+        activeHoveredEdge.current = null;
       }
 
       setDragState(null);
@@ -196,8 +245,16 @@ export function useDragGesture(
       activeHoveredEntity.current = null;
       activeHoveredEdge.current = null;
     },
-    [dragState, screenToWorld, strategy, graph, layout, findEntityAtWorld, findEdgeNearWorld, onChange]
+    [screenToWorld, strategy, graph, layout, findEntityAtWorld, findEdgeNearWorld, onChange]
   );
+
+  const consumeSuppressClick = useCallback(() => {
+    if (suppressNextClickRef.current) {
+      suppressNextClickRef.current = false;
+      return true;
+    }
+    return false;
+  }, []);
 
   return {
     dragState,
@@ -206,5 +263,6 @@ export function useDragGesture(
     handlePointerMove,
     handlePointerUp,
     updateDragAtScreenPos,
+    consumeSuppressClick,
   };
 }
