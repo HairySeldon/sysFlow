@@ -1,3 +1,5 @@
+// packages/core/src/layout/sugiyama/CycleDecoupler.ts
+
 import { ID, LogicalGraph, EdgeEntity } from '../../models';
 
 export interface DecoupledGraph {
@@ -8,14 +10,28 @@ export interface DecoupledGraph {
 
 export class CycleDecoupler {
   public static decouple(graph: LogicalGraph, activeEntities: Set<ID>): DecoupledGraph {
+    const edges = (Object.values(graph.edges) as EdgeEntity[]).filter(
+      (e) => activeEntities.has(e.sourceId) && activeEntities.has(e.targetId)
+    );
+    return CycleDecoupler.decoupleSubgraph(Array.from(activeEntities), edges);
+  }
+
+  public static decoupleSubgraph(
+    entityIds: ID[],
+    edges: Array<{ sourceId: ID; targetId: ID }>
+  ): DecoupledGraph {
+    const activeSet = new Set(entityIds);
     const adjList = new Map<ID, Set<ID>>();
-    for (const id of activeEntities) {
+    for (const id of entityIds) {
       adjList.set(id, new Set<ID>());
     }
 
-    const edges = Object.values(graph.edges) as EdgeEntity[];
     for (const edge of edges) {
-      if (activeEntities.has(edge.sourceId) && activeEntities.has(edge.targetId)) {
+      if (
+        edge.sourceId !== edge.targetId &&
+        activeSet.has(edge.sourceId) &&
+        activeSet.has(edge.targetId)
+      ) {
         adjList.get(edge.sourceId)!.add(edge.targetId);
       }
     }
@@ -42,7 +58,7 @@ export class CycleDecoupler {
       recStack.delete(nodeId);
     };
 
-    for (const nodeId of activeEntities) {
+    for (const nodeId of entityIds) {
       if (!visited.has(nodeId)) {
         dfs(nodeId);
       }
@@ -51,7 +67,7 @@ export class CycleDecoupler {
     return {
       adjList,
       reversedEdges,
-      allEntityIds: Array.from(activeEntities)
+      allEntityIds: [...entityIds]
     };
   }
 }
