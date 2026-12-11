@@ -187,14 +187,21 @@ export const SysDemo: React.FC<SysDemoProps> = ({ theme = 'dark' }) => {
         e.preventDefault();
         redo();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
-        if (selectedIds[0]) copyEntity(selectedIds[0]);
+        if (selectedIds.length > 0) copyEntity(selectedIds);
       } else if (!e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'c') {
         e.preventDefault();
         handleCreateContainerForSelection();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') {
-        if (selectedIds[0]) cutEntity(selectedIds[0]);
+        if (selectedIds.length > 0) {
+          cutEntity(selectedIds);
+          setSelectedIds([]);
+          setInspectorOpen(false);
+        }
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') {
-        pasteEntity();
+        const pastedIds = pasteEntity();
+        if (Array.isArray(pastedIds) && pastedIds.length > 0) {
+          setSelectedIds(pastedIds);
+        }
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
         deleteSelection(selectedIds);
         setSelectedIds([]);

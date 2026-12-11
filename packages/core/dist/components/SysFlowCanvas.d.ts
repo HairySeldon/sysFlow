@@ -30,9 +30,9 @@ export declare function themeTokensToStyle(tokens?: Partial<SysFlowThemeTokens>)
 export interface SysFlowHistoryControls {
     undo: () => void;
     redo: () => void;
-    copyEntity?: (id: ID) => void;
-    cutEntity?: (id: ID) => void;
-    pasteEntity?: () => void;
+    copyEntity?: (idOrIds: ID | ID[]) => void;
+    cutEntity?: (idOrIds: ID | ID[]) => void;
+    pasteEntity?: () => ID[] | void;
     deleteSelection?: (selectedIds: ID[]) => void;
 }
 export interface SysFlowCanvasProps {

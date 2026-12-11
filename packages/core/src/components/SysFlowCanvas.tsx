@@ -91,9 +91,9 @@ export function themeTokensToStyle(
 export interface SysFlowHistoryControls {
   undo: () => void;
   redo: () => void;
-  copyEntity?: (id: ID) => void;
-  cutEntity?: (id: ID) => void;
-  pasteEntity?: () => void;
+  copyEntity?: (idOrIds: ID | ID[]) => void;
+  cutEntity?: (idOrIds: ID | ID[]) => void;
+  pasteEntity?: () => ID[] | void;
   deleteSelection?: (selectedIds: ID[]) => void;
 }
 
@@ -686,21 +686,28 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
           return;
         }
 
-        if (isMod && key === 'c' && selectedIds[0]) {
+        if (isMod && key === 'c' && selectedIds.length > 0) {
           e.preventDefault();
-          history.copyEntity?.(selectedIds[0]);
+          history.copyEntity?.(selectedIds);
           return;
         }
 
-        if (isMod && key === 'x' && selectedIds[0]) {
+        if (isMod && key === 'x' && selectedIds.length > 0) {
           e.preventDefault();
-          history.cutEntity?.(selectedIds[0]);
+          history.cutEntity?.(selectedIds);
+          onChange({ type: 'SELECTION_CHANGE', payload: { selectedIds: [] } });
           return;
         }
 
         if (isMod && key === 'v') {
           e.preventDefault();
-          history.pasteEntity?.();
+          const pastedIds = history.pasteEntity?.();
+          if (Array.isArray(pastedIds) && pastedIds.length > 0) {
+            onChange({
+              type: 'SELECTION_CHANGE',
+              payload: { selectedIds: pastedIds },
+            });
+          }
           return;
         }
       }

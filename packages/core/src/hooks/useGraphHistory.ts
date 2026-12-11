@@ -12,7 +12,9 @@ import {
 } from '../models';
 
 export interface GraphClipboardState {
-  entity: NodeEntity | ContainerEntity;
+  nodes: NodeEntity[];
+  containers: ContainerEntity[];
+  edges: EdgeEntity[];
   isCut: boolean;
 }
 
@@ -662,67 +664,226 @@ export function useGraphHistory(
     [currentGraph, pushState, deleteSelection]
   );
 
-  const copyEntity = useCallback(
-    (id: ID) => {
-      const ent = currentGraph.nodes[id] || currentGraph.containers[id];
-      if (ent) setClipboard({ entity: JSON.parse(JSON.stringify(ent)), isCut: false });
+  function collectSelectionSubgraph(
+    graph: LogicalGraph,
+    initialIds: ID[]
+  ): {
+    nodes: NodeEntity[];
+    containers: ContainerEntity[];
+    edges: EdgeEntity[];
+    nodeIds: Set<ID>;
+    containerIds: Set<ID>;
+  } {
+    const containerIds = new Set<ID>();
+    const nodeIds = new Set<ID>();
+    const queue: ID[] = [];
+
+    for (const id of initialIds) {
+      if (graph.containers[id] && !containerIds.has(id)) {
+        containerIds.add(id);
+        queue.push(id);
+      } else if (graph.nodes[id]) {
+        nodeIds.add(id);
+      }
+    }
+
+    // Recursively include all descendant containers and nodes inside selected containers
+    while (queue.length > 0) {
+      const parentId = queue.shift()!;
+
+      for (const container of Object.values(graph.containers)) {
+        if (container.parentId === parentId && !containerIds.has(container.id)) {
+          containerIds.add(container.id);
+          queue.push(container.id);
+        }
+      }
+
+      for (const node of Object.values(graph.nodes)) {
+        if (node.parentId === parentId) {
+          nodeIds.add(node.id);
+        }
+      }
+    }
+
+    const containers = Array.from(containerIds).map(
+      (id) => JSON.parse(JSON.stringify(graph.containers[id])) as ContainerEntity
+    );
+    const nodes = Array.from(nodeIds).map(
+      (id) => JSON.parse(JSON.stringify(graph.nodes[id])) as NodeEntity
+    );
+
+    // Include edges only when both endpoints are in the copied node set
+    const edges = Object.values(graph.edges)
+      .filter((edge) => nodeIds.has(edge.sourceId) && nodeIds.has(edge.targetId))
+      .map((edge) => JSON.parse(JSON.stringify(edge)) as EdgeEntity);
+
+    return { nodes, containers, edges, nodeIds, containerIds };
+  }
+
+const copyEntity = useCallback(
+    (idOrIds: ID | ID[]) => {
+      const ids = Array.isArray(idOrIds) ? idOrIds : [idOrIds];
+      const { nodes, containers, edges } = collectSelectionSubgraph(currentGraph, ids);
+      if (nodes.length === 0 && containers.length === 0) return;
+
+      setClipboard({
+        nodes,
+        containers,
+        edges,
+        isCut: false,
+      });
     },
     [currentGraph]
   );
 
   const cutEntity = useCallback(
-    (id: ID) => {
-      const ent = currentGraph.nodes[id] || currentGraph.containers[id];
-      if (ent) {
-        setClipboard({ entity: JSON.parse(JSON.stringify(ent)), isCut: true });
-        const nextNodes = { ...currentGraph.nodes };
-        const nextContainers = { ...currentGraph.containers };
-        delete nextNodes[id];
-        delete nextContainers[id];
-        pushState({ ...currentGraph, nodes: nextNodes, containers: nextContainers });
+    (idOrIds: ID | ID[]) => {
+      const ids = Array.isArray(idOrIds) ? idOrIds : [idOrIds];
+      const { nodes, containers, edges, nodeIds, containerIds } =
+        collectSelectionSubgraph(currentGraph, ids);
+      if (nodes.length === 0 && containers.length === 0) return;
+
+      const allEntityIds = [...nodeIds, ...containerIds];
+      if (optionsRef.current?.canDelete) {
+        const allowed = optionsRef.current.canDelete(allEntityIds);
+        if (allowed === false) return;
+        if (Array.isArray(allowed) && allowed.length === 0) return;
       }
+
+      setClipboard({
+        nodes,
+        containers,
+        edges,
+        isCut: true,
+      });
+
+      const nextNodes = { ...currentGraph.nodes };
+      const nextContainers = { ...currentGraph.containers };
+      const nextEdges = { ...currentGraph.edges };
+
+      for (const id of nodeIds) delete nextNodes[id];
+      for (const id of containerIds) delete nextContainers[id];
+      for (const edge of edges) delete nextEdges[edge.id];
+
+      pushState({
+        ...currentGraph,
+        nodes: nextNodes,
+        containers: nextContainers,
+        edges: nextEdges,
+      });
     },
     [currentGraph, pushState]
   );
 
-  const pasteEntity = useCallback(() => {
-    if (!clipboard) return;
-    const base = clipboard.entity;
-    const newId = generateUUID();
+  const pasteEntity = useCallback((): ID[] => {
+    if (
+      !clipboard ||
+      (clipboard.nodes.length === 0 && clipboard.containers.length === 0)
+    ) {
+      return [];
+    }
 
-    if ('ports' in base) {
-      // TypeScript reliably narrows `base` to NodeEntity
-      const newPorts = (base.ports || []).map((port) => ({
-        ...port,
-        id: port.id.includes('_')
-          ? `${newId}_${port.id.split('_').slice(1).join('_')}`
-          : `${newId}_${port.id}`,
-      }));
+    const containerIdMap = new Map<ID, ID>();
+    const nodeIdMap = new Map<ID, ID>();
+    const portIdMap = new Map<string, ID>();
 
-      const clonedNode: NodeEntity = {
-        ...base,
+    for (const c of clipboard.containers) {
+      containerIdMap.set(c.id, generateUUID());
+    }
+    for (const n of clipboard.nodes) {
+      nodeIdMap.set(n.id, generateUUID());
+    }
+
+    const resolveParentId = (oldParentId?: ID | null): ID | null | undefined => {
+      if (!oldParentId) return oldParentId;
+      if (containerIdMap.has(oldParentId)) {
+        return containerIdMap.get(oldParentId)!;
+      }
+      return currentGraph.containers[oldParentId] ? oldParentId : null;
+    };
+
+    const nextContainers = { ...currentGraph.containers };
+    const nextNodes = { ...currentGraph.nodes };
+    const nextEdges = { ...currentGraph.edges };
+    const pastedIds: ID[] = [];
+
+    for (const baseContainer of clipboard.containers) {
+      const newId = containerIdMap.get(baseContainer.id)!;
+      const isTopLevelCopy =
+        !baseContainer.parentId || !containerIdMap.has(baseContainer.parentId);
+
+      nextContainers[newId] = {
+        ...JSON.parse(JSON.stringify(baseContainer)),
         id: newId,
-        label: base.label ? `${base.label} (Copy)` : '',
+        parentId: resolveParentId(baseContainer.parentId),
+        label:
+          baseContainer.label && isTopLevelCopy
+            ? `${baseContainer.label} (Copy)`
+            : baseContainer.label || '',
+      };
+      pastedIds.push(newId);
+    }
+
+    for (const baseNode of clipboard.nodes) {
+      const newId = nodeIdMap.get(baseNode.id)!;
+      const isTopLevelCopy =
+        !baseNode.parentId || !containerIdMap.has(baseNode.parentId);
+
+      const newPorts = (baseNode.ports || []).map((port) => {
+        const newPortId = generateUUID();
+        portIdMap.set(`${baseNode.id}::${port.id}`, newPortId);
+        return {
+          ...JSON.parse(JSON.stringify(port)),
+          id: newPortId,
+        };
+      });
+
+      nextNodes[newId] = {
+        ...JSON.parse(JSON.stringify(baseNode)),
+        id: newId,
+        parentId: resolveParentId(baseNode.parentId),
+        label:
+          baseNode.label && isTopLevelCopy
+            ? `${baseNode.label} (Copy)`
+            : baseNode.label || '',
         ports: newPorts,
       };
-
-      pushState({
-        ...currentGraph,
-        nodes: { ...currentGraph.nodes, [newId]: clonedNode },
-      });
-    } else {
-      // `base` is ContainerEntity
-      const clonedContainer: ContainerEntity = {
-        ...base,
-        id: newId,
-        label: base.label ? `${base.label} (Copy)` : '',
-      };
-
-      pushState({
-        ...currentGraph,
-        containers: { ...currentGraph.containers, [newId]: clonedContainer },
-      });
+      pastedIds.push(newId);
     }
+
+    for (const baseEdge of clipboard.edges) {
+      const newSourceId = nodeIdMap.get(baseEdge.sourceId);
+      const newTargetId = nodeIdMap.get(baseEdge.targetId);
+      const newSourcePortId = portIdMap.get(
+        `${baseEdge.sourceId}::${baseEdge.sourcePortId}`
+      );
+      const newTargetPortId = portIdMap.get(
+        `${baseEdge.targetId}::${baseEdge.targetPortId}`
+      );
+
+      if (!newSourceId || !newTargetId || !newSourcePortId || !newTargetPortId) {
+        continue;
+      }
+
+      const newEdgeId = generateUUID();
+      nextEdges[newEdgeId] = {
+        ...JSON.parse(JSON.stringify(baseEdge)),
+        id: newEdgeId,
+        sourceId: newSourceId,
+        sourcePortId: newSourcePortId,
+        targetId: newTargetId,
+        targetPortId: newTargetPortId,
+      };
+    }
+
+    pushState({
+      ...currentGraph,
+      containers: nextContainers,
+      nodes: nextNodes,
+      edges: nextEdges,
+    });
+
+    return pastedIds;
   }, [clipboard, currentGraph, pushState]);
 
   return {

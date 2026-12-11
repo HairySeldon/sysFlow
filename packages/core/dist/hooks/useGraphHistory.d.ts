@@ -1,7 +1,9 @@
 import { LogicalGraph, ID, NodeEntity, ContainerEntity, EdgeEntity, GraphAction } from '../models';
 
 export interface GraphClipboardState {
-    entity: NodeEntity | ContainerEntity;
+    nodes: NodeEntity[];
+    containers: ContainerEntity[];
+    edges: EdgeEntity[];
     isCut: boolean;
 }
 export interface CreateNodeContext {
@@ -33,9 +35,9 @@ export declare function useGraphHistory(initialGraph: LogicalGraph, options?: Gr
     applyAction: (action: GraphAction) => void;
     undo: () => void;
     redo: () => void;
-    copyEntity: (id: ID) => void;
-    cutEntity: (id: ID) => void;
-    pasteEntity: () => void;
+    copyEntity: (idOrIds: ID | ID[]) => void;
+    cutEntity: (idOrIds: ID | ID[]) => void;
+    pasteEntity: () => ID[];
     deleteSelection: (selectedIds: ID[]) => void;
     canUndo: boolean;
     canRedo: boolean;
