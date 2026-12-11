@@ -1820,7 +1820,7 @@ const dn = new je(), un = ({
   onContainerDelete: Y,
   onEdgeDelete: W,
   edgeScrollMode: y = "always",
-  edgeScrollThreshold: D = 48,
+  edgeScrollThreshold: D = 100,
   edgeScrollSpeed: P = 900
 }) => {
   var ne, oe, se;

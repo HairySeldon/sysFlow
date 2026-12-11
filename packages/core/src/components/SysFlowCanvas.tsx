@@ -182,7 +182,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
   onContainerDelete,
   onEdgeDelete,
   edgeScrollMode = 'always',
-  edgeScrollThreshold = 48,
+  edgeScrollThreshold = 15,
   edgeScrollSpeed = 900,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
