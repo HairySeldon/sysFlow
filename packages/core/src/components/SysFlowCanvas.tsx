@@ -679,6 +679,11 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
 
       // "e" keybind: toggle Edge Drawing Mode
       if (enableShortcuts !== false && !isMod && !e.altKey) {
+        if (key === 'e') {
+          e.preventDefault();
+          setDrawingEdge(!effectiveDrawingEdge);
+          return;
+        }
         if (key === 'v') {
           e.preventDefault();
           setToolMode('select');
