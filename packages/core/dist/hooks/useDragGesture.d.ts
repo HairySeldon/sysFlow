@@ -1,11 +1,11 @@
-import { ID, NodeEntity, ContainerEntity, LogicalGraph, GraphAction } from '../models';
+import { ID, NodeEntity, ContainerEntity, LogicalGraph, GraphAction, LayoutDirection, ComputePortOptions } from '../models';
 import { InteractionStrategy } from '../strategies/InteractionStrategy';
 import { LayoutResult } from '../layout/LayoutEngine';
 
 export declare function useDragGesture(graph: LogicalGraph, layout: LayoutResult, strategy: InteractionStrategy, screenToWorld: (x: number, y: number) => {
     x: number;
     y: number;
-}, onChange: (action: GraphAction) => void, selectedIds?: ID[]): {
+}, onChange: (action: GraphAction) => void, selectedIds?: ID[], direction?: LayoutDirection, portOptions?: ComputePortOptions): {
     dragState: {
         draggedEntity: NodeEntity | ContainerEntity;
         draggedEntities: (NodeEntity | ContainerEntity)[];

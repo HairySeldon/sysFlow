@@ -1,5 +1,15 @@
 import { useState, useRef, useCallback } from 'react';
-import { ID, NodeEntity, ContainerEntity, EdgeEntity, LogicalGraph, GraphAction } from '../models';
+import {
+  ID,
+  NodeEntity,
+  ContainerEntity,
+  EdgeEntity,
+  LogicalGraph,
+  GraphAction,
+  LayoutDirection,
+  ComputePortOptions,
+  computeEntityPortLocations,
+} from '../models';
 import { InteractionStrategy } from '../strategies/InteractionStrategy';
 import { LayoutResult } from '../layout/LayoutEngine';
 
@@ -9,8 +19,10 @@ export function useDragGesture(
   strategy: InteractionStrategy,
   screenToWorld: (x: number, y: number) => { x: number; y: number },
   onChange: (action: GraphAction) => void,
-  selectedIds: ID[] = []
-) {
+  selectedIds: ID[] = [],
+  direction: LayoutDirection = 'LR',
+  portOptions?: ComputePortOptions
+) { 
   const [dragState, setDragState] = useState<{
     draggedEntity: NodeEntity | ContainerEntity;
     draggedEntities: (NodeEntity | ContainerEntity)[];
@@ -75,36 +87,61 @@ export function useDragGesture(
   // Geometric edge distance check
   const findEdgeNearWorld = useCallback(
     (worldPos: { x: number; y: number }, draggedId: string) => {
+      // Containers cannot be spliced onto edges
+      if (graph.containers[draggedId]) return null;
+
       let closestEdge: EdgeEntity | null = null;
-      let minDistance = 45; // 45px threshold
+      let minDistance = 45;
+
+      const getEndpoint = (entityId: ID, portId: ID) => {
+        const node = graph.nodes[entityId];
+        const nLayout = layout.nodes[entityId];
+        if (node && nLayout) {
+          const locs = computeEntityPortLocations(
+            node,
+            nLayout,
+            direction,
+            graph.edges,
+            portOptions
+          );
+          const loc = locs.get(portId);
+          if (loc) return { x: loc.worldX, y: loc.worldY };
+          return { x: nLayout.x + nLayout.width / 2, y: nLayout.y + nLayout.height / 2 };
+        }
+        const cLayout = layout.containers[entityId];
+        if (cLayout) {
+          return { x: cLayout.x + cLayout.width / 2, y: cLayout.y + cLayout.height / 2 };
+        }
+        return null;
+      };
 
       for (const edge of Object.values(graph.edges)) {
         if (edge.sourceId === draggedId || edge.targetId === draggedId) continue;
-        const srcLayout = layout.nodes[edge.sourceId] || layout.containers[edge.sourceId];
-        const tgtLayout = layout.nodes[edge.targetId] || layout.containers[edge.targetId];
-        if (!srcLayout || !tgtLayout) continue;
 
-        const x0 = srcLayout.x + srcLayout.width;
-        const y0 = srcLayout.y + srcLayout.height / 2;
-        const x1 = tgtLayout.x;
-        const y1 = tgtLayout.y + tgtLayout.height / 2;
+        const p0 = getEndpoint(edge.sourceId, edge.sourcePortId);
+        const p1 = getEndpoint(edge.targetId, edge.targetPortId);
+        if (!p0 || !p1) continue;
 
-        // Sample 10 points along the segment
-        for (let step = 0; step <= 10; step++) {
-          const t = step / 10;
-          const sx = (1 - t) * x0 + t * x1;
-          const sy = (1 - t) * y0 + t * y1;
-          const dist = Math.hypot(worldPos.x - sx, worldPos.y - sy);
-          if (dist < minDistance) {
-            minDistance = dist;
-            closestEdge = edge;
-          }
+        const dx = p1.x - p0.x;
+        const dy = p1.y - p0.y;
+        const lenSq = dx * dx + dy * dy;
+        const t =
+          lenSq === 0
+            ? 0
+            : Math.max(0, Math.min(1, ((worldPos.x - p0.x) * dx + (worldPos.y - p0.y) * dy) / lenSq));
+        const projX = p0.x + t * dx;
+        const projY = p0.y + t * dy;
+
+        const dist = Math.hypot(worldPos.x - projX, worldPos.y - projY);
+        if (dist < minDistance) {
+          minDistance = dist;
+          closestEdge = edge;
         }
       }
 
       return closestEdge;
     },
-    [layout, graph]
+    [layout, graph, direction, portOptions]
   );
 
   const handlePointerDown = useCallback(
@@ -205,7 +242,8 @@ const updateDragAtScreenPos = useCallback(
       const currentDrag = dragStateRef.current;
       if (!currentDrag) return;
 
-      if (didDragMoveRef.current) {
+      const didMove = didDragMoveRef.current;
+      if (didMove) {
         suppressNextClickRef.current = true;
         window.setTimeout(() => {
           suppressNextClickRef.current = false;
@@ -213,6 +251,15 @@ const updateDragAtScreenPos = useCallback(
       }
       startScreenPosRef.current = null;
       didDragMoveRef.current = false;
+
+      // A click without drag movement should not trigger drag-end actions (e.g. rewire/reparent)
+      if (!didMove) {
+        setDragState(null);
+        setHoveredContainerId(null);
+        activeHoveredEntity.current = null;
+        activeHoveredEdge.current = null;
+        return;
+      }
 
       const cursorWorld = screenToWorld(e.clientX, e.clientY);
       const hoveredEntity = findEntityAtWorld(cursorWorld, currentDrag.draggedEntity.id);
@@ -229,7 +276,7 @@ const updateDragAtScreenPos = useCallback(
         layout,
       });
 
-     try {
+      try {
         if (action) {
           onChange(action);
         }
@@ -239,11 +286,6 @@ const updateDragAtScreenPos = useCallback(
         activeHoveredEntity.current = null;
         activeHoveredEdge.current = null;
       }
-
-      setDragState(null);
-      setHoveredContainerId(null);
-      activeHoveredEntity.current = null;
-      activeHoveredEdge.current = null;
     },
     [screenToWorld, strategy, graph, layout, findEntityAtWorld, findEdgeNearWorld, onChange]
   );

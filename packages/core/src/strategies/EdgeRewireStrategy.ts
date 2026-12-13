@@ -97,7 +97,12 @@ export class EdgeRewireStrategy implements InteractionStrategy {
         outgoingEdges.length === 1 &&
         incomingEdges[0].sourceId !== outgoingEdges[0].targetId
       ) {
-        if (dragDist >= this.dragOffThreshold) {
+        if (
+           graph.nodes[draggedEntity.id] &&
+           incomingEdges.length === 1 &&
+           outgoingEdges.length === 1 &&
+           incomingEdges[0].sourceId !== outgoingEdges[0].targetId
+         ) {
           return {
             type: 'NODE_EXTRACT',
             payload: {
@@ -127,10 +132,10 @@ export class EdgeRewireStrategy implements InteractionStrategy {
       return null;
     }
 
-    // Edge rewiring only applies to single-node drags
-    if (isMulti) {
-      return null;
-    }
+   // Edge rewiring only applies to single-node drags (never containers)
+   if (isMulti || !graph.nodes[draggedEntity.id] || dragDist <= 4) {
+     return null;
+   }
 
     const findTargetPort = (entity: NodeEntity | ContainerEntity): string => {
       const node = graph.nodes[entity.id] || (entity as NodeEntity);

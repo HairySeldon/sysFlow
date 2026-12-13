@@ -593,7 +593,7 @@ export function useGraphHistory(
         pushState({ ...prev, edges: nextEdges });
       } else if (action.type === 'EDGE_REWIRE') {
         const { edgeId, newTargetId, newTargetPortId } = action.payload;
-        if (!newTargetId || !prev.edges[edgeId]) return;
+        if (!newTargetId || !prev.nodes[newTargetId] || !prev.edges[edgeId]) return;
 
         const splicedNodeId = newTargetId;
         const oldEdge = prev.edges[edgeId];

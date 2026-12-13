@@ -305,7 +305,9 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
     interactionStrategy,
     screenToWorld,
     onChange,
-    selectedIds
+    selectedIds,
+    direction,
+    resolvedPortOptions
   );
 
   const generateId = () => {
