@@ -1392,6 +1392,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
                 onClick={(e) => {
                   e.stopPropagation();
                   if (effectiveDrawingEdge || toolMode === 'pan' || isSpacePressedRef.current) return;
+                  if (consumeSuppressClick()) return;
                   onChange({
                     type: 'SELECTION_CHANGE',
                     payload: { selectedIds: [container.id] },

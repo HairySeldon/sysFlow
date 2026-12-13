@@ -10,11 +10,31 @@ export class ReparentStrategy implements InteractionStrategy {
     return context.cursorWorld;
   }
 
+  private isDescendantContainer(
+    candidateId: string,
+    ancestorId: string,
+    graph: DragContext['graph']
+  ): boolean {
+    let curr: string | null | undefined = graph.containers[candidateId]?.parentId;
+    const visited = new Set<string>();
+    while (curr) {
+      if (curr === ancestorId) return true;
+      if (visited.has(curr)) return true;
+      visited.add(curr);
+      curr = graph.containers[curr]?.parentId;
+    }
+    return false;
+  }
+
   public onDragEnd(context: DragContext): GraphAction | null {
     const { draggedEntity, hoveredEntity, graph } = context;
 
     // Prevent parenting to self or recursive nesting
-    if (hoveredEntity && hoveredEntity.id === draggedEntity.id) {
+    if (
+      hoveredEntity &&
+      (hoveredEntity.id === draggedEntity.id ||
+        this.isDescendantContainer(hoveredEntity.id, draggedEntity.id, graph))
+    ) {
       return null;
     }
 

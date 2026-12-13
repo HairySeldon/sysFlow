@@ -7,6 +7,7 @@ export declare class ReparentStrategy implements InteractionStrategy {
         x: number;
         y: number;
     } | null;
+    private isDescendantContainer;
     onDragEnd(context: DragContext): GraphAction | null;
 }
 //# sourceMappingURL=ReparentStrategy.d.ts.map

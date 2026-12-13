@@ -48,8 +48,21 @@ export function useDragGesture(
       let matchedContainer: ContainerEntity | null = null;
       let minArea = Infinity;
 
+      const isDescendantContainer = (candidateId: string, ancestorId: string): boolean => {
+        let curr: string | null | undefined = graph.containers[candidateId]?.parentId;
+        const visited = new Set<string>();
+        while (curr) {
+          if (curr === ancestorId) return true;
+          if (visited.has(curr)) return true;
+          visited.add(curr);
+          curr = graph.containers[curr]?.parentId;
+        }
+        return false;
+      };
+
       for (const [cId, cLayout] of Object.entries(layout.containers)) {
         if (cId === draggedId) continue;
+        if (graph.containers[draggedId] && isDescendantContainer(cId, draggedId)) continue;
         if (
           worldPos.x >= cLayout.x &&
           worldPos.x <= cLayout.x + cLayout.width &&
