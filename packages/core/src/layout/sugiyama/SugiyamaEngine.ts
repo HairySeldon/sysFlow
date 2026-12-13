@@ -3,8 +3,8 @@
 import { ID, LogicalGraph, ContainerEntity, EdgeEntity } from '../../models';
 import { LayoutEngine, LayoutResult, LayoutOptions } from '../LayoutEngine';
 import { CompoundLayoutManager } from '../CompoundLayoutManager';
-import { FlowArranger } from './FlowArranger';
 import { ConcurrentArranger } from './ConcurrentArranger';
+import { CompoundFlowLayout } from './CompoundFlowLayout';
 
 export function resolveEffectiveEntityId(
   id: ID,
@@ -35,13 +35,11 @@ export class SugiyamaEngine implements LayoutEngine {
       containers.filter((c) => Boolean(c.collapsed)).map((c) => c.id)
     );
 
-    // Remap endpoints only when connected to elements inside collapsed containers
     const effectiveEdges: Record<ID, EdgeEntity> = {};
     for (const [edgeId, edge] of Object.entries(graph.edges)) {
       const effectiveSource = resolveEffectiveEntityId(edge.sourceId, graph, collapsedContainerIds);
       const effectiveTarget = resolveEffectiveEntityId(edge.targetId, graph, collapsedContainerIds);
 
-      // Exclude internal edges whose endpoints collapse into the same container
       if (effectiveSource !== effectiveTarget) {
         effectiveEdges[edgeId] = {
           ...edge,
@@ -64,11 +62,14 @@ export class SugiyamaEngine implements LayoutEngine {
         ? 'concurrent'
         : 'flow';
 
-    const arranger =
-      mode === 'concurrent'
-        ? new ConcurrentArranger(options?.aspectRatio ?? 1.55)
-        : new FlowArranger(options);
+    if (mode === 'concurrent') {
+      return CompoundLayoutManager.execute(
+        virtualGraph,
+        new ConcurrentArranger(options?.aspectRatio ?? 1.55),
+        measurements
+      );
+    }
 
-    return CompoundLayoutManager.execute(virtualGraph, arranger, measurements);
+    return CompoundFlowLayout.execute(virtualGraph, measurements, options);
   }
 }

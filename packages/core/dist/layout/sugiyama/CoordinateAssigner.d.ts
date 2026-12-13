@@ -8,6 +8,7 @@ export interface BrandesKopfOptions {
     dummyIds: Set<ID>;
     getBreadth: (id: ID) => number;
     secondaryGap: number;
+    getGap?: (leftId: ID, rightId: ID) => number;
 }
 export declare class CoordinateAssigner {
     /**

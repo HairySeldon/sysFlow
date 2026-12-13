@@ -10,6 +10,7 @@ export interface BrandesKopfOptions {
   dummyIds: Set<ID>;
   getBreadth: (id: ID) => number;
   secondaryGap: number;
+  getGap?: (leftId: ID, rightId: ID) => number;
 }
 
 export class CoordinateAssigner {
@@ -18,7 +19,7 @@ export class CoordinateAssigner {
    * Returns top-left secondary-axis coordinates for every node (including dummies).
    */
   public static assignBrandesKopf(opts: BrandesKopfOptions): Map<ID, number> {
-    const { layers, adjList, inAdjList, dummyIds, getBreadth, secondaryGap } = opts;
+    const { layers, adjList, inAdjList, dummyIds, getBreadth, secondaryGap, getGap } = opts;
     const result = new Map<ID, number>();
     if (layers.length === 0) return result;
 
@@ -67,8 +68,10 @@ export class CoordinateAssigner {
 
     const hasConflict = (u: ID, v: ID) => conflicts.has(`${u}->${v}`) || conflicts.has(`${v}->${u}`);
 
-    const getSeparation = (leftId: ID, rightId: ID) =>
-      getBreadth(leftId) / 2 + secondaryGap + getBreadth(rightId) / 2;
+    const getSeparation = (leftId: ID, rightId: ID) => {
+      const gap = getGap ? getGap(leftId, rightId) : secondaryGap;
+      return getBreadth(leftId) / 2 + gap + getBreadth(rightId) / 2;
+    };
 
     const runPass = (vDir: 'down' | 'up', hDir: 'left' | 'right'): Map<ID, number> => {
       const orderedLayers = vDir === 'down' ? [...layers] : [...layers].reverse();

@@ -19,8 +19,8 @@ interface GraphContainerProps {
   hasChildren?: boolean;
   onToggleCollapse: (containerId: string, currentCollapsed: boolean) => void;
   onPointerDown: (container: ContainerEntity, e: React.PointerEvent) => void;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
   onClick: (e: React.MouseEvent) => void;
   customRenderer?: React.ComponentType<ContainerRendererProps>;
 }
