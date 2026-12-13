@@ -25,7 +25,8 @@ const DEFAULT_NODE_HEIGHT = 54;
 interface ComponentResult {
   width: number;
   height: number;
-  boxes: LocalBox[];
+  nodeBoxes: LocalBox[];
+  containerBoxes: LocalBox[];
 }
 
 export class CompoundFlowLayout {
@@ -39,13 +40,9 @@ export class CompoundFlowLayout {
 
     const direction = options.direction ?? 'TB';
     const isVertical = direction === 'TB' || direction === 'BT';
-
     const directChildrenMap = getDirectChildrenMap(graph);
 
-    // 1. Identify visible flow leaves:
-    //    - nodes not inside a collapsed container
-    //    - collapsed containers not inside another collapsed container
-    //    - empty expanded containers not inside a collapsed container
+    // 1. Identify visible flow leaves
     const flowLeafIds: ID[] = [];
     const flowLeafSet = new Set<ID>();
 
@@ -102,10 +99,10 @@ export class CompoundFlowLayout {
       }
     }
 
-    // 3. Split into weakly connected components
-    const components = splitConnectedComponents(flowLeafIds, resolvedEdges);
+    // 3. Split into connected components (keeping same-container items together)
+    const components = splitConnectedComponents(flowLeafIds, resolvedEdges, graph);
 
-    // 4. Layout each component independently and pack side-by-side
+    // 4. Layout each component (including wrapping its containers) and pack side-by-side
     let offsetX = CANVAS_MARGIN;
     let offsetY = CANVAS_MARGIN;
 
@@ -115,22 +112,33 @@ export class CompoundFlowLayout {
         (e) => compSet.has(e.sourceId) && compSet.has(e.targetId)
       );
 
-      const compResult = layoutComponent(compIds, compEdges, graph, getLeafDim, options);
+      const compResult = layoutComponent(
+        compIds,
+        compEdges,
+        graph,
+        directChildrenMap,
+        getLeafDim,
+        options
+      );
 
-      for (const box of compResult.boxes) {
-        const worldBox: NodeLayoutResult = {
+      for (const box of compResult.nodeBoxes) {
+        nodesLayout[box.id] = {
           id: box.id,
           x: offsetX + box.localX,
           y: offsetY + box.localY,
           width: box.width,
           height: box.height
         };
+      }
 
-        if (graph.containers[box.id]) {
-          containersLayout[box.id] = worldBox;
-        } else {
-          nodesLayout[box.id] = worldBox;
-        }
+      for (const box of compResult.containerBoxes) {
+        containersLayout[box.id] = {
+          id: box.id,
+          x: offsetX + box.localX,
+          y: offsetY + box.localY,
+          width: box.width,
+          height: box.height
+        };
       }
 
       if (isVertical) {
@@ -138,44 +146,6 @@ export class CompoundFlowLayout {
       } else {
         offsetY += compResult.height + COMPONENT_GAP;
       }
-    }
-
-    // 5. Wrap expanded non-empty containers bottom-up around their placed children
-    const depths = getContainerDepths(graph);
-    const sortedContainers = Object.keys(graph.containers).sort(
-      (a, b) => (depths.get(b) || 0) - (depths.get(a) || 0)
-    );
-
-    for (const cId of sortedContainers) {
-      const cont = graph.containers[cId];
-      if (!cont || cont.collapsed || isInsideCollapsed(cId, graph)) continue;
-
-      const childIds = directChildrenMap.get(cId) || [];
-      if (childIds.length === 0) continue; // empty container already placed as leaf
-
-      let minX = Infinity;
-      let minY = Infinity;
-      let maxX = -Infinity;
-      let maxY = -Infinity;
-
-      for (const childId of childIds) {
-        const box = nodesLayout[childId] || containersLayout[childId];
-        if (!box) continue;
-        minX = Math.min(minX, box.x);
-        minY = Math.min(minY, box.y);
-        maxX = Math.max(maxX, box.x + box.width);
-        maxY = Math.max(maxY, box.y + box.height);
-      }
-
-      if (!Number.isFinite(minX)) continue;
-
-      containersLayout[cId] = {
-        id: cId,
-        x: minX - CONTAINER_PADDING_X,
-        y: minY - HEADER_HEIGHT - CONTAINER_PADDING_Y,
-        width: Math.max(maxX - minX + CONTAINER_PADDING_X * 2, COLLAPSED_WIDTH),
-        height: maxY - minY + HEADER_HEIGHT + CONTAINER_PADDING_Y * 2
-      };
     }
 
     CoordinateAssigner.assignDynamicPortSides(graph, nodesLayout, containersLayout);
@@ -187,6 +157,7 @@ function layoutComponent(
   componentLeafIds: ID[],
   componentEdges: Array<{ sourceId: ID; targetId: ID }>,
   graph: LogicalGraph,
+  directChildrenMap: Map<ID | null, ID[]>,
   getLeafDim: (id: ID) => { width: number; height: number },
   options: LayoutOptions
 ): ComponentResult {
@@ -269,7 +240,6 @@ function layoutComponent(
   }
 
   for (let pass = 0; pass < 4; pass++) {
-    // Downward sweep
     for (let li = 1; li < sortedRankKeys.length; li++) {
       const prevRank = sortedRankKeys[li - 1];
       const currRank = sortedRankKeys[li];
@@ -280,13 +250,12 @@ function layoutComponent(
       const barycenter = new Map<ID, number>();
       currIds.forEach((id, idx) => {
         const neighbors = Array.from(layeredInAdj.get(id) || []).filter((u) => prevPos.has(u));
-        if (neighbors.length === 0) {
-          barycenter.set(id, idx);
-        } else {
-          const avg =
-            neighbors.reduce((sum, u) => sum + prevPos.get(u)!, 0) / neighbors.length;
-          barycenter.set(id, avg);
-        }
+        barycenter.set(
+          id,
+          neighbors.length === 0
+            ? idx
+            : neighbors.reduce((sum, u) => sum + prevPos.get(u)!, 0) / neighbors.length
+        );
       });
 
       orderedLayersMap.set(
@@ -295,7 +264,6 @@ function layoutComponent(
       );
     }
 
-    // Upward sweep
     for (let li = sortedRankKeys.length - 2; li >= 0; li--) {
       const nextRank = sortedRankKeys[li + 1];
       const currRank = sortedRankKeys[li];
@@ -306,13 +274,12 @@ function layoutComponent(
       const barycenter = new Map<ID, number>();
       currIds.forEach((id, idx) => {
         const neighbors = Array.from(layeredAdj.get(id) || []).filter((v) => nextPos.has(v));
-        if (neighbors.length === 0) {
-          barycenter.set(id, idx);
-        } else {
-          const avg =
-            neighbors.reduce((sum, v) => sum + nextPos.get(v)!, 0) / neighbors.length;
-          barycenter.set(id, avg);
-        }
+        barycenter.set(
+          id,
+          neighbors.length === 0
+            ? idx
+            : neighbors.reduce((sum, v) => sum + nextPos.get(v)!, 0) / neighbors.length
+        );
       });
 
       orderedLayersMap.set(
@@ -385,7 +352,7 @@ function layoutComponent(
     }
   }
 
-  // 6. Container-span clearance pass (prevents box overlaps across multi-rank containers)
+  // 6. Container-span clearance pass (respecting full container bounds & nesting)
   const orderedRealLayers = placementRanks.map((r) =>
     (orderedLayersMap.get(r) || []).filter((id) => !dummyIds.has(id))
   );
@@ -396,27 +363,63 @@ function layoutComponent(
 
   const secPadBefore = isVertical ? CONTAINER_PADDING_X : HEADER_HEIGHT + CONTAINER_PADDING_Y;
   const secPadAfter = isVertical ? CONTAINER_PADDING_X : CONTAINER_PADDING_Y;
+  const minContainerSecBreadth = isVertical ? COLLAPSED_WIDTH : 0;
 
-  for (let iter = 0; iter < 2; iter++) {
+  // Exact outer secondary bounds for a container (recursive so nested padding matches Step 8)
+  const getContainerSecBounds = (cId: ID): { left: number; right: number } => {
+    let minS = Infinity;
+    let maxS = -Infinity;
+    for (const childId of directChildrenMap.get(cId) || []) {
+      if (containerSpan.has(childId)) {
+        const cb = getContainerSecBounds(childId);
+        minS = Math.min(minS, cb.left);
+        maxS = Math.max(maxS, cb.right);
+      } else if (secondaryPos.has(childId)) {
+        const s = secondaryPos.get(childId)!;
+        minS = Math.min(minS, s);
+        maxS = Math.max(maxS, s + getBreadth(childId));
+      }
+    }
+    const left = minS - secPadBefore;
+    const right = Math.max(maxS + secPadAfter, left + minContainerSecBreadth);
+    return { left, right };
+  };
+
+  // Outermost ancestor of `itemId` that is NOT shared with `refChain`
+  const getOutermostDiffContainer = (itemId: ID, refChain: ID[]): ID | null => {
+    const itemChain = getContainerChain(itemId, graph, dummyParents);
+    let common = 0;
+    while (
+      common < itemChain.length &&
+      common < refChain.length &&
+      itemChain[common] === refChain[common]
+    ) {
+      common++;
+    }
+    return common < itemChain.length ? itemChain[common] : null;
+  };
+
+  const getItemOuterBounds = (itemId: ID, refChain: ID[]): { left: number; right: number } => {
+    const diffCont = getOutermostDiffContainer(itemId, refChain);
+    if (diffCont && containerSpan.has(diffCont)) {
+      return getContainerSecBounds(diffCont);
+    }
+    const s = secondaryPos.get(itemId) ?? 0;
+    return { left: s, right: s + getBreadth(itemId) };
+  };
+
+  const emptyDummyParents = new Map<ID, ID | null>();
+
+  for (let iter = 0; iter < 3; iter++) {
     for (const cId of spannedContainersDeepestFirst) {
       const span = containerSpan.get(cId)!;
       const leaves = containerLeaves.get(cId)!;
       const leafSet = new Set(leaves);
+      const cChain = [...getContainerChain(cId, graph, emptyDummyParents), cId];
 
-      const getContainerBounds = () => {
-        let minS = Infinity;
-        let maxS = -Infinity;
-        for (const id of leaves) {
-          const s = secondaryPos.get(id) ?? 0;
-          minS = Math.min(minS, s);
-          maxS = Math.max(maxS, s + getBreadth(id));
-        }
-        return { left: minS - secPadBefore, right: maxS + secPadAfter };
-      };
-
-      // First push container right if any preceding node in any spanned layer intrudes
+      // 6a. Push cId right if any preceding node or sibling container intrudes
       let pushC = 0;
-      let bounds = getContainerBounds();
+      let bounds = getContainerSecBounds(cId);
 
       for (let pIdx = span.minPIdx; pIdx <= span.maxPIdx; pIdx++) {
         const layer = orderedRealLayers[pIdx];
@@ -425,8 +428,8 @@ function layoutComponent(
 
         for (let i = 0; i < firstIdx; i++) {
           const u = layer[i];
-          const uRight = (secondaryPos.get(u) ?? 0) + getBreadth(u);
-          pushC = Math.max(pushC, uRight + SECONDARY_GAP - bounds.left);
+          const uBounds = getItemOuterBounds(u, cChain);
+          pushC = Math.max(pushC, uBounds.right + SECONDARY_GAP - bounds.left);
         }
       }
 
@@ -434,10 +437,10 @@ function layoutComponent(
         for (const id of leaves) {
           secondaryPos.set(id, (secondaryPos.get(id) ?? 0) + pushC);
         }
-        bounds = getContainerBounds();
+        bounds = getContainerSecBounds(cId);
       }
 
-      // Then push any succeeding nodes right if container right edge intrudes
+      // 6b. Push any succeeding nodes / sibling containers right if cId intrudes
       for (let pIdx = span.minPIdx; pIdx <= span.maxPIdx; pIdx++) {
         const layer = orderedRealLayers[pIdx];
         let lastIdx = -1;
@@ -452,28 +455,36 @@ function layoutComponent(
         let minAllowed = bounds.right + SECONDARY_GAP;
         for (let i = lastIdx + 1; i < layer.length; i++) {
           const v = layer[i];
-          const curPos = secondaryPos.get(v) ?? 0;
-          if (curPos < minAllowed) {
-            secondaryPos.set(v, minAllowed);
-            minAllowed += getBreadth(v) + SECONDARY_GAP;
+          const diffCont = getOutermostDiffContainer(v, cChain);
+
+          if (diffCont && containerSpan.has(diffCont)) {
+            const vBounds = getContainerSecBounds(diffCont);
+            if (vBounds.left < minAllowed) {
+              const shift = minAllowed - vBounds.left;
+              for (const dLeaf of containerLeaves.get(diffCont) || []) {
+                secondaryPos.set(dLeaf, (secondaryPos.get(dLeaf) ?? 0) + shift);
+              }
+              minAllowed = vBounds.right + shift + SECONDARY_GAP;
+            } else {
+              minAllowed = Math.max(minAllowed, vBounds.right + SECONDARY_GAP);
+            }
           } else {
-            minAllowed = curPos + getBreadth(v) + SECONDARY_GAP;
+            const curPos = secondaryPos.get(v) ?? 0;
+            if (curPos < minAllowed) {
+              secondaryPos.set(v, minAllowed);
+              minAllowed += getBreadth(v) + SECONDARY_GAP;
+            } else {
+              minAllowed = curPos + getBreadth(v) + SECONDARY_GAP;
+            }
           }
         }
       }
     }
   }
 
-  // Normalize secondary axis to start at 0 across real nodes
-  let minSecondary = Infinity;
-  for (const id of componentLeafIds) {
-    const pos = secondaryPos.get(id);
-    if (pos !== undefined) minSecondary = Math.min(minSecondary, pos);
-  }
-  const secShift = Number.isFinite(minSecondary) && minSecondary !== 0 ? -minSecondary : 0;
-
   // 7. Primary-axis layout with header/padding reservation
-  const boxes: LocalBox[] = [];
+  const nodeBoxMap = new Map<ID, LocalBox>();
+  const containerBoxMap = new Map<ID, LocalBox>();
   let curPrimary = 0;
 
   for (let pIdx = 0; pIdx < placementRanks.length; pIdx++) {
@@ -481,6 +492,8 @@ function layoutComponent(
 
     let maxStartNesting = 0;
     let maxEndNesting = 0;
+    let hasSingleColumnContainerInLR = false;
+
     for (const id of entities) {
       const chain = getContainerChain(id, graph, dummyParents);
       let startsHere = 0;
@@ -489,6 +502,9 @@ function layoutComponent(
         const span = containerSpan.get(cId);
         if (span?.minPIdx === pIdx) startsHere++;
         if (span?.maxPIdx === pIdx) endsHere++;
+        if (!isVertical && span?.minPIdx === pIdx && span?.maxPIdx === pIdx) {
+          hasSingleColumnContainerInLR = true;
+        }
       }
       maxStartNesting = Math.max(maxStartNesting, startsHere);
       maxEndNesting = Math.max(maxEndNesting, endsHere);
@@ -503,19 +519,28 @@ function layoutComponent(
 
     curPrimary += startPad;
 
-    let maxPrimaryBreadth = 0;
+    let maxPrimaryBreadth = hasSingleColumnContainerInLR
+      ? Math.max(0, COLLAPSED_WIDTH - CONTAINER_PADDING_X * 2)
+      : 0;
+
     for (const id of entities) {
       const dim = getLeafDim(id);
       const pb = isVertical ? dim.height : dim.width;
-      const sPos = (secondaryPos.get(id) ?? 0) + secShift;
+      const sPos = secondaryPos.get(id) ?? 0;
 
-      boxes.push({
+      const box: LocalBox = {
         id,
         localX: isVertical ? sPos : curPrimary,
         localY: isVertical ? curPrimary : sPos,
         width: dim.width,
         height: dim.height
-      });
+      };
+
+      if (graph.containers[id]) {
+        containerBoxMap.set(id, box);
+      } else {
+        nodeBoxMap.set(id, box);
+      }
 
       maxPrimaryBreadth = Math.max(maxPrimaryBreadth, pb);
     }
@@ -523,10 +548,55 @@ function layoutComponent(
     curPrimary += maxPrimaryBreadth + endPad + PRIMARY_GAP;
   }
 
-  const overallW = Math.max(...boxes.map((b) => b.localX + b.width), 0);
-  const overallH = Math.max(...boxes.map((b) => b.localY + b.height), 0);
+  // 8. Wrap expanded non-empty containers in this component (deepest-first)
+  for (const cId of spannedContainersDeepestFirst) {
+    const childIds = directChildrenMap.get(cId) || [];
+    if (childIds.length === 0) continue;
 
-  return { width: overallW, height: overallH, boxes };
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+
+    for (const childId of childIds) {
+      const box = nodeBoxMap.get(childId) || containerBoxMap.get(childId);
+      if (!box) continue;
+      minX = Math.min(minX, box.localX);
+      minY = Math.min(minY, box.localY);
+      maxX = Math.max(maxX, box.localX + box.width);
+      maxY = Math.max(maxY, box.localY + box.height);
+    }
+
+    if (!Number.isFinite(minX)) continue;
+
+    containerBoxMap.set(cId, {
+      id: cId,
+      localX: minX - CONTAINER_PADDING_X,
+      localY: minY - HEADER_HEIGHT - CONTAINER_PADDING_Y,
+      width: Math.max(maxX - minX + CONTAINER_PADDING_X * 2, COLLAPSED_WIDTH),
+      height: maxY - minY + HEADER_HEIGHT + CONTAINER_PADDING_Y * 2
+    });
+  }
+
+  // 9. Normalize the entire component (leaves + wrapped containers) to start at (0, 0)
+  const allBoxes = [...nodeBoxMap.values(), ...containerBoxMap.values()];
+  const compMinX = Math.min(...allBoxes.map((b) => b.localX), 0);
+  const compMinY = Math.min(...allBoxes.map((b) => b.localY), 0);
+
+  for (const b of allBoxes) {
+    b.localX -= compMinX;
+    b.localY -= compMinY;
+  }
+
+  const overallW = Math.max(...allBoxes.map((b) => b.localX + b.width), 0);
+  const overallH = Math.max(...allBoxes.map((b) => b.localY + b.height), 0);
+
+  return {
+    width: overallW,
+    height: overallH,
+    nodeBoxes: Array.from(nodeBoxMap.values()),
+    containerBoxes: Array.from(containerBoxMap.values())
+  };
 }
 
 function orderLayerByContainerTree(
@@ -588,7 +658,8 @@ function orderLayerByContainerTree(
 
 function splitConnectedComponents(
   nodeIds: ID[],
-  edges: Array<{ sourceId: ID; targetId: ID }>
+  edges: Array<{ sourceId: ID; targetId: ID }>,
+  graph: LogicalGraph
 ): ID[][] {
   const nodeSet = new Set(nodeIds);
   const undirected = new Map<ID, ID[]>();
@@ -598,6 +669,24 @@ function splitConnectedComponents(
     if (!nodeSet.has(e.sourceId) || !nodeSet.has(e.targetId)) continue;
     undirected.get(e.sourceId)!.push(e.targetId);
     undirected.get(e.targetId)!.push(e.sourceId);
+  }
+
+  // Keep leaves sharing an outermost root container in the same component
+  const emptyDummyParents = new Map<ID, ID | null>();
+  const byRootContainer = new Map<ID, ID[]>();
+  for (const id of nodeIds) {
+    const chain = getContainerChain(id, graph, emptyDummyParents);
+    if (chain.length > 0) {
+      const rootCont = chain[0];
+      if (!byRootContainer.has(rootCont)) byRootContainer.set(rootCont, []);
+      byRootContainer.get(rootCont)!.push(id);
+    }
+  }
+  for (const group of byRootContainer.values()) {
+    for (let i = 1; i < group.length; i++) {
+      undirected.get(group[0])!.push(group[i]);
+      undirected.get(group[i])!.push(group[0]);
+    }
   }
 
   const visited = new Set<ID>();
@@ -632,14 +721,12 @@ function resolveToFlowLeaf(
   directChildrenMap: Map<ID | null, ID[]>,
   graph: LogicalGraph
 ): ID | null {
-  // Walk up first (handles nodes inside collapsed containers)
   let up: ID | null = entityId;
   while (up) {
     if (flowLeafSet.has(up)) return up;
     up = graph.nodes[up]?.parentId ?? graph.containers[up]?.parentId ?? null;
   }
 
-  // If entityId is an expanded non-empty container, pick its first descendant leaf
   if (graph.containers[entityId]) {
     const queue: ID[] = [...(directChildrenMap.get(entityId) || [])];
     while (queue.length > 0) {
@@ -706,7 +793,7 @@ function getContainerChain(
     chain.push(curr);
     curr = graph.containers[curr]?.parentId ?? null;
   }
-  return chain.reverse(); // outermost -> innermost
+  return chain.reverse();
 }
 
 function getCommonContainerChain(
