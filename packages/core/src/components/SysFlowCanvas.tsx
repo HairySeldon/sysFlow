@@ -197,10 +197,10 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
     transform,
     panBy,
     screenToWorld,
-    onWheel,
     startPan,
     updatePan,
     endPan,
+    applyPinch,
     resetTransform,
     zoomIn,
     zoomOut,
@@ -265,7 +265,31 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
   } | null>(null);
   const marqueeStartScreenRef = useRef<{ x: number; y: number } | null>(null);
 
+  const [toolMode, setToolMode] = useState<'select' | 'pan'>('select');
+  const [isSpacePressed, setIsSpacePressed] = useState(false);
+  const [isActivelyPanning, setIsActivelyPanning] = useState(false);
   const isSpacePressedRef = useRef(false);
+
+  // Multi-touch tracking (for 2-finger pinch + pan)
+  const activePointersRef = useRef<
+    Map<number, { x: number; y: number; pointerType: string }>
+  >(new Map());
+  const pinchStateRef = useRef<{
+    startDist: number;
+    startZoom: number;
+    worldMidX: number;
+    worldMidY: number;
+  } | null>(null);
+
+  const shouldPanForEvent = useCallback(
+    (e: React.PointerEvent, isBackground: boolean) => {
+      if (e.button === 1 || e.button === 2) return true;
+      if (isSpacePressedRef.current || toolMode === 'pan') return true;
+      if (e.pointerType === 'touch' && isBackground) return true;
+      return false;
+    },
+    [toolMode]
+  );
 
   const {
     dragState,
@@ -328,7 +352,10 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
       hasMovedDuringInteraction);
 
   const isEdgeScrollEnabled =
-    edgeScrollMode === 'off' || isPanning.current || Boolean(portPrompt)
+    edgeScrollMode === 'off' ||
+    isPanning.current ||
+    Boolean(pinchStateRef.current) ||
+    Boolean(portPrompt)
       ? false
       : edgeScrollMode === 'always'
       ? true
@@ -649,14 +676,17 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
       }
 
       // "e" keybind: toggle Edge Drawing Mode
-      if (enableShortcuts !== false && !isMod && !e.altKey && key === 'e') {
-        e.preventDefault();
-        if (effectiveDrawingEdge) {
-          resetAndExitDrawingMode();
-        } else {
-          setDrawingEdge(true);
+      if (enableShortcuts !== false && !isMod && !e.altKey) {
+        if (key === 'v') {
+          e.preventDefault();
+          setToolMode('select');
+          return;
         }
-        return;
+        if (key === 'h') {
+          e.preventDefault();
+          setToolMode('pan');
+          return;
+        }
       }
 
       // Deletion shortcut
@@ -720,8 +750,11 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
         }
       }
 
+
       if (e.code === 'Space') {
+        e.preventDefault();
         isSpacePressedRef.current = true;
+        setIsSpacePressed(true);
       }
 
       if (key === 'f' && !isMod) {
@@ -759,14 +792,22 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
     const handleKeyUp = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
         isSpacePressedRef.current = false;
+        setIsSpacePressed(false);
       }
+    };
+
+    const handleWindowBlur = () => {
+      isSpacePressedRef.current = false;
+      setIsSpacePressed(false);
     };
 
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleWindowBlur);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleWindowBlur);
     };
   }, [
     graph,
@@ -923,11 +964,94 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
     };
   }, [graph, measurements, activeEngine, direction, layoutOptions]);
 
-  const handleCanvasPointerDown = (e: React.PointerEvent) => {
-    if (e.button === 1 || isSpacePressedRef.current) {
-      startPan(e.clientX, e.clientY);
+
+ const handleCanvasPointerDownCapture = (e: React.PointerEvent) => {
+    const target = e.target as HTMLElement;
+    if (
+      target.closest('.sysflow-controls-panel') ||
+      target.closest('.sysflow-port-modal-backdrop') ||
+      target.closest('.sysflow-drawing-banner')
+    ) {
       return;
     }
+
+    activePointersRef.current.set(e.pointerId, {
+      x: e.clientX,
+      y: e.clientY,
+      pointerType: e.pointerType,
+    });
+
+    if (activePointersRef.current.size === 2) {
+      // Transition cleanly into 2-finger pinch + pan
+      endPan();
+      setIsActivelyPanning(false);
+      setMarqueeBox(null);
+      marqueeStartScreenRef.current = null;
+
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const worldMid = screenToWorld(midX, midY);
+
+      pinchStateRef.current = {
+        startDist: dist,
+        startZoom: transform.zoom,
+        worldMidX: worldMid.x,
+        worldMidY: worldMid.y,
+      };
+    }
+  };
+
+  const handleCanvasPointerMoveCapture = (e: React.PointerEvent) => {
+    if (!activePointersRef.current.has(e.pointerId)) return;
+    activePointersRef.current.set(e.pointerId, {
+      x: e.clientX,
+      y: e.clientY,
+      pointerType: e.pointerType,
+    });
+
+    if (pinchStateRef.current && activePointersRef.current.size === 2) {
+      e.stopPropagation();
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+      const nextZoom =
+        pinchStateRef.current.startZoom * (dist / pinchStateRef.current.startDist);
+
+      applyPinch(
+        pinchStateRef.current.worldMidX,
+        pinchStateRef.current.worldMidY,
+        midX,
+        midY,
+        nextZoom
+      );
+    }
+  };
+
+  const cleanupTrackedPointer = (e: React.PointerEvent) => {
+    activePointersRef.current.delete(e.pointerId);
+
+    if (pinchStateRef.current && activePointersRef.current.size < 2) {
+      pinchStateRef.current = null;
+      if (e.pointerType === 'touch') {
+        lastPointerScreenRef.current = null;
+      }
+      // If 1 finger remains down, resume 1-finger pan smoothly from its current position
+      if (activePointersRef.current.size === 1) {
+        const remaining = Array.from(activePointersRef.current.values())[0];
+        startPan(remaining.x, remaining.y);
+        setIsActivelyPanning(true);
+      } else {
+        endPan();
+        setIsActivelyPanning(false);
+      }
+    }
+  };
+
+  const handleCanvasPointerDown = (e: React.PointerEvent) => {
+    if (pinchStateRef.current) return;
 
     const target = e.target as HTMLElement;
     const isBackgroundClick =
@@ -936,12 +1060,19 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
       target.classList.contains('sysflow-dom-layer') ||
       target.tagName.toLowerCase() === 'svg';
 
+    if (shouldPanForEvent(e, isBackgroundClick)) {
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      startPan(e.clientX, e.clientY);
+      setIsActivelyPanning(true);
+      return;
+    }
+
     if (e.button === 0 && isBackgroundClick) {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
 
       const worldPos = screenToWorld(e.clientX, e.clientY);
       marqueeStartScreenRef.current = { x: e.clientX, y: e.clientY };
-      markInteractionStart(e.clientX, e.clientY)
+      markInteractionStart(e.clientX, e.clientY);
       setMarqueeBox({
         startX: worldPos.x,
         startY: worldPos.y,
@@ -956,7 +1087,12 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
   };
 
   const handleCanvasPointerMove = (e: React.PointerEvent) => {
-    checkInteractionMoved(e.clientX, e.clientY)
+    if (pinchStateRef.current) return;
+
+    if (e.pointerType !== 'touch') {
+      checkInteractionMoved(e.clientX, e.clientY);
+    }
+
     if (effectiveDrawingEdge && drawingSource) {
       setDrawingCursorWorld(screenToWorld(e.clientX, e.clientY));
     }
@@ -974,13 +1110,20 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
   };
 
   const handleCanvasPointerUp = (e: React.PointerEvent) => {
-    interactionStartScreenRef.current = null; setHasMovedDuringInteraction(false);
+    interactionStartScreenRef.current = null;
+    setHasMovedDuringInteraction(false);
+
+    if (e.pointerType === 'touch') {
+      lastPointerScreenRef.current = null;
+    }
+
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
 
     if (isPanning.current) {
       endPan();
+      setIsActivelyPanning(false);
     }
 
     if (marqueeBox) {
@@ -998,11 +1141,9 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
 
       if (effectiveDrawingEdge) {
         if (!isMarqueeDrag) {
-          // Canvas background click: wipe node/port selection and exit drawing mode
           resetAndExitDrawingMode();
           onChange({ type: 'SELECTION_CHANGE', payload: { selectedIds: [] } });
         } else if (drawingSource) {
-          // Marquee selection in drawing mode: connect source node to all enclosed nodes
           const destNodeIds: ID[] = [];
           for (const [id, nLayout] of Object.entries(layout.nodes)) {
             if (id === drawingSource.nodeId) continue;
@@ -1078,10 +1219,16 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
       ref={containerRef}
       className={`sysflow-canvas ${themeClass} ${
         effectiveDrawingEdge ? 'sysflow-drawing-edge' : ''
+      } ${toolMode === 'pan' || isSpacePressed ? 'sysflow-tool-pan' : ''} ${
+        isActivelyPanning ? 'sysflow-is-panning' : ''
       } ${className}`}
       data-theme={theme}
       style={containerStyle}
-      onWheel={onWheel}
+      onContextMenu={(e) => e.preventDefault()}
+      onPointerDownCapture={handleCanvasPointerDownCapture}
+      onPointerMoveCapture={handleCanvasPointerMoveCapture}
+      onPointerUpCapture={cleanupTrackedPointer}
+      onPointerCancelCapture={cleanupTrackedPointer}
       onPointerDown={handleCanvasPointerDown}
       onPointerMove={handleCanvasPointerMove}
       onPointerUp={handleCanvasPointerUp}
@@ -1115,23 +1262,43 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
         </div>
       )}
 
-      {/* Floating Canvas Controls */}
+    {/* Floating Canvas Controls */}
       <div
         className="sysflow-controls-panel"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <button onClick={zoomIn} className="sysflow-control-btn" title="Zoom In (+)">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.currentTarget.blur();
+            zoomIn();
+          }}
+          className="sysflow-control-btn"
+          title="Zoom In (+)"
+        >
           +
         </button>
-        <button onClick={zoomOut} className="sysflow-control-btn" title="Zoom Out (-)">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.currentTarget.blur();
+            zoomOut();
+          }}
+          className="sysflow-control-btn"
+          title="Zoom Out (-)"
+        >
           −
         </button>
         <button
-          onClick={resetTransform}
+          type="button"
+          onClick={(e) => {
+            e.currentTarget.blur();
+            zoomToFit(layout);
+          }}
           className="sysflow-control-btn"
-          title="Reset Zoom (0)"
+          title="Zoom to Fit (F)"
         >
-          {Math.round(transform.zoom * 100)}%
+          Fit
         </button>
       </div>
 
@@ -1213,17 +1380,16 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
                   });
                 }}
                 onPointerDown={(c, e) => {
+                  if (shouldPanForEvent(e, false)) return;
                   if (effectiveDrawingEdge) {
                     e.stopPropagation();
                     return;
                   }
                   onEntityPointerDown(c, e);
                 }}
-                onMouseEnter={() => {}}
-                onMouseLeave={() => {}}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (effectiveDrawingEdge) return;
+                  if (effectiveDrawingEdge || toolMode === 'pan' || isSpacePressedRef.current) return;
                   onChange({
                     type: 'SELECTION_CHANGE',
                     payload: { selectedIds: [container.id] },
@@ -1274,11 +1440,13 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
                 customRenderer={node.type ? nodeTypes?.[node.type] : undefined}
                 enableQuickAdd={shouldEnableQuickAdd}
                 onAddConnectedNode={handleAddConnectedNode}
-                onPointerDown={onEntityPointerDown}
-                onMouseEnter={() => {}}
-                onMouseLeave={() => {}}
+                onPointerDown={(entity, e) => {
+                  if (shouldPanForEvent(e, false)) return;
+                  onEntityPointerDown(entity, e);
+                }}
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (toolMode === 'pan' || isSpacePressedRef.current) return;
                   if (consumeSuppressClick()) return;
                   if (effectiveDrawingEdge) {
                     handleDrawingNodeClick(node, e.clientX, e.clientY);

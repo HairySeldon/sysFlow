@@ -1,738 +1,738 @@
-var Pe = Object.defineProperty;
-var Xe = (c, t, g) => t in c ? Pe(c, t, { enumerable: !0, configurable: !0, writable: !0, value: g }) : c[t] = g;
-var Dt = (c, t, g) => Xe(c, typeof t != "symbol" ? t + "" : t, g);
-import { useState as at, useRef as Ct, useCallback as j, useEffect as pt, useMemo as Jt } from "react";
-import { jsxs as gt, jsx as T, Fragment as _t } from "react/jsx-runtime";
-function We(c, t, g, a) {
-  const s = (d) => {
-    const r = g.find(
-      (f) => f.sourceId === t && f.sourcePortId === d || f.targetId === t && f.targetPortId === d
+var Je = Object.defineProperty;
+var Ue = (c, t, g) => t in c ? Je(c, t, { enumerable: !0, configurable: !0, writable: !0, value: g }) : c[t] = g;
+var Mt = (c, t, g) => Ue(c, typeof t != "symbol" ? t + "" : t, g);
+import { useState as ct, useRef as it, useCallback as O, useEffect as Kt, useMemo as ne } from "react";
+import { jsxs as et, jsx as Q, Fragment as Ie } from "react/jsx-runtime";
+function $e(c, t, g, l) {
+  const I = (r) => {
+    const d = g.find(
+      (A) => A.sourceId === t && A.sourcePortId === r || A.targetId === t && A.targetPortId === r
     );
-    if (!r) return null;
-    const e = r.sourceId === t ? r.targetId : r.sourceId, i = a[e];
-    return i ? { x: i.x + i.width / 2, y: i.y + i.height / 2 } : null;
+    if (!d) return null;
+    const e = d.sourceId === t ? d.targetId : d.sourceId, o = l[e];
+    return o ? { x: o.x + o.width / 2, y: o.y + o.height / 2 } : null;
   };
-  ["left", "right"].forEach((d) => {
-    c[d].sort((r, e) => {
-      var b, h;
-      const i = ((b = s(r.id)) == null ? void 0 : b.y) ?? 0, f = ((h = s(e.id)) == null ? void 0 : h.y) ?? 0;
-      return i - f;
+  ["left", "right"].forEach((r) => {
+    c[r].sort((d, e) => {
+      var m, w;
+      const o = ((m = I(d.id)) == null ? void 0 : m.y) ?? 0, A = ((w = I(e.id)) == null ? void 0 : w.y) ?? 0;
+      return o - A;
     });
-  }), ["top", "bottom"].forEach((d) => {
-    c[d].sort((r, e) => {
-      var b, h;
-      const i = ((b = s(r.id)) == null ? void 0 : b.x) ?? 0, f = ((h = s(e.id)) == null ? void 0 : h.x) ?? 0;
-      return i - f;
+  }), ["top", "bottom"].forEach((r) => {
+    c[r].sort((d, e) => {
+      var m, w;
+      const o = ((m = I(d.id)) == null ? void 0 : m.x) ?? 0, A = ((w = I(e.id)) == null ? void 0 : w.x) ?? 0;
+      return o - A;
     });
   });
 }
-function Ve(c, t, g, a, s, d) {
-  if (!s || !d)
+function _e(c, t, g, l, I, r) {
+  if (!I || !r)
     return g ? "left" : "right";
-  const r = a.find(
-    (h) => g ? h.targetId === c && h.targetPortId === t : h.sourceId === c && h.sourcePortId === t
+  const d = l.find(
+    (w) => g ? w.targetId === c && w.targetPortId === t : w.sourceId === c && w.sourcePortId === t
   );
-  if (!r) return g ? "left" : "right";
-  const e = g ? r.sourceId : r.targetId, i = s[e];
-  if (!i) return g ? "left" : "right";
-  const f = i.x + i.width / 2 - (d.x + d.width / 2), b = i.y + i.height / 2 - (d.y + d.height / 2);
-  return Math.abs(f) > Math.abs(b) ? f > 0 ? "right" : "left" : b > 0 ? "bottom" : "top";
+  if (!d) return g ? "left" : "right";
+  const e = g ? d.sourceId : d.targetId, o = I[e];
+  if (!o) return g ? "left" : "right";
+  const A = o.x + o.width / 2 - (r.x + r.width / 2), m = o.y + o.height / 2 - (r.y + r.height / 2);
+  return Math.abs(A) > Math.abs(m) ? A > 0 ? "right" : "left" : m > 0 ? "bottom" : "top";
 }
-function vt(c, t, g = "LR", a, s) {
-  const d = /* @__PURE__ */ new Map();
+function Tt(c, t, g = "LR", l, I) {
+  const r = /* @__PURE__ */ new Map();
   if (!c || !t || !c.ports || c.ports.length === 0)
-    return d;
-  const r = (s == null ? void 0 : s.direction) || g, e = r === "TB" || r === "BT", i = (s == null ? void 0 : s.mode) || (e ? "strict-flow" : "perimeter-optimized"), f = a ? Array.isArray(a) ? a : Object.values(a) : [], b = {
+    return r;
+  const d = (I == null ? void 0 : I.direction) || g, e = d === "TB" || d === "BT", o = (I == null ? void 0 : I.mode) || (e ? "strict-flow" : "perimeter-optimized"), A = l ? Array.isArray(l) ? l : Object.values(l) : [], m = {
     left: [],
     right: [],
     top: [],
     bottom: []
-  }, h = new Set(
-    f.filter((u) => u.targetId === c.id).map((u) => u.targetPortId)
+  }, w = new Set(
+    A.filter((f) => f.targetId === c.id).map((f) => f.targetPortId)
   );
   new Set(
-    f.filter((u) => u.sourceId === c.id).map((u) => u.sourcePortId)
-  ), c.ports.forEach((u) => {
-    let G = u.side || "auto";
-    if (G !== "auto") {
-      b[G].push(u);
+    A.filter((f) => f.sourceId === c.id).map((f) => f.sourcePortId)
+  ), c.ports.forEach((f) => {
+    let K = f.side || "auto";
+    if (K !== "auto") {
+      m[K].push(f);
       return;
     }
-    if (i === "strict-flow") {
-      const L = h.has(u.id) || u.label.toLowerCase().includes("in");
-      switch (r) {
+    if (o === "strict-flow") {
+      const v = w.has(f.id) || f.label.toLowerCase().includes("in");
+      switch (d) {
         case "BT":
-          G = L ? "bottom" : "top";
+          K = v ? "bottom" : "top";
           break;
         case "TB":
-          G = L ? "top" : "bottom";
+          K = v ? "top" : "bottom";
           break;
         case "RL":
-          G = L ? "right" : "left";
+          K = v ? "right" : "left";
           break;
         case "LR":
         default:
-          G = L ? "left" : "right";
+          K = v ? "left" : "right";
           break;
       }
     } else
-      G = Ve(
+      K = _e(
         c.id,
-        u.id,
-        h.has(u.id),
-        f,
-        s == null ? void 0 : s.nodeLayouts,
+        f.id,
+        w.has(f.id),
+        A,
+        I == null ? void 0 : I.nodeLayouts,
         t
       );
-    b[G].push(u);
-  }), i === "perimeter-optimized" && (s != null && s.nodeLayouts) && We(b, c.id, f, s.nodeLayouts);
-  const p = (u, G) => {
-    const L = u.length;
-    u.forEach((I, o) => {
-      let C = 0, n = 0;
-      G === "left" || G === "right" ? (n = t.height / (L + 1) * (o + 1), C = G === "left" ? 0 : t.width) : (C = t.width / (L + 1) * (o + 1), n = G === "top" ? 0 : t.height), d.set(I.id, {
-        portId: I.id,
-        side: G,
-        localX: C,
-        localY: n,
-        worldX: t.x + C,
-        worldY: t.y + n
+    m[K].push(f);
+  }), o === "perimeter-optimized" && (I != null && I.nodeLayouts) && $e(m, c.id, A, I.nodeLayouts);
+  const G = (f, K) => {
+    const v = f.length;
+    f.forEach((s, n) => {
+      let u = 0, i = 0;
+      K === "left" || K === "right" ? (i = t.height / (v + 1) * (n + 1), u = K === "left" ? 0 : t.width) : (u = t.width / (v + 1) * (n + 1), i = K === "top" ? 0 : t.height), r.set(s.id, {
+        portId: s.id,
+        side: K,
+        localX: u,
+        localY: i,
+        worldX: t.x + u,
+        worldY: t.y + i
       });
     });
   };
-  return p(b.left, "left"), p(b.right, "right"), p(b.top, "top"), p(b.bottom, "bottom"), d;
+  return G(m.left, "left"), G(m.right, "right"), G(m.top, "top"), G(m.bottom, "bottom"), r;
 }
-function ie(c) {
-  const t = {}, g = (a) => {
-    var d;
-    const s = c.nodes[a];
-    return new Set(((d = s == null ? void 0 : s.ports) == null ? void 0 : d.map((r) => r.id)) || []);
+function fe(c) {
+  const t = {}, g = (l) => {
+    var r;
+    const I = c.nodes[l];
+    return new Set(((r = I == null ? void 0 : I.ports) == null ? void 0 : r.map((d) => d.id)) || []);
   };
-  for (const [a, s] of Object.entries(c.edges)) {
-    const d = g(s.sourceId), r = g(s.targetId), e = d.has(s.sourcePortId), i = r.has(s.targetPortId);
-    e && i && (t[a] = s);
+  for (const [l, I] of Object.entries(c.edges)) {
+    const r = g(I.sourceId), d = g(I.targetId), e = r.has(I.sourcePortId), o = d.has(I.targetPortId);
+    e && o && (t[l] = I);
   }
   return {
     ...c,
     edges: t
   };
 }
-class Be {
+class Ge {
   /**
    * Brandes-Kopf secondary-axis coordinate assignment.
    * Returns top-left secondary-axis coordinates for every node (including dummies).
    */
   static assignBrandesKopf(t) {
-    const { layers: g, adjList: a, inAdjList: s, dummyIds: d, getBreadth: r, secondaryGap: e } = t, i = /* @__PURE__ */ new Map();
-    if (g.length === 0) return i;
-    const f = /* @__PURE__ */ new Map();
-    g.forEach((C) => C.forEach((n, l) => f.set(n, l)));
-    const b = (C, n) => d.has(C) && d.has(n), h = /* @__PURE__ */ new Set();
-    for (let C = 0; C < g.length - 1; C++) {
-      const n = g[C], l = g[C + 1];
-      let w = 0, H = 0;
-      for (let S = 0; S < l.length; S++) {
-        const E = l[S];
-        let y = null;
-        if (d.has(E)) {
-          for (const K of s.get(E) || [])
-            if (b(K, E)) {
-              y = K;
+    const { layers: g, adjList: l, inAdjList: I, dummyIds: r, getBreadth: d, secondaryGap: e } = t, o = /* @__PURE__ */ new Map();
+    if (g.length === 0) return o;
+    const A = /* @__PURE__ */ new Map();
+    g.forEach((u) => u.forEach((i, y) => A.set(i, y)));
+    const m = (u, i) => r.has(u) && r.has(i), w = /* @__PURE__ */ new Set();
+    for (let u = 0; u < g.length - 1; u++) {
+      const i = g[u], y = g[u + 1];
+      let S = 0, k = 0;
+      for (let B = 0; B < y.length; B++) {
+        const Z = y[B];
+        let h = null;
+        if (r.has(Z)) {
+          for (const p of I.get(Z) || [])
+            if (m(p, Z)) {
+              h = p;
               break;
             }
         }
-        if (S === l.length - 1 || y !== null) {
-          const K = y !== null ? f.get(y) : n.length - 1;
-          for (let A = H; A <= S; A++) {
-            const m = l[A];
-            for (const Y of s.get(m) || []) {
-              const P = f.get(Y);
-              P !== void 0 && (P < w || P > K) && !b(Y, m) && h.add(`${Y}->${m}`);
+        if (B === y.length - 1 || h !== null) {
+          const p = h !== null ? A.get(h) : i.length - 1;
+          for (let a = k; a <= B; a++) {
+            const b = y[a];
+            for (const D of I.get(b) || []) {
+              const X = A.get(D);
+              X !== void 0 && (X < S || X > p) && !m(D, b) && w.add(`${D}->${b}`);
             }
           }
-          H = S + 1, w = K;
+          k = B + 1, S = p;
         }
       }
     }
-    const p = (C, n) => h.has(`${C}->${n}`) || h.has(`${n}->${C}`), u = (C, n) => r(C) / 2 + e + r(n) / 2, G = (C, n) => {
-      const l = C === "down" ? [...g] : [...g].reverse(), w = n === "left" ? l : l.map((x) => [...x].reverse()), H = C === "down" ? s : a, S = /* @__PURE__ */ new Map(), E = /* @__PURE__ */ new Map();
-      w.forEach((x, v) => {
-        x.forEach((Q, J) => {
-          S.set(Q, J), E.set(Q, v);
+    const G = (u, i) => w.has(`${u}->${i}`) || w.has(`${i}->${u}`), f = (u, i) => d(u) / 2 + e + d(i) / 2, K = (u, i) => {
+      const y = u === "down" ? [...g] : [...g].reverse(), S = i === "left" ? y : y.map((Y) => [...Y].reverse()), k = u === "down" ? I : l, B = /* @__PURE__ */ new Map(), Z = /* @__PURE__ */ new Map();
+      S.forEach((Y, N) => {
+        Y.forEach((F, j) => {
+          B.set(F, j), Z.set(F, N);
         });
       });
-      const y = /* @__PURE__ */ new Map(), K = /* @__PURE__ */ new Map();
-      for (const x of w)
-        for (const v of x)
-          y.set(v, v), K.set(v, v);
-      for (let x = 1; x < w.length; x++) {
-        const v = new Set(w[x - 1]);
-        let Q = -1;
-        for (const J of w[x]) {
-          const It = Array.from(H.get(J) || []).filter(($) => v.has($)).sort(($, _) => S.get($) - S.get(_)), dt = It.length;
+      const h = /* @__PURE__ */ new Map(), p = /* @__PURE__ */ new Map();
+      for (const Y of S)
+        for (const N of Y)
+          h.set(N, N), p.set(N, N);
+      for (let Y = 1; Y < S.length; Y++) {
+        const N = new Set(S[Y - 1]);
+        let F = -1;
+        for (const j of S[Y]) {
+          const It = Array.from(k.get(j) || []).filter(($) => N.has($)).sort(($, _) => B.get($) - B.get(_)), dt = It.length;
           if (dt === 0) continue;
-          const U = Math.floor((dt - 1) / 2), ct = Math.floor(dt / 2), Bt = U === ct ? [U] : [U, ct];
+          const J = Math.floor((dt - 1) / 2), lt = Math.floor(dt / 2), Bt = J === lt ? [J] : [J, lt];
           for (const $ of Bt) {
-            const _ = It[$], ht = S.get(_);
-            if (K.get(J) === J && !p(_, J) && Q < ht) {
-              K.set(_, J), y.set(J, y.get(_)), K.set(J, y.get(J)), Q = ht;
+            const _ = It[$], bt = B.get(_);
+            if (p.get(j) === j && !G(_, j) && F < bt) {
+              p.set(_, j), h.set(j, h.get(_)), p.set(j, h.get(j)), F = bt;
               break;
             }
           }
         }
       }
-      const A = /* @__PURE__ */ new Map(), m = /* @__PURE__ */ new Map(), Y = /* @__PURE__ */ new Map(), P = /* @__PURE__ */ new Map();
-      for (const x of w)
-        for (const v of x)
-          A.set(v, v), m.set(v, 1 / 0), y.get(v) === v && P.set(v, /* @__PURE__ */ new Set());
-      const M = (x) => {
-        if (Y.has(x)) return;
-        Y.set(x, 0);
-        let v = x;
+      const a = /* @__PURE__ */ new Map(), b = /* @__PURE__ */ new Map(), D = /* @__PURE__ */ new Map(), X = /* @__PURE__ */ new Map();
+      for (const Y of S)
+        for (const N of Y)
+          a.set(N, N), b.set(N, 1 / 0), h.get(N) === N && X.set(N, /* @__PURE__ */ new Set());
+      const M = (Y) => {
+        if (D.has(Y)) return;
+        D.set(Y, 0);
+        let N = Y;
         do {
-          const Q = S.get(v);
-          if (Q > 0) {
-            const J = w[E.get(v)][Q - 1], It = y.get(J);
-            M(It), A.get(x) === x && A.set(x, A.get(It));
-            const dt = u(J, v);
-            Y.set(x, Math.max(Y.get(x), Y.get(It) + dt)), It !== x && P.get(It).add(x);
+          const F = B.get(N);
+          if (F > 0) {
+            const j = S[Z.get(N)][F - 1], It = h.get(j);
+            M(It), a.get(Y) === Y && a.set(Y, a.get(It));
+            const dt = f(j, N);
+            D.set(Y, Math.max(D.get(Y), D.get(It) + dt)), It !== Y && X.get(It).add(Y);
           }
-          v = K.get(v);
-        } while (v !== x);
+          N = p.get(N);
+        } while (N !== Y);
       };
-      for (const x of w)
-        for (const v of x)
-          y.get(v) === v && M(v);
-      const N = Array.from(P.keys()), Z = /* @__PURE__ */ new Set(), F = [], V = (x) => {
-        if (!Z.has(x)) {
-          Z.add(x);
-          for (const v of P.get(x) || []) V(v);
-          F.push(x);
+      for (const Y of S)
+        for (const N of Y)
+          h.get(N) === N && M(N);
+      const E = Array.from(X.keys()), H = /* @__PURE__ */ new Set(), T = [], W = (Y) => {
+        if (!H.has(Y)) {
+          H.add(Y);
+          for (const N of X.get(Y) || []) W(N);
+          T.push(Y);
         }
       };
-      for (const x of N) V(x);
-      for (const x of F) {
-        if (P.get(x).size === 0) continue;
-        let v = 1 / 0, Q = x;
+      for (const Y of E) W(Y);
+      for (const Y of T) {
+        if (X.get(Y).size === 0) continue;
+        let N = 1 / 0, F = Y;
         do {
-          const J = w[E.get(Q)], It = S.get(Q);
-          if (It < J.length - 1) {
-            const dt = J[It + 1], U = y.get(dt);
-            if (U !== x) {
-              const ct = Y.get(U) - Y.get(x) - u(Q, dt);
-              v = Math.min(v, ct);
+          const j = S[Z.get(F)], It = B.get(F);
+          if (It < j.length - 1) {
+            const dt = j[It + 1], J = h.get(dt);
+            if (J !== Y) {
+              const lt = D.get(J) - D.get(Y) - f(F, dt);
+              N = Math.min(N, lt);
             }
           }
-          Q = K.get(Q);
-        } while (Q !== x);
-        v > 0 && Number.isFinite(v) && (A.get(x) !== x || N.every((J) => !P.get(J).has(x))) && Y.set(x, Y.get(x) + v);
+          F = p.get(F);
+        } while (F !== Y);
+        N > 0 && Number.isFinite(N) && (a.get(Y) !== Y || E.every((j) => !X.get(j).has(Y))) && D.set(Y, D.get(Y) + N);
       }
-      const W = /* @__PURE__ */ new Map();
-      for (const x of w)
-        for (const v of x) {
-          const Q = Y.get(y.get(v));
-          W.set(v, n === "left" ? Q : -Q);
+      const V = /* @__PURE__ */ new Map();
+      for (const Y of S)
+        for (const N of Y) {
+          const F = D.get(h.get(N));
+          V.set(N, i === "left" ? F : -F);
         }
-      return W;
-    }, L = [
-      { centers: G("down", "left"), hDir: "left", minL: 0, maxR: 0 },
-      { centers: G("down", "right"), hDir: "right", minL: 0, maxR: 0 },
-      { centers: G("up", "left"), hDir: "left", minL: 0, maxR: 0 },
-      { centers: G("up", "right"), hDir: "right", minL: 0, maxR: 0 }
+      return V;
+    }, v = [
+      { centers: K("down", "left"), hDir: "left", minL: 0, maxR: 0 },
+      { centers: K("down", "right"), hDir: "right", minL: 0, maxR: 0 },
+      { centers: K("up", "left"), hDir: "left", minL: 0, maxR: 0 },
+      { centers: K("up", "right"), hDir: "right", minL: 0, maxR: 0 }
     ];
-    let I = 1 / 0, o = L[0];
-    for (const C of L) {
-      let n = 1 / 0, l = -1 / 0;
-      for (const [H, S] of C.centers.entries()) {
-        const E = r(H) / 2;
-        n = Math.min(n, S - E), l = Math.max(l, S + E);
+    let s = 1 / 0, n = v[0];
+    for (const u of v) {
+      let i = 1 / 0, y = -1 / 0;
+      for (const [k, B] of u.centers.entries()) {
+        const Z = d(k) / 2;
+        i = Math.min(i, B - Z), y = Math.max(y, B + Z);
       }
-      C.minL = n, C.maxR = l;
-      const w = l - n;
-      w < I && (I = w, o = C);
+      u.minL = i, u.maxR = y;
+      const S = y - i;
+      S < s && (s = S, n = u);
     }
-    for (const C of L) {
-      const n = C.hDir === "left" ? o.minL - C.minL : o.maxR - C.maxR;
-      if (n !== 0)
-        for (const [l, w] of C.centers.entries())
-          C.centers.set(l, w + n);
+    for (const u of v) {
+      const i = u.hDir === "left" ? n.minL - u.minL : n.maxR - u.maxR;
+      if (i !== 0)
+        for (const [y, S] of u.centers.entries())
+          u.centers.set(y, S + i);
     }
-    for (const C of g)
-      for (const n of C) {
-        const l = L.map((H) => H.centers.get(n)).sort((H, S) => H - S), w = (l[1] + l[2]) / 2;
-        i.set(n, w - r(n) / 2);
+    for (const u of g)
+      for (const i of u) {
+        const y = v.map((k) => k.centers.get(i)).sort((k, B) => k - B), S = (y[1] + y[2]) / 2;
+        o.set(i, S - d(i) / 2);
       }
-    return i;
+    return o;
   }
-  static assignDynamicPortSides(t, g, a) {
-    var d, r;
-    const s = (e) => g[e] || a[e];
+  static assignDynamicPortSides(t, g, l) {
+    var r, d;
+    const I = (e) => g[e] || l[e];
     for (const e of Object.values(t.edges)) {
-      const i = s(e.sourceId), f = s(e.targetId);
-      if (!i || !f) continue;
-      const b = t.nodes[e.sourceId] || t.containers[e.sourceId], h = t.nodes[e.targetId] || t.containers[e.targetId], p = f.x + f.width / 2 - (i.x + i.width / 2), u = f.y + f.height / 2 - (i.y + i.height / 2), G = Math.abs(p) > Math.abs(u) * 1.25, L = (d = b == null ? void 0 : b.ports) == null ? void 0 : d.find((o) => o.id === e.sourcePortId);
-      L && (!L.side || L.side === "auto") && (G ? L.side = p >= 0 ? "right" : "left" : L.side = u >= 0 ? "bottom" : "top");
-      const I = (r = h == null ? void 0 : h.ports) == null ? void 0 : r.find((o) => o.id === e.targetPortId);
-      I && (!I.side || I.side === "auto") && (G ? I.side = p >= 0 ? "left" : "right" : I.side = u >= 0 ? "top" : "bottom");
+      const o = I(e.sourceId), A = I(e.targetId);
+      if (!o || !A) continue;
+      const m = t.nodes[e.sourceId] || t.containers[e.sourceId], w = t.nodes[e.targetId] || t.containers[e.targetId], G = A.x + A.width / 2 - (o.x + o.width / 2), f = A.y + A.height / 2 - (o.y + o.height / 2), K = Math.abs(G) > Math.abs(f) * 1.25, v = (r = m == null ? void 0 : m.ports) == null ? void 0 : r.find((n) => n.id === e.sourcePortId);
+      v && (!v.side || v.side === "auto") && (K ? v.side = G >= 0 ? "right" : "left" : v.side = f >= 0 ? "bottom" : "top");
+      const s = (d = w == null ? void 0 : w.ports) == null ? void 0 : d.find((n) => n.id === e.targetPortId);
+      s && (!s.side || s.side === "auto") && (K ? s.side = G >= 0 ? "left" : "right" : s.side = f >= 0 ? "top" : "bottom");
     }
   }
 }
-const Ce = 22, de = 18, ce = 38, Ut = 210, re = 36, Qe = 180, Me = 54, le = 260, ae = 160;
-class qt {
-  static execute(t, g, a) {
-    var I;
-    const s = {}, d = {}, r = (o) => {
-      var l, w, H, S, E;
-      const C = !!t.containers[o], n = !!((l = t.containers[o]) != null && l.collapsed);
-      return C && n ? { width: Ut, height: re } : C && !n ? {
-        width: ((w = a.get(o)) == null ? void 0 : w.width) || le,
-        height: ((H = a.get(o)) == null ? void 0 : H.height) || ae
+const ye = 22, he = 18, Be = 38, oe = 210, we = 36, qe = 180, tg = 54, be = 260, me = 160;
+class ie {
+  static execute(t, g, l) {
+    var s;
+    const I = {}, r = {}, d = (n) => {
+      var y, S, k, B, Z;
+      const u = !!t.containers[n], i = !!((y = t.containers[n]) != null && y.collapsed);
+      return u && i ? { width: oe, height: we } : u && !i ? {
+        width: ((S = l.get(n)) == null ? void 0 : S.width) || be,
+        height: ((k = l.get(n)) == null ? void 0 : k.height) || me
       } : {
-        width: ((S = a.get(o)) == null ? void 0 : S.width) || Qe,
-        height: ((E = a.get(o)) == null ? void 0 : E.height) || Me
+        width: ((B = l.get(n)) == null ? void 0 : B.width) || qe,
+        height: ((Z = l.get(n)) == null ? void 0 : Z.height) || tg
       };
     }, e = /* @__PURE__ */ new Map();
-    for (const [o, C] of Object.entries(t.nodes)) {
-      const n = C.parentId ?? null;
-      e.has(n) || e.set(n, []), e.get(n).push(o);
+    for (const [n, u] of Object.entries(t.nodes)) {
+      const i = u.parentId ?? null;
+      e.has(i) || e.set(i, []), e.get(i).push(n);
     }
-    for (const [o, C] of Object.entries(t.containers)) {
-      const n = C.parentId ?? null;
-      e.has(n) || e.set(n, []), e.get(n).push(o);
+    for (const [n, u] of Object.entries(t.containers)) {
+      const i = u.parentId ?? null;
+      e.has(i) || e.set(i, []), e.get(i).push(n);
     }
-    const i = qt.getContainerDepths(t), f = Object.keys(t.containers).sort(
-      (o, C) => (i.get(C) || 0) - (i.get(o) || 0)
-    ), b = /* @__PURE__ */ new Map(), h = /* @__PURE__ */ new Map(), p = (o) => b.has(o) ? b.get(o) : r(o);
-    for (const o of f) {
-      if (!!((I = t.containers[o]) != null && I.collapsed)) {
-        b.set(o, {
-          width: Ut,
-          height: re
+    const o = ie.getContainerDepths(t), A = Object.keys(t.containers).sort(
+      (n, u) => (o.get(u) || 0) - (o.get(n) || 0)
+    ), m = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map(), G = (n) => m.has(n) ? m.get(n) : d(n);
+    for (const n of A) {
+      if (!!((s = t.containers[n]) != null && s.collapsed)) {
+        m.set(n, {
+          width: oe,
+          height: we
         });
         continue;
       }
-      const n = e.get(o) || [];
-      if (n.length === 0) {
-        b.set(o, {
-          width: le,
-          height: ae
+      const i = e.get(n) || [];
+      if (i.length === 0) {
+        m.set(n, {
+          width: be,
+          height: me
         });
         continue;
       }
-      const l = g.arrange(o, n, t, p);
-      for (const S of l.boxes)
-        h.set(S.id, S);
-      const w = Math.max(l.width + Ce * 2, Ut), H = l.height + ce + de * 2;
-      b.set(o, { width: w, height: H });
+      const y = g.arrange(n, i, t, G);
+      for (const B of y.boxes)
+        w.set(B.id, B);
+      const S = Math.max(y.width + ye * 2, oe), k = y.height + Be + he * 2;
+      m.set(n, { width: S, height: k });
     }
-    const u = e.get(null) || [];
-    let G = [];
-    u.length > 0 && (G = g.arrange(null, u, t, p).boxes.map((C) => ({
-      ...C,
-      localX: C.localX + 60,
-      localY: C.localY + 60
+    const f = e.get(null) || [];
+    let K = [];
+    f.length > 0 && (K = g.arrange(null, f, t, G).boxes.map((u) => ({
+      ...u,
+      localX: u.localX + 60,
+      localY: u.localY + 60
     })));
-    const L = (o, C, n, l, w) => {
-      var E;
-      const H = !!t.containers[o], S = { id: o, x: C, y: n, width: l, height: w };
-      if (H) {
-        if (d[o] = S, (E = t.containers[o]) != null && E.collapsed) return;
-        const y = C + Ce, K = n + ce + de, A = e.get(o) || [];
-        for (const m of A) {
-          const Y = h.get(m);
-          Y && L(
-            m,
-            y + Y.localX,
-            K + Y.localY,
-            Y.width,
-            Y.height
+    const v = (n, u, i, y, S) => {
+      var Z;
+      const k = !!t.containers[n], B = { id: n, x: u, y: i, width: y, height: S };
+      if (k) {
+        if (r[n] = B, (Z = t.containers[n]) != null && Z.collapsed) return;
+        const h = u + ye, p = i + Be + he, a = e.get(n) || [];
+        for (const b of a) {
+          const D = w.get(b);
+          D && v(
+            b,
+            h + D.localX,
+            p + D.localY,
+            D.width,
+            D.height
           );
         }
       } else
-        s[o] = S;
+        I[n] = B;
     };
-    for (const o of G)
-      L(o.id, o.localX, o.localY, o.width, o.height);
-    return Be.assignDynamicPortSides(t, s, d), { nodes: s, containers: d };
+    for (const n of K)
+      v(n.id, n.localX, n.localY, n.width, n.height);
+    return Ge.assignDynamicPortSides(t, I, r), { nodes: I, containers: r };
   }
   static getContainerDepths(t) {
-    const g = /* @__PURE__ */ new Map(), a = (s) => {
+    const g = /* @__PURE__ */ new Map(), l = (I) => {
       var e;
-      if (g.has(s)) return g.get(s);
-      const d = (e = t.containers[s]) == null ? void 0 : e.parentId;
-      if (!d || !t.containers[d])
-        return g.set(s, 0), 0;
-      const r = 1 + a(d);
-      return g.set(s, r), r;
+      if (g.has(I)) return g.get(I);
+      const r = (e = t.containers[I]) == null ? void 0 : e.parentId;
+      if (!r || !t.containers[r])
+        return g.set(I, 0), 0;
+      const d = 1 + l(r);
+      return g.set(I, d), d;
     };
-    for (const s of Object.keys(t.containers))
-      a(s);
+    for (const I of Object.keys(t.containers))
+      l(I);
     return g;
   }
 }
-class te {
+class Ce {
   static decouple(t, g) {
-    const a = Object.values(t.edges).filter(
-      (s) => g.has(s.sourceId) && g.has(s.targetId)
+    const l = Object.values(t.edges).filter(
+      (I) => g.has(I.sourceId) && g.has(I.targetId)
     );
-    return te.decoupleSubgraph(Array.from(g), a);
+    return Ce.decoupleSubgraph(Array.from(g), l);
   }
   static decoupleSubgraph(t, g) {
-    const a = new Set(t), s = /* @__PURE__ */ new Map();
-    for (const f of t)
-      s.set(f, /* @__PURE__ */ new Set());
-    for (const f of g)
-      f.sourceId !== f.targetId && a.has(f.sourceId) && a.has(f.targetId) && s.get(f.sourceId).add(f.targetId);
-    const d = /* @__PURE__ */ new Set(), r = /* @__PURE__ */ new Set(), e = /* @__PURE__ */ new Set(), i = (f) => {
-      d.add(f), r.add(f);
-      const b = Array.from(s.get(f) || []);
-      for (const h of b)
-        d.has(h) ? r.has(h) && (s.get(f).delete(h), s.get(h).add(f), e.add(`${f}->${h}`)) : i(h);
-      r.delete(f);
+    const l = new Set(t), I = /* @__PURE__ */ new Map();
+    for (const A of t)
+      I.set(A, /* @__PURE__ */ new Set());
+    for (const A of g)
+      A.sourceId !== A.targetId && l.has(A.sourceId) && l.has(A.targetId) && I.get(A.sourceId).add(A.targetId);
+    const r = /* @__PURE__ */ new Set(), d = /* @__PURE__ */ new Set(), e = /* @__PURE__ */ new Set(), o = (A) => {
+      r.add(A), d.add(A);
+      const m = Array.from(I.get(A) || []);
+      for (const w of m)
+        r.has(w) ? d.has(w) && (I.get(A).delete(w), I.get(w).add(A), e.add(`${A}->${w}`)) : o(w);
+      d.delete(A);
     };
-    for (const f of t)
-      d.has(f) || i(f);
+    for (const A of t)
+      r.has(A) || o(A);
     return {
-      adjList: s,
+      adjList: I,
       reversedEdges: e,
       allEntityIds: [...t]
     };
   }
 }
-class Te {
-  static assignLayers(t, g, a = "asap") {
-    var r;
-    const s = /* @__PURE__ */ new Map();
-    if (a === "alap") {
-      const e = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map();
-      for (const p of t)
-        e.set(p, 0), i.set(p, []);
-      for (const [p, u] of g.entries()) {
-        e.set(p, u.size);
-        for (const G of u)
-          (r = i.get(G)) == null || r.push(p);
+class eg {
+  static assignLayers(t, g, l = "asap") {
+    var d;
+    const I = /* @__PURE__ */ new Map();
+    if (l === "alap") {
+      const e = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
+      for (const G of t)
+        e.set(G, 0), o.set(G, []);
+      for (const [G, f] of g.entries()) {
+        e.set(G, f.size);
+        for (const K of f)
+          (d = o.get(K)) == null || d.push(G);
       }
-      const f = /* @__PURE__ */ new Map(), b = t.filter((p) => (e.get(p) || 0) === 0);
-      for (const p of b) f.set(p, 0);
-      for (; b.length > 0; ) {
-        const p = b.shift(), u = f.get(p) || 0;
-        for (const G of i.get(p) || []) {
-          f.set(G, Math.max(f.get(G) || 0, u + 1));
-          const L = (e.get(G) || 1) - 1;
-          e.set(G, L), L === 0 && b.push(G);
+      const A = /* @__PURE__ */ new Map(), m = t.filter((G) => (e.get(G) || 0) === 0);
+      for (const G of m) A.set(G, 0);
+      for (; m.length > 0; ) {
+        const G = m.shift(), f = A.get(G) || 0;
+        for (const K of o.get(G) || []) {
+          A.set(K, Math.max(A.get(K) || 0, f + 1));
+          const v = (e.get(K) || 1) - 1;
+          e.set(K, v), v === 0 && m.push(K);
         }
       }
-      let h = 0;
-      for (const p of f.values()) h = Math.max(h, p);
-      for (const p of t) {
-        const u = f.get(p) ?? h;
-        s.set(p, h - u);
+      let w = 0;
+      for (const G of A.values()) w = Math.max(w, G);
+      for (const G of t) {
+        const f = A.get(G) ?? w;
+        I.set(G, w - f);
       }
     } else {
       const e = /* @__PURE__ */ new Map();
-      for (const f of t) e.set(f, 0);
-      for (const f of g.values())
-        for (const b of f)
-          e.set(b, (e.get(b) || 0) + 1);
-      const i = [];
-      for (const f of t)
-        (e.get(f) || 0) === 0 && (s.set(f, 0), i.push(f));
-      for (; i.length > 0; ) {
-        const f = i.shift(), b = s.get(f) || 0;
-        for (const h of g.get(f) || []) {
-          s.set(h, Math.max(s.get(h) ?? 0, b + 1));
-          const p = (e.get(h) || 1) - 1;
-          e.set(h, p), p === 0 && i.push(h);
+      for (const A of t) e.set(A, 0);
+      for (const A of g.values())
+        for (const m of A)
+          e.set(m, (e.get(m) || 0) + 1);
+      const o = [];
+      for (const A of t)
+        (e.get(A) || 0) === 0 && (I.set(A, 0), o.push(A));
+      for (; o.length > 0; ) {
+        const A = o.shift(), m = I.get(A) || 0;
+        for (const w of g.get(A) || []) {
+          I.set(w, Math.max(I.get(w) ?? 0, m + 1));
+          const G = (e.get(w) || 1) - 1;
+          e.set(w, G), G === 0 && o.push(w);
         }
       }
-      for (const f of t)
-        s.has(f) || s.set(f, 0);
+      for (const A of t)
+        I.has(A) || I.set(A, 0);
     }
-    const d = /* @__PURE__ */ new Map();
-    for (const [e, i] of s.entries())
-      d.has(i) || d.set(i, []), d.get(i).push(e);
-    return d;
+    const r = /* @__PURE__ */ new Map();
+    for (const [e, o] of I.entries())
+      r.has(o) || r.set(o, []), r.get(o).push(e);
+    return r;
   }
 }
-class nt {
-  static minimizeCrossings(t, g, a = 6, s) {
-    const d = Array.from(t.keys()).sort((u, G) => u - G);
-    if (d.length <= 1) return t;
-    const r = /* @__PURE__ */ new Map();
-    for (const [u, G] of g.entries())
-      for (const L of G)
-        r.has(L) || r.set(L, /* @__PURE__ */ new Set()), r.get(L).add(u);
-    const e = (u) => {
-      const G = /* @__PURE__ */ new Map();
-      for (const [L, I] of u.entries()) G.set(L, [...I]);
-      return G;
-    }, i = (u, G) => {
-      for (let L = 0; L < G; L++) {
-        for (let I = 1; I < d.length; I++) {
-          const o = u.get(d[I - 1]), C = u.get(d[I]), n = /* @__PURE__ */ new Map();
-          o.forEach((l, w) => n.set(l, w)), nt.sortLayerNodes(C, r, n, s), nt.transposeLayer(C, n, r, !0, s);
+class st {
+  static minimizeCrossings(t, g, l = 6, I) {
+    const r = Array.from(t.keys()).sort((f, K) => f - K);
+    if (r.length <= 1) return t;
+    const d = /* @__PURE__ */ new Map();
+    for (const [f, K] of g.entries())
+      for (const v of K)
+        d.has(v) || d.set(v, /* @__PURE__ */ new Set()), d.get(v).add(f);
+    const e = (f) => {
+      const K = /* @__PURE__ */ new Map();
+      for (const [v, s] of f.entries()) K.set(v, [...s]);
+      return K;
+    }, o = (f, K) => {
+      for (let v = 0; v < K; v++) {
+        for (let s = 1; s < r.length; s++) {
+          const n = f.get(r[s - 1]), u = f.get(r[s]), i = /* @__PURE__ */ new Map();
+          n.forEach((y, S) => i.set(y, S)), st.sortLayerNodes(u, d, i, I), st.transposeLayer(u, i, d, !0, I);
         }
-        for (let I = d.length - 2; I >= 0; I--) {
-          const o = u.get(d[I + 1]), C = u.get(d[I]), n = /* @__PURE__ */ new Map();
-          o.forEach((l, w) => n.set(l, w)), nt.sortLayerNodes(C, g, n, s), nt.transposeLayer(C, n, g, !1, s);
+        for (let s = r.length - 2; s >= 0; s--) {
+          const n = f.get(r[s + 1]), u = f.get(r[s]), i = /* @__PURE__ */ new Map();
+          n.forEach((y, S) => i.set(y, S)), st.sortLayerNodes(u, g, i, I), st.transposeLayer(u, i, g, !1, I);
         }
       }
     };
-    let f = e(t), b = nt.countTotalCrossings(f, d, g);
-    if (b === 0) return f;
-    const h = e(f);
-    i(h, a);
-    const p = nt.countTotalCrossings(h, d, g);
-    if (p < b && (f = e(h), b = p), b === 0) return f;
-    for (let u = 0; u < d.length && b > 0; u++) {
-      const G = d[u], L = f.get(G);
-      for (let I = 0; I < L.length - 1 && b > 0; I++) {
-        if (!nt.canSwap(L[I], L[I + 1], s)) continue;
-        const o = e(f), C = o.get(G);
-        [C[I], C[I + 1]] = [C[I + 1], C[I]];
-        const n = nt.countLocalCrossings(f, d, u, g, r);
-        if (nt.countLocalCrossings(o, d, u, g, r) > n) continue;
-        i(o, 4);
-        const w = nt.countTotalCrossings(o, d, g);
-        if (w < b) {
-          f = e(o), b = w, u = -1;
+    let A = e(t), m = st.countTotalCrossings(A, r, g);
+    if (m === 0) return A;
+    const w = e(A);
+    o(w, l);
+    const G = st.countTotalCrossings(w, r, g);
+    if (G < m && (A = e(w), m = G), m === 0) return A;
+    for (let f = 0; f < r.length && m > 0; f++) {
+      const K = r[f], v = A.get(K);
+      for (let s = 0; s < v.length - 1 && m > 0; s++) {
+        if (!st.canSwap(v[s], v[s + 1], I)) continue;
+        const n = e(A), u = n.get(K);
+        [u[s], u[s + 1]] = [u[s + 1], u[s]];
+        const i = st.countLocalCrossings(A, r, f, g, d);
+        if (st.countLocalCrossings(n, r, f, g, d) > i) continue;
+        o(n, 4);
+        const S = st.countTotalCrossings(n, r, g);
+        if (S < m) {
+          A = e(n), m = S, f = -1;
           break;
         }
       }
     }
-    return f;
+    return A;
   }
-  static canSwap(t, g, a) {
-    var r, e, i, f;
-    if (!a || Object.keys(a.containers).length === 0) return !0;
-    const s = ((r = a.nodes[t]) == null ? void 0 : r.parentId) ?? ((e = a.containers[t]) == null ? void 0 : e.parentId) ?? null, d = ((i = a.nodes[g]) == null ? void 0 : i.parentId) ?? ((f = a.containers[g]) == null ? void 0 : f.parentId) ?? null;
-    return s === d;
+  static canSwap(t, g, l) {
+    var d, e, o, A;
+    if (!l || Object.keys(l.containers).length === 0) return !0;
+    const I = ((d = l.nodes[t]) == null ? void 0 : d.parentId) ?? ((e = l.containers[t]) == null ? void 0 : e.parentId) ?? null, r = ((o = l.nodes[g]) == null ? void 0 : o.parentId) ?? ((A = l.containers[g]) == null ? void 0 : A.parentId) ?? null;
+    return I === r;
   }
-  static transposeLayer(t, g, a, s, d) {
-    let r = !0;
-    for (; r; ) {
-      r = !1;
+  static transposeLayer(t, g, l, I, r) {
+    let d = !0;
+    for (; d; ) {
+      d = !1;
       for (let e = 0; e < t.length - 1; e++) {
-        const i = t[e], f = t[e + 1];
-        if (!nt.canSwap(i, f, d)) continue;
-        const b = nt.pairCrossings(i, f, a, g);
-        nt.pairCrossings(f, i, a, g) < b && (t[e] = f, t[e + 1] = i, r = !0);
+        const o = t[e], A = t[e + 1];
+        if (!st.canSwap(o, A, r)) continue;
+        const m = st.pairCrossings(o, A, l, g);
+        st.pairCrossings(A, o, l, g) < m && (t[e] = A, t[e + 1] = o, d = !0);
       }
     }
   }
-  static pairCrossings(t, g, a, s) {
-    const d = [];
-    for (const i of a.get(t) || []) {
-      const f = s.get(i);
-      f !== void 0 && d.push(f);
-    }
+  static pairCrossings(t, g, l, I) {
     const r = [];
-    for (const i of a.get(g) || []) {
-      const f = s.get(i);
-      f !== void 0 && r.push(f);
+    for (const o of l.get(t) || []) {
+      const A = I.get(o);
+      A !== void 0 && r.push(A);
+    }
+    const d = [];
+    for (const o of l.get(g) || []) {
+      const A = I.get(o);
+      A !== void 0 && d.push(A);
     }
     let e = 0;
-    for (const i of d)
-      for (const f of r)
-        i > f && e++;
+    for (const o of r)
+      for (const A of d)
+        o > A && e++;
     return e;
   }
-  static countLocalCrossings(t, g, a, s, d) {
-    let r = 0;
-    return a > 0 && (r += nt.countBilayerCrossings(
-      t.get(g[a - 1]),
-      t.get(g[a]),
-      s
-    )), a < g.length - 1 && (r += nt.countBilayerCrossings(
-      t.get(g[a]),
-      t.get(g[a + 1]),
-      s
-    )), r;
+  static countLocalCrossings(t, g, l, I, r) {
+    let d = 0;
+    return l > 0 && (d += st.countBilayerCrossings(
+      t.get(g[l - 1]),
+      t.get(g[l]),
+      I
+    )), l < g.length - 1 && (d += st.countBilayerCrossings(
+      t.get(g[l]),
+      t.get(g[l + 1]),
+      I
+    )), d;
   }
-  static countTotalCrossings(t, g, a) {
-    let s = 0;
-    for (let d = 0; d < g.length - 1; d++)
-      s += nt.countBilayerCrossings(
-        t.get(g[d]),
-        t.get(g[d + 1]),
-        a
+  static countTotalCrossings(t, g, l) {
+    let I = 0;
+    for (let r = 0; r < g.length - 1; r++)
+      I += st.countBilayerCrossings(
+        t.get(g[r]),
+        t.get(g[r + 1]),
+        l
       );
-    return s;
+    return I;
   }
-  static countBilayerCrossings(t, g, a) {
-    const s = /* @__PURE__ */ new Map();
-    g.forEach((e, i) => s.set(e, i));
-    const d = [];
-    t.forEach((e, i) => {
-      for (const f of a.get(e) || []) {
-        const b = s.get(f);
-        b !== void 0 && d.push([i, b]);
+  static countBilayerCrossings(t, g, l) {
+    const I = /* @__PURE__ */ new Map();
+    g.forEach((e, o) => I.set(e, o));
+    const r = [];
+    t.forEach((e, o) => {
+      for (const A of l.get(e) || []) {
+        const m = I.get(A);
+        m !== void 0 && r.push([o, m]);
       }
-    }), d.sort((e, i) => e[0] !== i[0] ? e[0] - i[0] : e[1] - i[1]);
-    let r = 0;
-    for (let e = 0; e < d.length; e++)
-      for (let i = e + 1; i < d.length; i++)
-        d[i][1] < d[e][1] && r++;
-    return r;
+    }), r.sort((e, o) => e[0] !== o[0] ? e[0] - o[0] : e[1] - o[1]);
+    let d = 0;
+    for (let e = 0; e < r.length; e++)
+      for (let o = e + 1; o < r.length; o++)
+        r[o][1] < r[e][1] && d++;
+    return d;
   }
-  static sortLayerNodes(t, g, a, s) {
-    var b, h, p;
-    const d = /* @__PURE__ */ new Map();
-    if (t.forEach((u, G) => d.set(u, G)), !s || Object.keys(s.containers).length === 0) {
-      const u = /* @__PURE__ */ new Map();
-      for (const G of t)
-        u.set(G, nt.getBarycenter(G, g, a, d.get(G)));
-      t.sort((G, L) => u.get(G) - u.get(L) || d.get(G) - d.get(L));
+  static sortLayerNodes(t, g, l, I) {
+    var m, w, G;
+    const r = /* @__PURE__ */ new Map();
+    if (t.forEach((f, K) => r.set(f, K)), !I || Object.keys(I.containers).length === 0) {
+      const f = /* @__PURE__ */ new Map();
+      for (const K of t)
+        f.set(K, st.getBarycenter(K, g, l, r.get(K)));
+      t.sort((K, v) => f.get(K) - f.get(v) || r.get(K) - r.get(v));
       return;
     }
-    const r = /* @__PURE__ */ new Map();
-    for (const u of t)
-      r.set(
-        u,
-        nt.getBarycenter(u, g, a, d.get(u))
+    const d = /* @__PURE__ */ new Map();
+    for (const f of t)
+      d.set(
+        f,
+        st.getBarycenter(f, g, l, r.get(f))
       );
-    const e = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map();
-    for (const u of t) {
-      const G = r.get(u) ?? 0;
-      let L = ((b = s.nodes[u]) == null ? void 0 : b.parentId) ?? ((h = s.containers[u]) == null ? void 0 : h.parentId);
-      for (; L; )
-        e.set(L, (e.get(L) || 0) + G), i.set(L, (i.get(L) || 0) + 1), L = (p = s.containers[L]) == null ? void 0 : p.parentId;
+    const e = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
+    for (const f of t) {
+      const K = d.get(f) ?? 0;
+      let v = ((m = I.nodes[f]) == null ? void 0 : m.parentId) ?? ((w = I.containers[f]) == null ? void 0 : w.parentId);
+      for (; v; )
+        e.set(v, (e.get(v) || 0) + K), o.set(v, (o.get(v) || 0) + 1), v = (G = I.containers[v]) == null ? void 0 : G.parentId;
     }
-    const f = (u) => {
-      if (s.containers[u]) {
-        const G = i.get(u) || 0;
-        return G === 0 ? 0 : (e.get(u) || 0) / G;
+    const A = (f) => {
+      if (I.containers[f]) {
+        const K = o.get(f) || 0;
+        return K === 0 ? 0 : (e.get(f) || 0) / K;
       }
-      return r.get(u) ?? 0;
+      return d.get(f) ?? 0;
     };
-    t.sort((u, G) => {
-      const L = nt.getAncestorPath(u, s), I = nt.getAncestorPath(G, s);
-      let o = 0;
-      for (; o < L.length && o < I.length && L[o] === I[o]; )
-        o++;
-      const C = L[o] ?? u, n = I[o] ?? G, l = f(C) - f(n);
-      return Math.abs(l) > 1e-5 ? l : d.get(u) - d.get(G) || C.localeCompare(n);
+    t.sort((f, K) => {
+      const v = st.getAncestorPath(f, I), s = st.getAncestorPath(K, I);
+      let n = 0;
+      for (; n < v.length && n < s.length && v[n] === s[n]; )
+        n++;
+      const u = v[n] ?? f, i = s[n] ?? K, y = A(u) - A(i);
+      return Math.abs(y) > 1e-5 ? y : r.get(f) - r.get(K) || u.localeCompare(i);
     });
   }
   static getAncestorPath(t, g) {
-    var d, r, e;
-    const a = [t];
-    let s = ((d = g.nodes[t]) == null ? void 0 : d.parentId) ?? ((r = g.containers[t]) == null ? void 0 : r.parentId);
-    for (; s; )
-      a.unshift(s), s = (e = g.containers[s]) == null ? void 0 : e.parentId;
-    return a;
+    var r, d, e;
+    const l = [t];
+    let I = ((r = g.nodes[t]) == null ? void 0 : r.parentId) ?? ((d = g.containers[t]) == null ? void 0 : d.parentId);
+    for (; I; )
+      l.unshift(I), I = (e = g.containers[I]) == null ? void 0 : e.parentId;
+    return l;
   }
-  static getBarycenter(t, g, a, s) {
-    const d = g.get(t);
-    if (!d || d.size === 0) return s;
-    let r = 0, e = 0;
-    for (const i of d)
-      a.has(i) && (r += a.get(i), e++);
-    return e === 0 ? s : r / e;
+  static getBarycenter(t, g, l, I) {
+    const r = g.get(t);
+    if (!r || r.size === 0) return I;
+    let d = 0, e = 0;
+    for (const o of r)
+      l.has(o) && (d += l.get(o), e++);
+    return e === 0 ? I : d / e;
   }
 }
-const Re = 70, $t = 28;
-class Fe {
+const gg = 70, se = 28;
+class ng {
   constructor(t = {}) {
     this.options = t;
   }
-  arrange(t, g, a, s) {
+  arrange(t, g, l, I) {
     if (g.length === 0)
       return { width: 0, height: 0, boxes: [] };
-    const d = this.options.direction ?? "TB", r = d === "TB" || d === "BT", e = d === "BT" || d === "RL", i = new Set(g), f = [], b = /* @__PURE__ */ new Set();
-    for (const N of Object.values(a.edges)) {
-      const Z = this.resolveToDirectChild(N.sourceId, i, a), F = this.resolveToDirectChild(N.targetId, i, a);
-      if (Z && F && Z !== F) {
-        const V = `${Z}->${F}`;
-        b.has(V) || (b.add(V), f.push({ sourceId: Z, targetId: F }));
+    const r = this.options.direction ?? "TB", d = r === "TB" || r === "BT", e = r === "BT" || r === "RL", o = new Set(g), A = [], m = /* @__PURE__ */ new Set();
+    for (const E of Object.values(l.edges)) {
+      const H = this.resolveToDirectChild(E.sourceId, o, l), T = this.resolveToDirectChild(E.targetId, o, l);
+      if (H && T && H !== T) {
+        const W = `${H}->${T}`;
+        m.has(W) || (m.add(W), A.push({ sourceId: H, targetId: T }));
       }
     }
-    const { adjList: h } = te.decoupleSubgraph(g, f), p = Te.assignLayers(g, h, e ? "alap" : "asap"), u = /* @__PURE__ */ new Map();
-    for (const [N, Z] of p.entries())
-      for (const F of Z) u.set(F, N);
-    const G = /* @__PURE__ */ new Set(), L = /* @__PURE__ */ new Map(), I = /* @__PURE__ */ new Map(), o = (N) => {
-      L.has(N) || L.set(N, /* @__PURE__ */ new Set()), I.has(N) || I.set(N, /* @__PURE__ */ new Set());
+    const { adjList: w } = Ce.decoupleSubgraph(g, A), G = eg.assignLayers(g, w, e ? "alap" : "asap"), f = /* @__PURE__ */ new Map();
+    for (const [E, H] of G.entries())
+      for (const T of H) f.set(T, E);
+    const K = /* @__PURE__ */ new Set(), v = /* @__PURE__ */ new Map(), s = /* @__PURE__ */ new Map(), n = (E) => {
+      v.has(E) || v.set(E, /* @__PURE__ */ new Set()), s.has(E) || s.set(E, /* @__PURE__ */ new Set());
     };
-    for (const N of g) o(N);
-    let C = 0;
-    for (const [N, Z] of h.entries()) {
-      const F = u.get(N);
-      for (const V of Z) {
-        const W = u.get(V);
-        if (W - F <= 1)
-          L.get(N).add(V), I.get(V).add(N);
+    for (const E of g) n(E);
+    let u = 0;
+    for (const [E, H] of w.entries()) {
+      const T = f.get(E);
+      for (const W of H) {
+        const V = f.get(W);
+        if (V - T <= 1)
+          v.get(E).add(W), s.get(W).add(E);
         else {
-          let x = N;
-          const v = C++;
-          for (let Q = F + 1; Q < W; Q++) {
-            const J = `__dummy_${v}_${Q}`;
-            G.add(J), o(J), p.has(Q) || p.set(Q, []), p.get(Q).push(J), u.set(J, Q), L.get(x).add(J), I.get(J).add(x), x = J;
+          let Y = E;
+          const N = u++;
+          for (let F = T + 1; F < V; F++) {
+            const j = `__dummy_${N}_${F}`;
+            K.add(j), n(j), G.has(F) || G.set(F, []), G.get(F).push(j), f.set(j, F), v.get(Y).add(j), s.get(j).add(Y), Y = j;
           }
-          L.get(x).add(V), I.get(V).add(x);
+          v.get(Y).add(W), s.get(W).add(Y);
         }
       }
     }
-    const n = nt.minimizeCrossings(p, L, 6), l = Array.from(n.keys()).sort((N, Z) => N - Z), w = l.map((N) => n.get(N)), H = Math.max(0, (this.options.channelSpacing ?? $t) - $t), S = (N) => {
-      if (G.has(N)) return H;
-      const Z = s(N);
-      return r ? Z.width : Z.height;
-    }, E = Be.assignBrandesKopf({
-      layers: w,
-      adjList: L,
-      inAdjList: I,
-      dummyIds: G,
-      getBreadth: S,
-      secondaryGap: $t
+    const i = st.minimizeCrossings(G, v, 6), y = Array.from(i.keys()).sort((E, H) => E - H), S = y.map((E) => i.get(E)), k = Math.max(0, (this.options.channelSpacing ?? se) - se), B = (E) => {
+      if (K.has(E)) return k;
+      const H = I(E);
+      return d ? H.width : H.height;
+    }, Z = Ge.assignBrandesKopf({
+      layers: S,
+      adjList: v,
+      inAdjList: s,
+      dummyIds: K,
+      getBreadth: B,
+      secondaryGap: se
     });
-    let y = 1 / 0;
-    for (const N of g) {
-      const Z = E.get(N);
-      Z !== void 0 && (y = Math.min(y, Z));
+    let h = 1 / 0;
+    for (const E of g) {
+      const H = Z.get(E);
+      H !== void 0 && (h = Math.min(h, H));
     }
-    const K = Number.isFinite(y) && y !== 0 ? -y : 0, A = e ? [...l].reverse() : l, m = [];
-    let Y = 0;
-    for (const N of A) {
-      const Z = (n.get(N) || []).filter((V) => !G.has(V));
-      if (Z.length === 0) continue;
-      let F = 0;
-      for (const V of Z) {
-        const W = s(V), x = r ? W.height : W.width, v = (E.get(V) ?? 0) + K;
-        m.push({
-          id: V,
-          localX: r ? v : Y,
-          localY: r ? Y : v,
-          width: W.width,
-          height: W.height
-        }), F = Math.max(F, x);
+    const p = Number.isFinite(h) && h !== 0 ? -h : 0, a = e ? [...y].reverse() : y, b = [];
+    let D = 0;
+    for (const E of a) {
+      const H = (i.get(E) || []).filter((W) => !K.has(W));
+      if (H.length === 0) continue;
+      let T = 0;
+      for (const W of H) {
+        const V = I(W), Y = d ? V.height : V.width, N = (Z.get(W) ?? 0) + p;
+        b.push({
+          id: W,
+          localX: d ? N : D,
+          localY: d ? D : N,
+          width: V.width,
+          height: V.height
+        }), T = Math.max(T, Y);
       }
-      Y += F + Re;
+      D += T + gg;
     }
-    const P = Math.max(...m.map((N) => N.localX + N.width), 0), M = Math.max(...m.map((N) => N.localY + N.height), 0);
-    return { width: P, height: M, boxes: m };
+    const X = Math.max(...b.map((E) => E.localX + E.width), 0), M = Math.max(...b.map((E) => E.localY + E.height), 0);
+    return { width: X, height: M, boxes: b };
   }
-  resolveToDirectChild(t, g, a) {
-    var d, r;
-    let s = t;
-    for (; s; ) {
-      if (g.has(s)) return s;
-      s = ((d = a.nodes[s]) == null ? void 0 : d.parentId) ?? ((r = a.containers[s]) == null ? void 0 : r.parentId) ?? null;
+  resolveToDirectChild(t, g, l) {
+    var r, d;
+    let I = t;
+    for (; I; ) {
+      if (g.has(I)) return I;
+      I = ((r = l.nodes[I]) == null ? void 0 : r.parentId) ?? ((d = l.containers[I]) == null ? void 0 : d.parentId) ?? null;
     }
     return null;
   }
 }
-const bt = 32, Ae = 24;
-class Oe {
+const pt = 32, Se = 24;
+class og {
   constructor(t = 1.55) {
     this.targetAspect = t;
   }
-  arrange(t, g, a, s) {
+  arrange(t, g, l, I) {
     if (g.length === 0)
       return { width: 0, height: 0, boxes: [] };
-    const d = g.map((e) => {
-      const i = s(e);
-      return { id: e, width: i.width, height: i.height };
-    }), r = this.findBestTightPacking(d, this.targetAspect);
-    return { width: r.width, height: r.height, boxes: r.boxes };
+    const r = g.map((e) => {
+      const o = I(e);
+      return { id: e, width: o.width, height: o.height };
+    }), d = this.findBestTightPacking(r, this.targetAspect);
+    return { width: d.width, height: d.height, boxes: d.boxes };
   }
   findBestTightPacking(t, g) {
     if (t.length === 1)
@@ -742,91 +742,91 @@ class Oe {
         boxes: [{ id: t[0].id, localX: 0, localY: 0, width: t[0].width, height: t[0].height }],
         score: 0
       };
-    const a = t.reduce((h, p) => h + p.width * p.height, 0), s = Math.max(...t.map((h) => h.width)), d = [...t].sort((h, p) => p.width - h.width), r = /* @__PURE__ */ new Set(), e = t.reduce((h, p) => h + p.width, 0) + (t.length - 1) * bt;
-    r.add(e), r.add(s);
-    const i = Math.max(s, Math.sqrt(a * g));
-    r.add(i), r.add(i * 0.85), r.add(i * 1.15);
-    const f = Math.min(t.length, 6);
-    for (let h = 2; h <= f; h++) {
-      let p = 0;
-      for (let u = 0; u < h && u < d.length; u++)
-        p += d[u].width;
-      p += (h - 1) * bt, p >= s && r.add(p);
+    const l = t.reduce((w, G) => w + G.width * G.height, 0), I = Math.max(...t.map((w) => w.width)), r = [...t].sort((w, G) => G.width - w.width), d = /* @__PURE__ */ new Set(), e = t.reduce((w, G) => w + G.width, 0) + (t.length - 1) * pt;
+    d.add(e), d.add(I);
+    const o = Math.max(I, Math.sqrt(l * g));
+    d.add(o), d.add(o * 0.85), d.add(o * 1.15);
+    const A = Math.min(t.length, 6);
+    for (let w = 2; w <= A; w++) {
+      let G = 0;
+      for (let f = 0; f < w && f < r.length; f++)
+        G += r[f].width;
+      G += (w - 1) * pt, G >= I && d.add(G);
     }
-    let b = null;
-    for (const h of r) {
-      const p = this.simulateSkylinePacking(t, h), u = p.width * p.height, G = Math.max(0, u - a), L = p.width / Math.max(1, p.height), I = Math.abs(Math.log(L / g)), o = G / a * 2 + I * 0.25;
-      p.score = o, (!b || o < b.score) && (b = p);
+    let m = null;
+    for (const w of d) {
+      const G = this.simulateSkylinePacking(t, w), f = G.width * G.height, K = Math.max(0, f - l), v = G.width / Math.max(1, G.height), s = Math.abs(Math.log(v / g)), n = K / l * 2 + s * 0.25;
+      G.score = n, (!m || n < m.score) && (m = G);
     }
-    return b;
+    return m;
   }
   simulateSkylinePacking(t, g) {
-    const a = [...t].sort((i, f) => f.height - i.height), s = [{ x: 0, width: g, y: 0 }], d = [];
-    for (const i of a) {
-      let f = 1 / 0, b = -1;
-      for (let o = 0; o < s.length; o++) {
-        if (s[o].x + i.width > g) continue;
-        let n = 0, l = 0;
-        for (let w = o; w < s.length && l < i.width; w++)
-          n = Math.max(n, s[w].y), l += s[w].width;
-        n < f && (f = n, b = o);
+    const l = [...t].sort((o, A) => A.height - o.height), I = [{ x: 0, width: g, y: 0 }], r = [];
+    for (const o of l) {
+      let A = 1 / 0, m = -1;
+      for (let n = 0; n < I.length; n++) {
+        if (I[n].x + o.width > g) continue;
+        let i = 0, y = 0;
+        for (let S = n; S < I.length && y < o.width; S++)
+          i = Math.max(i, I[S].y), y += I[S].width;
+        i < A && (A = i, m = n);
       }
-      if (b === -1) {
-        const o = Math.max(...s.map((n) => n.y)), C = o === 0 ? 0 : o + Ae;
-        d.push({ id: i.id, localX: 0, localY: C, width: i.width, height: i.height }), s.length = 0, s.push({ x: 0, width: i.width + bt, y: C + i.height }), g > i.width + bt && s.push({
-          x: i.width + bt,
-          width: g - (i.width + bt),
+      if (m === -1) {
+        const n = Math.max(...I.map((i) => i.y)), u = n === 0 ? 0 : n + Se;
+        r.push({ id: o.id, localX: 0, localY: u, width: o.width, height: o.height }), I.length = 0, I.push({ x: 0, width: o.width + pt, y: u + o.height }), g > o.width + pt && I.push({
+          x: o.width + pt,
+          width: g - (o.width + pt),
           y: 0
         });
         continue;
       }
-      const h = s[b].x, p = f === 0 ? 0 : f + Ae;
-      d.push({ id: i.id, localX: h, localY: p, width: i.width, height: i.height });
-      const u = i.width + bt, G = p + i.height, L = { x: h, width: u, y: G }, I = [];
-      for (const o of s)
-        o.x + o.width <= h || o.x >= h + u ? I.push(o) : (o.x < h && I.push({ x: o.x, width: h - o.x, y: o.y }), o.x + o.width > h + u && I.push({
-          x: h + u,
-          width: o.x + o.width - (h + u),
-          y: o.y
+      const w = I[m].x, G = A === 0 ? 0 : A + Se;
+      r.push({ id: o.id, localX: w, localY: G, width: o.width, height: o.height });
+      const f = o.width + pt, K = G + o.height, v = { x: w, width: f, y: K }, s = [];
+      for (const n of I)
+        n.x + n.width <= w || n.x >= w + f ? s.push(n) : (n.x < w && s.push({ x: n.x, width: w - n.x, y: n.y }), n.x + n.width > w + f && s.push({
+          x: w + f,
+          width: n.x + n.width - (w + f),
+          y: n.y
         }));
-      I.push(L), I.sort((o, C) => o.x - C.x), s.length = 0, s.push(...I);
+      s.push(v), s.sort((n, u) => n.x - u.x), I.length = 0, I.push(...s);
     }
-    const r = Math.max(...d.map((i) => i.localX + i.width), 0), e = Math.max(...d.map((i) => i.localY + i.height), 0);
-    return { width: r, height: e, boxes: d, score: 0 };
+    const d = Math.max(...r.map((o) => o.localX + o.width), 0), e = Math.max(...r.map((o) => o.localY + o.height), 0);
+    return { width: d, height: e, boxes: r, score: 0 };
   }
 }
-function ue(c, t, g) {
-  var d, r;
-  let a = c, s = null;
-  for (; a; )
-    g.has(a) && (s = a), a = ((d = t.nodes[a]) == null ? void 0 : d.parentId) ?? ((r = t.containers[a]) == null ? void 0 : r.parentId) ?? void 0;
-  return s ?? c;
+function pe(c, t, g) {
+  var r, d;
+  let l = c, I = null;
+  for (; l; )
+    g.has(l) && (I = l), l = ((r = t.nodes[l]) == null ? void 0 : r.parentId) ?? ((d = t.containers[l]) == null ? void 0 : d.parentId) ?? void 0;
+  return I ?? c;
 }
-class ze {
-  async execute(t, g, a) {
-    const s = Object.values(t.containers), d = new Set(
-      s.filter((h) => !!h.collapsed).map((h) => h.id)
-    ), r = {};
-    for (const [h, p] of Object.entries(t.edges)) {
-      const u = ue(p.sourceId, t, d), G = ue(p.targetId, t, d);
-      u !== G && (r[h] = {
-        ...p,
-        sourceId: u,
-        targetId: G
+class sg {
+  async execute(t, g, l) {
+    const I = Object.values(t.containers), r = new Set(
+      I.filter((w) => !!w.collapsed).map((w) => w.id)
+    ), d = {};
+    for (const [w, G] of Object.entries(t.edges)) {
+      const f = pe(G.sourceId, t, r), K = pe(G.targetId, t, r);
+      f !== K && (d[w] = {
+        ...G,
+        sourceId: f,
+        targetId: K
       });
     }
     const e = {
       ...t,
-      edges: r
-    }, i = Object.keys(t.containers).length, b = (a != null && a.mode && a.mode !== "auto" ? a.mode : i > 0 ? "concurrent" : "flow") === "concurrent" ? new Oe((a == null ? void 0 : a.aspectRatio) ?? 1.55) : new Fe(a);
-    return qt.execute(e, b, g);
+      edges: d
+    }, o = Object.keys(t.containers).length, m = (l != null && l.mode && l.mode !== "auto" ? l.mode : o > 0 ? "concurrent" : "flow") === "concurrent" ? new og((l == null ? void 0 : l.aspectRatio) ?? 1.55) : new ng(l);
+    return ie.execute(e, m, g);
   }
 }
-const he = "Y2xhc3MgaXQgewogIC8qKgogICAqIEJyYW5kZXMtS29wZiBzZWNvbmRhcnktYXhpcyBjb29yZGluYXRlIGFzc2lnbm1lbnQuCiAgICogUmV0dXJucyB0b3AtbGVmdCBzZWNvbmRhcnktYXhpcyBjb29yZGluYXRlcyBmb3IgZXZlcnkgbm9kZSAoaW5jbHVkaW5nIGR1bW1pZXMpLgogICAqLwogIHN0YXRpYyBhc3NpZ25CcmFuZGVzS29wZih0KSB7CiAgICBjb25zdCB7IGxheWVyczogYSwgYWRqTGlzdDogaSwgaW5BZGpMaXN0OiBlLCBkdW1teUlkczogbywgZ2V0QnJlYWR0aDogZiwgc2Vjb25kYXJ5R2FwOiBzIH0gPSB0LCBuID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGlmIChhLmxlbmd0aCA9PT0gMCkgcmV0dXJuIG47CiAgICBjb25zdCBjID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGEuZm9yRWFjaCgoaCkgPT4gaC5mb3JFYWNoKCh1LCBJKSA9PiBjLnNldCh1LCBJKSkpOwogICAgY29uc3QgbSA9IChoLCB1KSA9PiBvLmhhcyhoKSAmJiBvLmhhcyh1KSwgZCA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgU2V0KCk7CiAgICBmb3IgKGxldCBoID0gMDsgaCA8IGEubGVuZ3RoIC0gMTsgaCsrKSB7CiAgICAgIGNvbnN0IHUgPSBhW2hdLCBJID0gYVtoICsgMV07CiAgICAgIGxldCBBID0gMCwgTCA9IDA7CiAgICAgIGZvciAobGV0IHYgPSAwOyB2IDwgSS5sZW5ndGg7IHYrKykgewogICAgICAgIGNvbnN0IFQgPSBJW3ZdOwogICAgICAgIGxldCBrID0gbnVsbDsKICAgICAgICBpZiAoby5oYXMoVCkpIHsKICAgICAgICAgIGZvciAoY29uc3QgTyBvZiBlLmdldChUKSB8fCBbXSkKICAgICAgICAgICAgaWYgKG0oTywgVCkpIHsKICAgICAgICAgICAgICBrID0gTzsKICAgICAgICAgICAgICBicmVhazsKICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAodiA9PT0gSS5sZW5ndGggLSAxIHx8IGsgIT09IG51bGwpIHsKICAgICAgICAgIGNvbnN0IE8gPSBrICE9PSBudWxsID8gYy5nZXQoaykgOiB1Lmxlbmd0aCAtIDE7CiAgICAgICAgICBmb3IgKGxldCBOID0gTDsgTiA8PSB2OyBOKyspIHsKICAgICAgICAgICAgY29uc3QgWSA9IElbTl07CiAgICAgICAgICAgIGZvciAoY29uc3QgQyBvZiBlLmdldChZKSB8fCBbXSkgewogICAgICAgICAgICAgIGNvbnN0IEggPSBjLmdldChDKTsKICAgICAgICAgICAgICBIICE9PSB2b2lkIDAgJiYgKEggPCBBIHx8IEggPiBPKSAmJiAhbShDLCBZKSAmJiBkLmFkZChgJHtDfS0+JHtZfWApOwogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgICBMID0gdiArIDEsIEEgPSBPOwogICAgICAgIH0KICAgICAgfQogICAgfQogICAgY29uc3QgZyA9IChoLCB1KSA9PiBkLmhhcyhgJHtofS0+JHt1fWApIHx8IGQuaGFzKGAke3V9LT4ke2h9YCksIGwgPSAoaCwgdSkgPT4gZihoKSAvIDIgKyBzICsgZih1KSAvIDIsIHcgPSAoaCwgdSkgPT4gewogICAgICBjb25zdCBJID0gaCA9PT0gImRvd24iID8gWy4uLmFdIDogWy4uLmFdLnJldmVyc2UoKSwgQSA9IHUgPT09ICJsZWZ0IiA/IEkgOiBJLm1hcCgoeSkgPT4gWy4uLnldLnJldmVyc2UoKSksIEwgPSBoID09PSAiZG93biIgPyBlIDogaSwgdiA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCksIFQgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgICBBLmZvckVhY2goKHksIE0pID0+IHsKICAgICAgICB5LmZvckVhY2goKGIsIEIpID0+IHsKICAgICAgICAgIHYuc2V0KGIsIEIpLCBULnNldChiLCBNKTsKICAgICAgICB9KTsKICAgICAgfSk7CiAgICAgIGNvbnN0IGsgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBPID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgZm9yIChjb25zdCB5IG9mIEEpCiAgICAgICAgZm9yIChjb25zdCBNIG9mIHkpCiAgICAgICAgICBrLnNldChNLCBNKSwgTy5zZXQoTSwgTSk7CiAgICAgIGZvciAobGV0IHkgPSAxOyB5IDwgQS5sZW5ndGg7IHkrKykgewogICAgICAgIGNvbnN0IE0gPSBuZXcgU2V0KEFbeSAtIDFdKTsKICAgICAgICBsZXQgYiA9IC0xOwogICAgICAgIGZvciAoY29uc3QgQiBvZiBBW3ldKSB7CiAgICAgICAgICBjb25zdCBqID0gQXJyYXkuZnJvbShMLmdldChCKSB8fCBbXSkuZmlsdGVyKChVKSA9PiBNLmhhcyhVKSkuc29ydCgoVSwgXykgPT4gdi5nZXQoVSkgLSB2LmdldChfKSksIFggPSBqLmxlbmd0aDsKICAgICAgICAgIGlmIChYID09PSAwKSBjb250aW51ZTsKICAgICAgICAgIGNvbnN0IEYgPSBNYXRoLmZsb29yKChYIC0gMSkgLyAyKSwgSyA9IE1hdGguZmxvb3IoWCAvIDIpLCBmdCA9IEYgPT09IEsgPyBbRl0gOiBbRiwgS107CiAgICAgICAgICBmb3IgKGNvbnN0IFUgb2YgZnQpIHsKICAgICAgICAgICAgY29uc3QgXyA9IGpbVV0sIHogPSB2LmdldChfKTsKICAgICAgICAgICAgaWYgKE8uZ2V0KEIpID09PSBCICYmICFnKF8sIEIpICYmIGIgPCB6KSB7CiAgICAgICAgICAgICAgTy5zZXQoXywgQiksIGsuc2V0KEIsIGsuZ2V0KF8pKSwgTy5zZXQoQiwgay5nZXQoQikpLCBiID0gejsKICAgICAgICAgICAgICBicmVhazsKICAgICAgICAgICAgfQogICAgICAgICAgfQogICAgICAgIH0KICAgICAgfQogICAgICBjb25zdCBOID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKSwgWSA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCksIEMgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBIID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgZm9yIChjb25zdCB5IG9mIEEpCiAgICAgICAgZm9yIChjb25zdCBNIG9mIHkpCiAgICAgICAgICBOLnNldChNLCBNKSwgWS5zZXQoTSwgMSAvIDApLCBrLmdldChNKSA9PT0gTSAmJiBILnNldChNLCAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpKTsKICAgICAgY29uc3QgcSA9ICh5KSA9PiB7CiAgICAgICAgaWYgKEMuaGFzKHkpKSByZXR1cm47CiAgICAgICAgQy5zZXQoeSwgMCk7CiAgICAgICAgbGV0IE0gPSB5OwogICAgICAgIGRvIHsKICAgICAgICAgIGNvbnN0IGIgPSB2LmdldChNKTsKICAgICAgICAgIGlmIChiID4gMCkgewogICAgICAgICAgICBjb25zdCBCID0gQVtULmdldChNKV1bYiAtIDFdLCBqID0gay5nZXQoQik7CiAgICAgICAgICAgIHEoaiksIE4uZ2V0KHkpID09PSB5ICYmIE4uc2V0KHksIE4uZ2V0KGopKTsKICAgICAgICAgICAgY29uc3QgWCA9IGwoQiwgTSk7CiAgICAgICAgICAgIEMuc2V0KHksIE1hdGgubWF4KEMuZ2V0KHkpLCBDLmdldChqKSArIFgpKSwgaiAhPT0geSAmJiBILmdldChqKS5hZGQoeSk7CiAgICAgICAgICB9CiAgICAgICAgICBNID0gTy5nZXQoTSk7CiAgICAgICAgfSB3aGlsZSAoTSAhPT0geSk7CiAgICAgIH07CiAgICAgIGZvciAoY29uc3QgeSBvZiBBKQogICAgICAgIGZvciAoY29uc3QgTSBvZiB5KQogICAgICAgICAgay5nZXQoTSkgPT09IE0gJiYgcShNKTsKICAgICAgY29uc3QgUyA9IEFycmF5LmZyb20oSC5rZXlzKCkpLCBQID0gLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSwgUiA9IFtdLCBFID0gKHkpID0+IHsKICAgICAgICBpZiAoIVAuaGFzKHkpKSB7CiAgICAgICAgICBQLmFkZCh5KTsKICAgICAgICAgIGZvciAoY29uc3QgTSBvZiBILmdldCh5KSB8fCBbXSkgRShNKTsKICAgICAgICAgIFIucHVzaCh5KTsKICAgICAgICB9CiAgICAgIH07CiAgICAgIGZvciAoY29uc3QgeSBvZiBTKSBFKHkpOwogICAgICBmb3IgKGNvbnN0IHkgb2YgUikgewogICAgICAgIGlmIChILmdldCh5KS5zaXplID09PSAwKSBjb250aW51ZTsKICAgICAgICBsZXQgTSA9IDEgLyAwLCBiID0geTsKICAgICAgICBkbyB7CiAgICAgICAgICBjb25zdCBCID0gQVtULmdldChiKV0sIGogPSB2LmdldChiKTsKICAgICAgICAgIGlmIChqIDwgQi5sZW5ndGggLSAxKSB7CiAgICAgICAgICAgIGNvbnN0IFggPSBCW2ogKyAxXSwgRiA9IGsuZ2V0KFgpOwogICAgICAgICAgICBpZiAoRiAhPT0geSkgewogICAgICAgICAgICAgIGNvbnN0IEsgPSBDLmdldChGKSAtIEMuZ2V0KHkpIC0gbChiLCBYKTsKICAgICAgICAgICAgICBNID0gTWF0aC5taW4oTSwgSyk7CiAgICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICAgIGIgPSBPLmdldChiKTsKICAgICAgICB9IHdoaWxlIChiICE9PSB5KTsKICAgICAgICBNID4gMCAmJiBOdW1iZXIuaXNGaW5pdGUoTSkgJiYgKE4uZ2V0KHkpICE9PSB5IHx8IFMuZXZlcnkoKEIpID0+ICFILmdldChCKS5oYXMoeSkpKSAmJiBDLnNldCh5LCBDLmdldCh5KSArIE0pOwogICAgICB9CiAgICAgIGNvbnN0IFcgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgICBmb3IgKGNvbnN0IHkgb2YgQSkKICAgICAgICBmb3IgKGNvbnN0IE0gb2YgeSkgewogICAgICAgICAgY29uc3QgYiA9IEMuZ2V0KGsuZ2V0KE0pKTsKICAgICAgICAgIFcuc2V0KE0sIHUgPT09ICJsZWZ0IiA/IGIgOiAtYik7CiAgICAgICAgfQogICAgICByZXR1cm4gVzsKICAgIH0sIHAgPSBbCiAgICAgIHsgY2VudGVyczogdygiZG93biIsICJsZWZ0IiksIGhEaXI6ICJsZWZ0IiwgbWluTDogMCwgbWF4UjogMCB9LAogICAgICB7IGNlbnRlcnM6IHcoImRvd24iLCAicmlnaHQiKSwgaERpcjogInJpZ2h0IiwgbWluTDogMCwgbWF4UjogMCB9LAogICAgICB7IGNlbnRlcnM6IHcoInVwIiwgImxlZnQiKSwgaERpcjogImxlZnQiLCBtaW5MOiAwLCBtYXhSOiAwIH0sCiAgICAgIHsgY2VudGVyczogdygidXAiLCAicmlnaHQiKSwgaERpcjogInJpZ2h0IiwgbWluTDogMCwgbWF4UjogMCB9CiAgICBdOwogICAgbGV0IHggPSAxIC8gMCwgciA9IHBbMF07CiAgICBmb3IgKGNvbnN0IGggb2YgcCkgewogICAgICBsZXQgdSA9IDEgLyAwLCBJID0gLTEgLyAwOwogICAgICBmb3IgKGNvbnN0IFtMLCB2XSBvZiBoLmNlbnRlcnMuZW50cmllcygpKSB7CiAgICAgICAgY29uc3QgVCA9IGYoTCkgLyAyOwogICAgICAgIHUgPSBNYXRoLm1pbih1LCB2IC0gVCksIEkgPSBNYXRoLm1heChJLCB2ICsgVCk7CiAgICAgIH0KICAgICAgaC5taW5MID0gdSwgaC5tYXhSID0gSTsKICAgICAgY29uc3QgQSA9IEkgLSB1OwogICAgICBBIDwgeCAmJiAoeCA9IEEsIHIgPSBoKTsKICAgIH0KICAgIGZvciAoY29uc3QgaCBvZiBwKSB7CiAgICAgIGNvbnN0IHUgPSBoLmhEaXIgPT09ICJsZWZ0IiA/IHIubWluTCAtIGgubWluTCA6IHIubWF4UiAtIGgubWF4UjsKICAgICAgaWYgKHUgIT09IDApCiAgICAgICAgZm9yIChjb25zdCBbSSwgQV0gb2YgaC5jZW50ZXJzLmVudHJpZXMoKSkKICAgICAgICAgIGguY2VudGVycy5zZXQoSSwgQSArIHUpOwogICAgfQogICAgZm9yIChjb25zdCBoIG9mIGEpCiAgICAgIGZvciAoY29uc3QgdSBvZiBoKSB7CiAgICAgICAgY29uc3QgSSA9IHAubWFwKChMKSA9PiBMLmNlbnRlcnMuZ2V0KHUpKS5zb3J0KChMLCB2KSA9PiBMIC0gdiksIEEgPSAoSVsxXSArIElbMl0pIC8gMjsKICAgICAgICBuLnNldCh1LCBBIC0gZih1KSAvIDIpOwogICAgICB9CiAgICByZXR1cm4gbjsKICB9CiAgc3RhdGljIGFzc2lnbkR5bmFtaWNQb3J0U2lkZXModCwgYSwgaSkgewogICAgdmFyIG8sIGY7CiAgICBjb25zdCBlID0gKHMpID0+IGFbc10gfHwgaVtzXTsKICAgIGZvciAoY29uc3QgcyBvZiBPYmplY3QudmFsdWVzKHQuZWRnZXMpKSB7CiAgICAgIGNvbnN0IG4gPSBlKHMuc291cmNlSWQpLCBjID0gZShzLnRhcmdldElkKTsKICAgICAgaWYgKCFuIHx8ICFjKSBjb250aW51ZTsKICAgICAgY29uc3QgbSA9IHQubm9kZXNbcy5zb3VyY2VJZF0gfHwgdC5jb250YWluZXJzW3Muc291cmNlSWRdLCBkID0gdC5ub2Rlc1tzLnRhcmdldElkXSB8fCB0LmNvbnRhaW5lcnNbcy50YXJnZXRJZF0sIGcgPSBjLnggKyBjLndpZHRoIC8gMiAtIChuLnggKyBuLndpZHRoIC8gMiksIGwgPSBjLnkgKyBjLmhlaWdodCAvIDIgLSAobi55ICsgbi5oZWlnaHQgLyAyKSwgdyA9IE1hdGguYWJzKGcpID4gTWF0aC5hYnMobCkgKiAxLjI1LCBwID0gKG8gPSBtID09IG51bGwgPyB2b2lkIDAgOiBtLnBvcnRzKSA9PSBudWxsID8gdm9pZCAwIDogby5maW5kKChyKSA9PiByLmlkID09PSBzLnNvdXJjZVBvcnRJZCk7CiAgICAgIHAgJiYgKCFwLnNpZGUgfHwgcC5zaWRlID09PSAiYXV0byIpICYmICh3ID8gcC5zaWRlID0gZyA+PSAwID8gInJpZ2h0IiA6ICJsZWZ0IiA6IHAuc2lkZSA9IGwgPj0gMCA/ICJib3R0b20iIDogInRvcCIpOwogICAgICBjb25zdCB4ID0gKGYgPSBkID09IG51bGwgPyB2b2lkIDAgOiBkLnBvcnRzKSA9PSBudWxsID8gdm9pZCAwIDogZi5maW5kKChyKSA9PiByLmlkID09PSBzLnRhcmdldFBvcnRJZCk7CiAgICAgIHggJiYgKCF4LnNpZGUgfHwgeC5zaWRlID09PSAiYXV0byIpICYmICh3ID8geC5zaWRlID0gZyA+PSAwID8gImxlZnQiIDogInJpZ2h0IiA6IHguc2lkZSA9IGwgPj0gMCA/ICJ0b3AiIDogImJvdHRvbSIpOwogICAgfQogIH0KfQpjb25zdCB0dCA9IDIyLCBldCA9IDE4LCBvdCA9IDM4LCBWID0gMjEwLCBudCA9IDM2LCBsdCA9IDE4MCwgZHQgPSA1NCwgc3QgPSAyNjAsIGN0ID0gMTYwOwpjbGFzcyBRIHsKICBzdGF0aWMgZXhlY3V0ZSh0LCBhLCBpKSB7CiAgICB2YXIgeDsKICAgIGNvbnN0IGUgPSB7fSwgbyA9IHt9LCBmID0gKHIpID0+IHsKICAgICAgdmFyIEksIEEsIEwsIHYsIFQ7CiAgICAgIGNvbnN0IGggPSAhIXQuY29udGFpbmVyc1tyXSwgdSA9ICEhKChJID0gdC5jb250YWluZXJzW3JdKSAhPSBudWxsICYmIEkuY29sbGFwc2VkKTsKICAgICAgcmV0dXJuIGggJiYgdSA/IHsgd2lkdGg6IFYsIGhlaWdodDogbnQgfSA6IGggJiYgIXUgPyB7CiAgICAgICAgd2lkdGg6ICgoQSA9IGkuZ2V0KHIpKSA9PSBudWxsID8gdm9pZCAwIDogQS53aWR0aCkgfHwgc3QsCiAgICAgICAgaGVpZ2h0OiAoKEwgPSBpLmdldChyKSkgPT0gbnVsbCA/IHZvaWQgMCA6IEwuaGVpZ2h0KSB8fCBjdAogICAgICB9IDogewogICAgICAgIHdpZHRoOiAoKHYgPSBpLmdldChyKSkgPT0gbnVsbCA/IHZvaWQgMCA6IHYud2lkdGgpIHx8IGx0LAogICAgICAgIGhlaWdodDogKChUID0gaS5nZXQocikpID09IG51bGwgPyB2b2lkIDAgOiBULmhlaWdodCkgfHwgZHQKICAgICAgfTsKICAgIH0sIHMgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgZm9yIChjb25zdCBbciwgaF0gb2YgT2JqZWN0LmVudHJpZXModC5ub2RlcykpIHsKICAgICAgY29uc3QgdSA9IGgucGFyZW50SWQgPz8gbnVsbDsKICAgICAgcy5oYXModSkgfHwgcy5zZXQodSwgW10pLCBzLmdldCh1KS5wdXNoKHIpOwogICAgfQogICAgZm9yIChjb25zdCBbciwgaF0gb2YgT2JqZWN0LmVudHJpZXModC5jb250YWluZXJzKSkgewogICAgICBjb25zdCB1ID0gaC5wYXJlbnRJZCA/PyBudWxsOwogICAgICBzLmhhcyh1KSB8fCBzLnNldCh1LCBbXSksIHMuZ2V0KHUpLnB1c2gocik7CiAgICB9CiAgICBjb25zdCBuID0gUS5nZXRDb250YWluZXJEZXB0aHModCksIGMgPSBPYmplY3Qua2V5cyh0LmNvbnRhaW5lcnMpLnNvcnQoCiAgICAgIChyLCBoKSA9PiAobi5nZXQoaCkgfHwgMCkgLSAobi5nZXQocikgfHwgMCkKICAgICksIG0gPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBkID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKSwgZyA9IChyKSA9PiBtLmhhcyhyKSA/IG0uZ2V0KHIpIDogZihyKTsKICAgIGZvciAoY29uc3QgciBvZiBjKSB7CiAgICAgIGlmICghISgoeCA9IHQuY29udGFpbmVyc1tyXSkgIT0gbnVsbCAmJiB4LmNvbGxhcHNlZCkpIHsKICAgICAgICBtLnNldChyLCB7CiAgICAgICAgICB3aWR0aDogViwKICAgICAgICAgIGhlaWdodDogbnQKICAgICAgICB9KTsKICAgICAgICBjb250aW51ZTsKICAgICAgfQogICAgICBjb25zdCB1ID0gcy5nZXQocikgfHwgW107CiAgICAgIGlmICh1Lmxlbmd0aCA9PT0gMCkgewogICAgICAgIG0uc2V0KHIsIHsKICAgICAgICAgIHdpZHRoOiBzdCwKICAgICAgICAgIGhlaWdodDogY3QKICAgICAgICB9KTsKICAgICAgICBjb250aW51ZTsKICAgICAgfQogICAgICBjb25zdCBJID0gYS5hcnJhbmdlKHIsIHUsIHQsIGcpOwogICAgICBmb3IgKGNvbnN0IHYgb2YgSS5ib3hlcykKICAgICAgICBkLnNldCh2LmlkLCB2KTsKICAgICAgY29uc3QgQSA9IE1hdGgubWF4KEkud2lkdGggKyB0dCAqIDIsIFYpLCBMID0gSS5oZWlnaHQgKyBvdCArIGV0ICogMjsKICAgICAgbS5zZXQociwgeyB3aWR0aDogQSwgaGVpZ2h0OiBMIH0pOwogICAgfQogICAgY29uc3QgbCA9IHMuZ2V0KG51bGwpIHx8IFtdOwogICAgbGV0IHcgPSBbXTsKICAgIGwubGVuZ3RoID4gMCAmJiAodyA9IGEuYXJyYW5nZShudWxsLCBsLCB0LCBnKS5ib3hlcy5tYXAoKGgpID0+ICh7CiAgICAgIC4uLmgsCiAgICAgIGxvY2FsWDogaC5sb2NhbFggKyA2MCwKICAgICAgbG9jYWxZOiBoLmxvY2FsWSArIDYwCiAgICB9KSkpOwogICAgY29uc3QgcCA9IChyLCBoLCB1LCBJLCBBKSA9PiB7CiAgICAgIHZhciBUOwogICAgICBjb25zdCBMID0gISF0LmNvbnRhaW5lcnNbcl0sIHYgPSB7IGlkOiByLCB4OiBoLCB5OiB1LCB3aWR0aDogSSwgaGVpZ2h0OiBBIH07CiAgICAgIGlmIChMKSB7CiAgICAgICAgaWYgKG9bcl0gPSB2LCAoVCA9IHQuY29udGFpbmVyc1tyXSkgIT0gbnVsbCAmJiBULmNvbGxhcHNlZCkgcmV0dXJuOwogICAgICAgIGNvbnN0IGsgPSBoICsgdHQsIE8gPSB1ICsgb3QgKyBldCwgTiA9IHMuZ2V0KHIpIHx8IFtdOwogICAgICAgIGZvciAoY29uc3QgWSBvZiBOKSB7CiAgICAgICAgICBjb25zdCBDID0gZC5nZXQoWSk7CiAgICAgICAgICBDICYmIHAoCiAgICAgICAgICAgIFksCiAgICAgICAgICAgIGsgKyBDLmxvY2FsWCwKICAgICAgICAgICAgTyArIEMubG9jYWxZLAogICAgICAgICAgICBDLndpZHRoLAogICAgICAgICAgICBDLmhlaWdodAogICAgICAgICAgKTsKICAgICAgICB9CiAgICAgIH0gZWxzZQogICAgICAgIGVbcl0gPSB2OwogICAgfTsKICAgIGZvciAoY29uc3QgciBvZiB3KQogICAgICBwKHIuaWQsIHIubG9jYWxYLCByLmxvY2FsWSwgci53aWR0aCwgci5oZWlnaHQpOwogICAgcmV0dXJuIGl0LmFzc2lnbkR5bmFtaWNQb3J0U2lkZXModCwgZSwgbyksIHsgbm9kZXM6IGUsIGNvbnRhaW5lcnM6IG8gfTsKICB9CiAgc3RhdGljIGdldENvbnRhaW5lckRlcHRocyh0KSB7CiAgICBjb25zdCBhID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKSwgaSA9IChlKSA9PiB7CiAgICAgIHZhciBzOwogICAgICBpZiAoYS5oYXMoZSkpIHJldHVybiBhLmdldChlKTsKICAgICAgY29uc3QgbyA9IChzID0gdC5jb250YWluZXJzW2VdKSA9PSBudWxsID8gdm9pZCAwIDogcy5wYXJlbnRJZDsKICAgICAgaWYgKCFvIHx8ICF0LmNvbnRhaW5lcnNbb10pCiAgICAgICAgcmV0dXJuIGEuc2V0KGUsIDApLCAwOwogICAgICBjb25zdCBmID0gMSArIGkobyk7CiAgICAgIHJldHVybiBhLnNldChlLCBmKSwgZjsKICAgIH07CiAgICBmb3IgKGNvbnN0IGUgb2YgT2JqZWN0LmtleXModC5jb250YWluZXJzKSkKICAgICAgaShlKTsKICAgIHJldHVybiBhOwogIH0KfQpjbGFzcyBaIHsKICBzdGF0aWMgZGVjb3VwbGUodCwgYSkgewogICAgY29uc3QgaSA9IE9iamVjdC52YWx1ZXModC5lZGdlcykuZmlsdGVyKAogICAgICAoZSkgPT4gYS5oYXMoZS5zb3VyY2VJZCkgJiYgYS5oYXMoZS50YXJnZXRJZCkKICAgICk7CiAgICByZXR1cm4gWi5kZWNvdXBsZVN1YmdyYXBoKEFycmF5LmZyb20oYSksIGkpOwogIH0KICBzdGF0aWMgZGVjb3VwbGVTdWJncmFwaCh0LCBhKSB7CiAgICBjb25zdCBpID0gbmV3IFNldCh0KSwgZSA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICBmb3IgKGNvbnN0IGMgb2YgdCkKICAgICAgZS5zZXQoYywgLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSk7CiAgICBmb3IgKGNvbnN0IGMgb2YgYSkKICAgICAgYy5zb3VyY2VJZCAhPT0gYy50YXJnZXRJZCAmJiBpLmhhcyhjLnNvdXJjZUlkKSAmJiBpLmhhcyhjLnRhcmdldElkKSAmJiBlLmdldChjLnNvdXJjZUlkKS5hZGQoYy50YXJnZXRJZCk7CiAgICBjb25zdCBvID0gLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSwgZiA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgU2V0KCksIHMgPSAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpLCBuID0gKGMpID0+IHsKICAgICAgby5hZGQoYyksIGYuYWRkKGMpOwogICAgICBjb25zdCBtID0gQXJyYXkuZnJvbShlLmdldChjKSB8fCBbXSk7CiAgICAgIGZvciAoY29uc3QgZCBvZiBtKQogICAgICAgIG8uaGFzKGQpID8gZi5oYXMoZCkgJiYgKGUuZ2V0KGMpLmRlbGV0ZShkKSwgZS5nZXQoZCkuYWRkKGMpLCBzLmFkZChgJHtjfS0+JHtkfWApKSA6IG4oZCk7CiAgICAgIGYuZGVsZXRlKGMpOwogICAgfTsKICAgIGZvciAoY29uc3QgYyBvZiB0KQogICAgICBvLmhhcyhjKSB8fCBuKGMpOwogICAgcmV0dXJuIHsKICAgICAgYWRqTGlzdDogZSwKICAgICAgcmV2ZXJzZWRFZGdlczogcywKICAgICAgYWxsRW50aXR5SWRzOiBbLi4udF0KICAgIH07CiAgfQp9CmNsYXNzIGh0IHsKICBzdGF0aWMgYXNzaWduTGF5ZXJzKHQsIGEsIGkgPSAiYXNhcCIpIHsKICAgIHZhciBmOwogICAgY29uc3QgZSA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICBpZiAoaSA9PT0gImFsYXAiKSB7CiAgICAgIGNvbnN0IHMgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBuID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgZm9yIChjb25zdCBnIG9mIHQpCiAgICAgICAgcy5zZXQoZywgMCksIG4uc2V0KGcsIFtdKTsKICAgICAgZm9yIChjb25zdCBbZywgbF0gb2YgYS5lbnRyaWVzKCkpIHsKICAgICAgICBzLnNldChnLCBsLnNpemUpOwogICAgICAgIGZvciAoY29uc3QgdyBvZiBsKQogICAgICAgICAgKGYgPSBuLmdldCh3KSkgPT0gbnVsbCB8fCBmLnB1c2goZyk7CiAgICAgIH0KICAgICAgY29uc3QgYyA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCksIG0gPSB0LmZpbHRlcigoZykgPT4gKHMuZ2V0KGcpIHx8IDApID09PSAwKTsKICAgICAgZm9yIChjb25zdCBnIG9mIG0pIGMuc2V0KGcsIDApOwogICAgICBmb3IgKDsgbS5sZW5ndGggPiAwOyApIHsKICAgICAgICBjb25zdCBnID0gbS5zaGlmdCgpLCBsID0gYy5nZXQoZykgfHwgMDsKICAgICAgICBmb3IgKGNvbnN0IHcgb2Ygbi5nZXQoZykgfHwgW10pIHsKICAgICAgICAgIGMuc2V0KHcsIE1hdGgubWF4KGMuZ2V0KHcpIHx8IDAsIGwgKyAxKSk7CiAgICAgICAgICBjb25zdCBwID0gKHMuZ2V0KHcpIHx8IDEpIC0gMTsKICAgICAgICAgIHMuc2V0KHcsIHApLCBwID09PSAwICYmIG0ucHVzaCh3KTsKICAgICAgICB9CiAgICAgIH0KICAgICAgbGV0IGQgPSAwOwogICAgICBmb3IgKGNvbnN0IGcgb2YgYy52YWx1ZXMoKSkgZCA9IE1hdGgubWF4KGQsIGcpOwogICAgICBmb3IgKGNvbnN0IGcgb2YgdCkgewogICAgICAgIGNvbnN0IGwgPSBjLmdldChnKSA/PyBkOwogICAgICAgIGUuc2V0KGcsIGQgLSBsKTsKICAgICAgfQogICAgfSBlbHNlIHsKICAgICAgY29uc3QgcyA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICAgIGZvciAoY29uc3QgYyBvZiB0KSBzLnNldChjLCAwKTsKICAgICAgZm9yIChjb25zdCBjIG9mIGEudmFsdWVzKCkpCiAgICAgICAgZm9yIChjb25zdCBtIG9mIGMpCiAgICAgICAgICBzLnNldChtLCAocy5nZXQobSkgfHwgMCkgKyAxKTsKICAgICAgY29uc3QgbiA9IFtdOwogICAgICBmb3IgKGNvbnN0IGMgb2YgdCkKICAgICAgICAocy5nZXQoYykgfHwgMCkgPT09IDAgJiYgKGUuc2V0KGMsIDApLCBuLnB1c2goYykpOwogICAgICBmb3IgKDsgbi5sZW5ndGggPiAwOyApIHsKICAgICAgICBjb25zdCBjID0gbi5zaGlmdCgpLCBtID0gZS5nZXQoYykgfHwgMDsKICAgICAgICBmb3IgKGNvbnN0IGQgb2YgYS5nZXQoYykgfHwgW10pIHsKICAgICAgICAgIGUuc2V0KGQsIE1hdGgubWF4KGUuZ2V0KGQpID8/IDAsIG0gKyAxKSk7CiAgICAgICAgICBjb25zdCBnID0gKHMuZ2V0KGQpIHx8IDEpIC0gMTsKICAgICAgICAgIHMuc2V0KGQsIGcpLCBnID09PSAwICYmIG4ucHVzaChkKTsKICAgICAgICB9CiAgICAgIH0KICAgICAgZm9yIChjb25zdCBjIG9mIHQpCiAgICAgICAgZS5oYXMoYykgfHwgZS5zZXQoYywgMCk7CiAgICB9CiAgICBjb25zdCBvID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGZvciAoY29uc3QgW3MsIG5dIG9mIGUuZW50cmllcygpKQogICAgICBvLmhhcyhuKSB8fCBvLnNldChuLCBbXSksIG8uZ2V0KG4pLnB1c2gocyk7CiAgICByZXR1cm4gbzsKICB9Cn0KY2xhc3MgRCB7CiAgc3RhdGljIG1pbmltaXplQ3Jvc3NpbmdzKHQsIGEsIGkgPSA2LCBlKSB7CiAgICBjb25zdCBvID0gQXJyYXkuZnJvbSh0LmtleXMoKSkuc29ydCgobCwgdykgPT4gbCAtIHcpOwogICAgaWYgKG8ubGVuZ3RoIDw9IDEpIHJldHVybiB0OwogICAgY29uc3QgZiA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICBmb3IgKGNvbnN0IFtsLCB3XSBvZiBhLmVudHJpZXMoKSkKICAgICAgZm9yIChjb25zdCBwIG9mIHcpCiAgICAgICAgZi5oYXMocCkgfHwgZi5zZXQocCwgLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSksIGYuZ2V0KHApLmFkZChsKTsKICAgIGNvbnN0IHMgPSAobCkgPT4gewogICAgICBjb25zdCB3ID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgZm9yIChjb25zdCBbcCwgeF0gb2YgbC5lbnRyaWVzKCkpIHcuc2V0KHAsIFsuLi54XSk7CiAgICAgIHJldHVybiB3OwogICAgfSwgbiA9IChsLCB3KSA9PiB7CiAgICAgIGZvciAobGV0IHAgPSAwOyBwIDwgdzsgcCsrKSB7CiAgICAgICAgZm9yIChsZXQgeCA9IDE7IHggPCBvLmxlbmd0aDsgeCsrKSB7CiAgICAgICAgICBjb25zdCByID0gbC5nZXQob1t4IC0gMV0pLCBoID0gbC5nZXQob1t4XSksIHUgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgICAgICAgci5mb3JFYWNoKChJLCBBKSA9PiB1LnNldChJLCBBKSksIEQuc29ydExheWVyTm9kZXMoaCwgZiwgdSwgZSksIEQudHJhbnNwb3NlTGF5ZXIoaCwgdSwgZiwgITAsIGUpOwogICAgICAgIH0KICAgICAgICBmb3IgKGxldCB4ID0gby5sZW5ndGggLSAyOyB4ID49IDA7IHgtLSkgewogICAgICAgICAgY29uc3QgciA9IGwuZ2V0KG9beCArIDFdKSwgaCA9IGwuZ2V0KG9beF0pLCB1ID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgICAgIHIuZm9yRWFjaCgoSSwgQSkgPT4gdS5zZXQoSSwgQSkpLCBELnNvcnRMYXllck5vZGVzKGgsIGEsIHUsIGUpLCBELnRyYW5zcG9zZUxheWVyKGgsIHUsIGEsICExLCBlKTsKICAgICAgICB9CiAgICAgIH0KICAgIH07CiAgICBsZXQgYyA9IHModCksIG0gPSBELmNvdW50VG90YWxDcm9zc2luZ3MoYywgbywgYSk7CiAgICBpZiAobSA9PT0gMCkgcmV0dXJuIGM7CiAgICBjb25zdCBkID0gcyhjKTsKICAgIG4oZCwgaSk7CiAgICBjb25zdCBnID0gRC5jb3VudFRvdGFsQ3Jvc3NpbmdzKGQsIG8sIGEpOwogICAgaWYgKGcgPCBtICYmIChjID0gcyhkKSwgbSA9IGcpLCBtID09PSAwKSByZXR1cm4gYzsKICAgIGZvciAobGV0IGwgPSAwOyBsIDwgby5sZW5ndGggJiYgbSA+IDA7IGwrKykgewogICAgICBjb25zdCB3ID0gb1tsXSwgcCA9IGMuZ2V0KHcpOwogICAgICBmb3IgKGxldCB4ID0gMDsgeCA8IHAubGVuZ3RoIC0gMSAmJiBtID4gMDsgeCsrKSB7CiAgICAgICAgaWYgKCFELmNhblN3YXAocFt4XSwgcFt4ICsgMV0sIGUpKSBjb250aW51ZTsKICAgICAgICBjb25zdCByID0gcyhjKSwgaCA9IHIuZ2V0KHcpOwogICAgICAgIFtoW3hdLCBoW3ggKyAxXV0gPSBbaFt4ICsgMV0sIGhbeF1dOwogICAgICAgIGNvbnN0IHUgPSBELmNvdW50TG9jYWxDcm9zc2luZ3MoYywgbywgbCwgYSwgZik7CiAgICAgICAgaWYgKEQuY291bnRMb2NhbENyb3NzaW5ncyhyLCBvLCBsLCBhLCBmKSA+IHUpIGNvbnRpbnVlOwogICAgICAgIG4ociwgNCk7CiAgICAgICAgY29uc3QgQSA9IEQuY291bnRUb3RhbENyb3NzaW5ncyhyLCBvLCBhKTsKICAgICAgICBpZiAoQSA8IG0pIHsKICAgICAgICAgIGMgPSBzKHIpLCBtID0gQSwgbCA9IC0xOwogICAgICAgICAgYnJlYWs7CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgICByZXR1cm4gYzsKICB9CiAgc3RhdGljIGNhblN3YXAodCwgYSwgaSkgewogICAgdmFyIGYsIHMsIG4sIGM7CiAgICBpZiAoIWkgfHwgT2JqZWN0LmtleXMoaS5jb250YWluZXJzKS5sZW5ndGggPT09IDApIHJldHVybiAhMDsKICAgIGNvbnN0IGUgPSAoKGYgPSBpLm5vZGVzW3RdKSA9PSBudWxsID8gdm9pZCAwIDogZi5wYXJlbnRJZCkgPz8gKChzID0gaS5jb250YWluZXJzW3RdKSA9PSBudWxsID8gdm9pZCAwIDogcy5wYXJlbnRJZCkgPz8gbnVsbCwgbyA9ICgobiA9IGkubm9kZXNbYV0pID09IG51bGwgPyB2b2lkIDAgOiBuLnBhcmVudElkKSA/PyAoKGMgPSBpLmNvbnRhaW5lcnNbYV0pID09IG51bGwgPyB2b2lkIDAgOiBjLnBhcmVudElkKSA/PyBudWxsOwogICAgcmV0dXJuIGUgPT09IG87CiAgfQogIHN0YXRpYyB0cmFuc3Bvc2VMYXllcih0LCBhLCBpLCBlLCBvKSB7CiAgICBsZXQgZiA9ICEwOwogICAgZm9yICg7IGY7ICkgewogICAgICBmID0gITE7CiAgICAgIGZvciAobGV0IHMgPSAwOyBzIDwgdC5sZW5ndGggLSAxOyBzKyspIHsKICAgICAgICBjb25zdCBuID0gdFtzXSwgYyA9IHRbcyArIDFdOwogICAgICAgIGlmICghRC5jYW5Td2FwKG4sIGMsIG8pKSBjb250aW51ZTsKICAgICAgICBjb25zdCBtID0gRC5wYWlyQ3Jvc3NpbmdzKG4sIGMsIGksIGEpOwogICAgICAgIEQucGFpckNyb3NzaW5ncyhjLCBuLCBpLCBhKSA8IG0gJiYgKHRbc10gPSBjLCB0W3MgKyAxXSA9IG4sIGYgPSAhMCk7CiAgICAgIH0KICAgIH0KICB9CiAgc3RhdGljIHBhaXJDcm9zc2luZ3ModCwgYSwgaSwgZSkgewogICAgY29uc3QgbyA9IFtdOwogICAgZm9yIChjb25zdCBuIG9mIGkuZ2V0KHQpIHx8IFtdKSB7CiAgICAgIGNvbnN0IGMgPSBlLmdldChuKTsKICAgICAgYyAhPT0gdm9pZCAwICYmIG8ucHVzaChjKTsKICAgIH0KICAgIGNvbnN0IGYgPSBbXTsKICAgIGZvciAoY29uc3QgbiBvZiBpLmdldChhKSB8fCBbXSkgewogICAgICBjb25zdCBjID0gZS5nZXQobik7CiAgICAgIGMgIT09IHZvaWQgMCAmJiBmLnB1c2goYyk7CiAgICB9CiAgICBsZXQgcyA9IDA7CiAgICBmb3IgKGNvbnN0IG4gb2YgbykKICAgICAgZm9yIChjb25zdCBjIG9mIGYpCiAgICAgICAgbiA+IGMgJiYgcysrOwogICAgcmV0dXJuIHM7CiAgfQogIHN0YXRpYyBjb3VudExvY2FsQ3Jvc3NpbmdzKHQsIGEsIGksIGUsIG8pIHsKICAgIGxldCBmID0gMDsKICAgIHJldHVybiBpID4gMCAmJiAoZiArPSBELmNvdW50QmlsYXllckNyb3NzaW5ncygKICAgICAgdC5nZXQoYVtpIC0gMV0pLAogICAgICB0LmdldChhW2ldKSwKICAgICAgZQogICAgKSksIGkgPCBhLmxlbmd0aCAtIDEgJiYgKGYgKz0gRC5jb3VudEJpbGF5ZXJDcm9zc2luZ3MoCiAgICAgIHQuZ2V0KGFbaV0pLAogICAgICB0LmdldChhW2kgKyAxXSksCiAgICAgIGUKICAgICkpLCBmOwogIH0KICBzdGF0aWMgY291bnRUb3RhbENyb3NzaW5ncyh0LCBhLCBpKSB7CiAgICBsZXQgZSA9IDA7CiAgICBmb3IgKGxldCBvID0gMDsgbyA8IGEubGVuZ3RoIC0gMTsgbysrKQogICAgICBlICs9IEQuY291bnRCaWxheWVyQ3Jvc3NpbmdzKAogICAgICAgIHQuZ2V0KGFbb10pLAogICAgICAgIHQuZ2V0KGFbbyArIDFdKSwKICAgICAgICBpCiAgICAgICk7CiAgICByZXR1cm4gZTsKICB9CiAgc3RhdGljIGNvdW50QmlsYXllckNyb3NzaW5ncyh0LCBhLCBpKSB7CiAgICBjb25zdCBlID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGEuZm9yRWFjaCgocywgbikgPT4gZS5zZXQocywgbikpOwogICAgY29uc3QgbyA9IFtdOwogICAgdC5mb3JFYWNoKChzLCBuKSA9PiB7CiAgICAgIGZvciAoY29uc3QgYyBvZiBpLmdldChzKSB8fCBbXSkgewogICAgICAgIGNvbnN0IG0gPSBlLmdldChjKTsKICAgICAgICBtICE9PSB2b2lkIDAgJiYgby5wdXNoKFtuLCBtXSk7CiAgICAgIH0KICAgIH0pLCBvLnNvcnQoKHMsIG4pID0+IHNbMF0gIT09IG5bMF0gPyBzWzBdIC0gblswXSA6IHNbMV0gLSBuWzFdKTsKICAgIGxldCBmID0gMDsKICAgIGZvciAobGV0IHMgPSAwOyBzIDwgby5sZW5ndGg7IHMrKykKICAgICAgZm9yIChsZXQgbiA9IHMgKyAxOyBuIDwgby5sZW5ndGg7IG4rKykKICAgICAgICBvW25dWzFdIDwgb1tzXVsxXSAmJiBmKys7CiAgICByZXR1cm4gZjsKICB9CiAgc3RhdGljIHNvcnRMYXllck5vZGVzKHQsIGEsIGksIGUpIHsKICAgIHZhciBtLCBkLCBnOwogICAgY29uc3QgbyA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICBpZiAodC5mb3JFYWNoKChsLCB3KSA9PiBvLnNldChsLCB3KSksICFlIHx8IE9iamVjdC5rZXlzKGUuY29udGFpbmVycykubGVuZ3RoID09PSAwKSB7CiAgICAgIGNvbnN0IGwgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgICBmb3IgKGNvbnN0IHcgb2YgdCkKICAgICAgICBsLnNldCh3LCBELmdldEJhcnljZW50ZXIodywgYSwgaSwgby5nZXQodykpKTsKICAgICAgdC5zb3J0KCh3LCBwKSA9PiBsLmdldCh3KSAtIGwuZ2V0KHApIHx8IG8uZ2V0KHcpIC0gby5nZXQocCkpOwogICAgICByZXR1cm47CiAgICB9CiAgICBjb25zdCBmID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGZvciAoY29uc3QgbCBvZiB0KQogICAgICBmLnNldCgKICAgICAgICBsLAogICAgICAgIEQuZ2V0QmFyeWNlbnRlcihsLCBhLCBpLCBvLmdldChsKSkKICAgICAgKTsKICAgIGNvbnN0IHMgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBuID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGZvciAoY29uc3QgbCBvZiB0KSB7CiAgICAgIGNvbnN0IHcgPSBmLmdldChsKSA/PyAwOwogICAgICBsZXQgcCA9ICgobSA9IGUubm9kZXNbbF0pID09IG51bGwgPyB2b2lkIDAgOiBtLnBhcmVudElkKSA/PyAoKGQgPSBlLmNvbnRhaW5lcnNbbF0pID09IG51bGwgPyB2b2lkIDAgOiBkLnBhcmVudElkKTsKICAgICAgZm9yICg7IHA7ICkKICAgICAgICBzLnNldChwLCAocy5nZXQocCkgfHwgMCkgKyB3KSwgbi5zZXQocCwgKG4uZ2V0KHApIHx8IDApICsgMSksIHAgPSAoZyA9IGUuY29udGFpbmVyc1twXSkgPT0gbnVsbCA/IHZvaWQgMCA6IGcucGFyZW50SWQ7CiAgICB9CiAgICBjb25zdCBjID0gKGwpID0+IHsKICAgICAgaWYgKGUuY29udGFpbmVyc1tsXSkgewogICAgICAgIGNvbnN0IHcgPSBuLmdldChsKSB8fCAwOwogICAgICAgIHJldHVybiB3ID09PSAwID8gMCA6IChzLmdldChsKSB8fCAwKSAvIHc7CiAgICAgIH0KICAgICAgcmV0dXJuIGYuZ2V0KGwpID8/IDA7CiAgICB9OwogICAgdC5zb3J0KChsLCB3KSA9PiB7CiAgICAgIGNvbnN0IHAgPSBELmdldEFuY2VzdG9yUGF0aChsLCBlKSwgeCA9IEQuZ2V0QW5jZXN0b3JQYXRoKHcsIGUpOwogICAgICBsZXQgciA9IDA7CiAgICAgIGZvciAoOyByIDwgcC5sZW5ndGggJiYgciA8IHgubGVuZ3RoICYmIHBbcl0gPT09IHhbcl07ICkKICAgICAgICByKys7CiAgICAgIGNvbnN0IGggPSBwW3JdID8/IGwsIHUgPSB4W3JdID8/IHcsIEkgPSBjKGgpIC0gYyh1KTsKICAgICAgcmV0dXJuIE1hdGguYWJzKEkpID4gMWUtNSA/IEkgOiBvLmdldChsKSAtIG8uZ2V0KHcpIHx8IGgubG9jYWxlQ29tcGFyZSh1KTsKICAgIH0pOwogIH0KICBzdGF0aWMgZ2V0QW5jZXN0b3JQYXRoKHQsIGEpIHsKICAgIHZhciBvLCBmLCBzOwogICAgY29uc3QgaSA9IFt0XTsKICAgIGxldCBlID0gKChvID0gYS5ub2Rlc1t0XSkgPT0gbnVsbCA/IHZvaWQgMCA6IG8ucGFyZW50SWQpID8/ICgoZiA9IGEuY29udGFpbmVyc1t0XSkgPT0gbnVsbCA/IHZvaWQgMCA6IGYucGFyZW50SWQpOwogICAgZm9yICg7IGU7ICkKICAgICAgaS51bnNoaWZ0KGUpLCBlID0gKHMgPSBhLmNvbnRhaW5lcnNbZV0pID09IG51bGwgPyB2b2lkIDAgOiBzLnBhcmVudElkOwogICAgcmV0dXJuIGk7CiAgfQogIHN0YXRpYyBnZXRCYXJ5Y2VudGVyKHQsIGEsIGksIGUpIHsKICAgIGNvbnN0IG8gPSBhLmdldCh0KTsKICAgIGlmICghbyB8fCBvLnNpemUgPT09IDApIHJldHVybiBlOwogICAgbGV0IGYgPSAwLCBzID0gMDsKICAgIGZvciAoY29uc3QgbiBvZiBvKQogICAgICBpLmhhcyhuKSAmJiAoZiArPSBpLmdldChuKSwgcysrKTsKICAgIHJldHVybiBzID09PSAwID8gZSA6IGYgLyBzOwogIH0KfQpjb25zdCBndCA9IDcwLCBKID0gMjg7CmNsYXNzIHV0IHsKICBjb25zdHJ1Y3Rvcih0ID0ge30pIHsKICAgIHRoaXMub3B0aW9ucyA9IHQ7CiAgfQogIGFycmFuZ2UodCwgYSwgaSwgZSkgewogICAgaWYgKGEubGVuZ3RoID09PSAwKQogICAgICByZXR1cm4geyB3aWR0aDogMCwgaGVpZ2h0OiAwLCBib3hlczogW10gfTsKICAgIGNvbnN0IG8gPSB0aGlzLm9wdGlvbnMuZGlyZWN0aW9uID8/ICJUQiIsIGYgPSBvID09PSAiVEIiIHx8IG8gPT09ICJCVCIsIHMgPSBvID09PSAiQlQiIHx8IG8gPT09ICJSTCIsIG4gPSBuZXcgU2V0KGEpLCBjID0gW10sIG0gPSAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpOwogICAgZm9yIChjb25zdCBTIG9mIE9iamVjdC52YWx1ZXMoaS5lZGdlcykpIHsKICAgICAgY29uc3QgUCA9IHRoaXMucmVzb2x2ZVRvRGlyZWN0Q2hpbGQoUy5zb3VyY2VJZCwgbiwgaSksIFIgPSB0aGlzLnJlc29sdmVUb0RpcmVjdENoaWxkKFMudGFyZ2V0SWQsIG4sIGkpOwogICAgICBpZiAoUCAmJiBSICYmIFAgIT09IFIpIHsKICAgICAgICBjb25zdCBFID0gYCR7UH0tPiR7Un1gOwogICAgICAgIG0uaGFzKEUpIHx8IChtLmFkZChFKSwgYy5wdXNoKHsgc291cmNlSWQ6IFAsIHRhcmdldElkOiBSIH0pKTsKICAgICAgfQogICAgfQogICAgY29uc3QgeyBhZGpMaXN0OiBkIH0gPSBaLmRlY291cGxlU3ViZ3JhcGgoYSwgYyksIGcgPSBodC5hc3NpZ25MYXllcnMoYSwgZCwgcyA/ICJhbGFwIiA6ICJhc2FwIiksIGwgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgZm9yIChjb25zdCBbUywgUF0gb2YgZy5lbnRyaWVzKCkpCiAgICAgIGZvciAoY29uc3QgUiBvZiBQKSBsLnNldChSLCBTKTsKICAgIGNvbnN0IHcgPSAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpLCBwID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKSwgeCA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCksIHIgPSAoUykgPT4gewogICAgICBwLmhhcyhTKSB8fCBwLnNldChTLCAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpKSwgeC5oYXMoUykgfHwgeC5zZXQoUywgLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSk7CiAgICB9OwogICAgZm9yIChjb25zdCBTIG9mIGEpIHIoUyk7CiAgICBsZXQgaCA9IDA7CiAgICBmb3IgKGNvbnN0IFtTLCBQXSBvZiBkLmVudHJpZXMoKSkgewogICAgICBjb25zdCBSID0gbC5nZXQoUyk7CiAgICAgIGZvciAoY29uc3QgRSBvZiBQKSB7CiAgICAgICAgY29uc3QgVyA9IGwuZ2V0KEUpOwogICAgICAgIGlmIChXIC0gUiA8PSAxKQogICAgICAgICAgcC5nZXQoUykuYWRkKEUpLCB4LmdldChFKS5hZGQoUyk7CiAgICAgICAgZWxzZSB7CiAgICAgICAgICBsZXQgeSA9IFM7CiAgICAgICAgICBjb25zdCBNID0gaCsrOwogICAgICAgICAgZm9yIChsZXQgYiA9IFIgKyAxOyBiIDwgVzsgYisrKSB7CiAgICAgICAgICAgIGNvbnN0IEIgPSBgX19kdW1teV8ke019XyR7Yn1gOwogICAgICAgICAgICB3LmFkZChCKSwgcihCKSwgZy5oYXMoYikgfHwgZy5zZXQoYiwgW10pLCBnLmdldChiKS5wdXNoKEIpLCBsLnNldChCLCBiKSwgcC5nZXQoeSkuYWRkKEIpLCB4LmdldChCKS5hZGQoeSksIHkgPSBCOwogICAgICAgICAgfQogICAgICAgICAgcC5nZXQoeSkuYWRkKEUpLCB4LmdldChFKS5hZGQoeSk7CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgICBjb25zdCB1ID0gRC5taW5pbWl6ZUNyb3NzaW5ncyhnLCBwLCA2KSwgSSA9IEFycmF5LmZyb20odS5rZXlzKCkpLnNvcnQoKFMsIFApID0+IFMgLSBQKSwgQSA9IEkubWFwKChTKSA9PiB1LmdldChTKSksIEwgPSBNYXRoLm1heCgwLCAodGhpcy5vcHRpb25zLmNoYW5uZWxTcGFjaW5nID8/IEopIC0gSiksIHYgPSAoUykgPT4gewogICAgICBpZiAody5oYXMoUykpIHJldHVybiBMOwogICAgICBjb25zdCBQID0gZShTKTsKICAgICAgcmV0dXJuIGYgPyBQLndpZHRoIDogUC5oZWlnaHQ7CiAgICB9LCBUID0gaXQuYXNzaWduQnJhbmRlc0tvcGYoewogICAgICBsYXllcnM6IEEsCiAgICAgIGFkakxpc3Q6IHAsCiAgICAgIGluQWRqTGlzdDogeCwKICAgICAgZHVtbXlJZHM6IHcsCiAgICAgIGdldEJyZWFkdGg6IHYsCiAgICAgIHNlY29uZGFyeUdhcDogSgogICAgfSk7CiAgICBsZXQgayA9IDEgLyAwOwogICAgZm9yIChjb25zdCBTIG9mIGEpIHsKICAgICAgY29uc3QgUCA9IFQuZ2V0KFMpOwogICAgICBQICE9PSB2b2lkIDAgJiYgKGsgPSBNYXRoLm1pbihrLCBQKSk7CiAgICB9CiAgICBjb25zdCBPID0gTnVtYmVyLmlzRmluaXRlKGspICYmIGsgIT09IDAgPyAtayA6IDAsIE4gPSBzID8gWy4uLkldLnJldmVyc2UoKSA6IEksIFkgPSBbXTsKICAgIGxldCBDID0gMDsKICAgIGZvciAoY29uc3QgUyBvZiBOKSB7CiAgICAgIGNvbnN0IFAgPSAodS5nZXQoUykgfHwgW10pLmZpbHRlcigoRSkgPT4gIXcuaGFzKEUpKTsKICAgICAgaWYgKFAubGVuZ3RoID09PSAwKSBjb250aW51ZTsKICAgICAgbGV0IFIgPSAwOwogICAgICBmb3IgKGNvbnN0IEUgb2YgUCkgewogICAgICAgIGNvbnN0IFcgPSBlKEUpLCB5ID0gZiA/IFcuaGVpZ2h0IDogVy53aWR0aCwgTSA9IChULmdldChFKSA/PyAwKSArIE87CiAgICAgICAgWS5wdXNoKHsKICAgICAgICAgIGlkOiBFLAogICAgICAgICAgbG9jYWxYOiBmID8gTSA6IEMsCiAgICAgICAgICBsb2NhbFk6IGYgPyBDIDogTSwKICAgICAgICAgIHdpZHRoOiBXLndpZHRoLAogICAgICAgICAgaGVpZ2h0OiBXLmhlaWdodAogICAgICAgIH0pLCBSID0gTWF0aC5tYXgoUiwgeSk7CiAgICAgIH0KICAgICAgQyArPSBSICsgZ3Q7CiAgICB9CiAgICBjb25zdCBIID0gTWF0aC5tYXgoLi4uWS5tYXAoKFMpID0+IFMubG9jYWxYICsgUy53aWR0aCksIDApLCBxID0gTWF0aC5tYXgoLi4uWS5tYXAoKFMpID0+IFMubG9jYWxZICsgUy5oZWlnaHQpLCAwKTsKICAgIHJldHVybiB7IHdpZHRoOiBILCBoZWlnaHQ6IHEsIGJveGVzOiBZIH07CiAgfQogIHJlc29sdmVUb0RpcmVjdENoaWxkKHQsIGEsIGkpIHsKICAgIHZhciBvLCBmOwogICAgbGV0IGUgPSB0OwogICAgZm9yICg7IGU7ICkgewogICAgICBpZiAoYS5oYXMoZSkpIHJldHVybiBlOwogICAgICBlID0gKChvID0gaS5ub2Rlc1tlXSkgPT0gbnVsbCA/IHZvaWQgMCA6IG8ucGFyZW50SWQpID8/ICgoZiA9IGkuY29udGFpbmVyc1tlXSkgPT0gbnVsbCA/IHZvaWQgMCA6IGYucGFyZW50SWQpID8/IG51bGw7CiAgICB9CiAgICByZXR1cm4gbnVsbDsKICB9Cn0KY29uc3QgJCA9IDMyLCBydCA9IDI0OwpjbGFzcyB3dCB7CiAgY29uc3RydWN0b3IodCA9IDEuNTUpIHsKICAgIHRoaXMudGFyZ2V0QXNwZWN0ID0gdDsKICB9CiAgYXJyYW5nZSh0LCBhLCBpLCBlKSB7CiAgICBpZiAoYS5sZW5ndGggPT09IDApCiAgICAgIHJldHVybiB7IHdpZHRoOiAwLCBoZWlnaHQ6IDAsIGJveGVzOiBbXSB9OwogICAgY29uc3QgbyA9IGEubWFwKChzKSA9PiB7CiAgICAgIGNvbnN0IG4gPSBlKHMpOwogICAgICByZXR1cm4geyBpZDogcywgd2lkdGg6IG4ud2lkdGgsIGhlaWdodDogbi5oZWlnaHQgfTsKICAgIH0pLCBmID0gdGhpcy5maW5kQmVzdFRpZ2h0UGFja2luZyhvLCB0aGlzLnRhcmdldEFzcGVjdCk7CiAgICByZXR1cm4geyB3aWR0aDogZi53aWR0aCwgaGVpZ2h0OiBmLmhlaWdodCwgYm94ZXM6IGYuYm94ZXMgfTsKICB9CiAgZmluZEJlc3RUaWdodFBhY2tpbmcodCwgYSkgewogICAgaWYgKHQubGVuZ3RoID09PSAxKQogICAgICByZXR1cm4gewogICAgICAgIHdpZHRoOiB0WzBdLndpZHRoLAogICAgICAgIGhlaWdodDogdFswXS5oZWlnaHQsCiAgICAgICAgYm94ZXM6IFt7IGlkOiB0WzBdLmlkLCBsb2NhbFg6IDAsIGxvY2FsWTogMCwgd2lkdGg6IHRbMF0ud2lkdGgsIGhlaWdodDogdFswXS5oZWlnaHQgfV0sCiAgICAgICAgc2NvcmU6IDAKICAgICAgfTsKICAgIGNvbnN0IGkgPSB0LnJlZHVjZSgoZCwgZykgPT4gZCArIGcud2lkdGggKiBnLmhlaWdodCwgMCksIGUgPSBNYXRoLm1heCguLi50Lm1hcCgoZCkgPT4gZC53aWR0aCkpLCBvID0gWy4uLnRdLnNvcnQoKGQsIGcpID0+IGcud2lkdGggLSBkLndpZHRoKSwgZiA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgU2V0KCksIHMgPSB0LnJlZHVjZSgoZCwgZykgPT4gZCArIGcud2lkdGgsIDApICsgKHQubGVuZ3RoIC0gMSkgKiAkOwogICAgZi5hZGQocyksIGYuYWRkKGUpOwogICAgY29uc3QgbiA9IE1hdGgubWF4KGUsIE1hdGguc3FydChpICogYSkpOwogICAgZi5hZGQobiksIGYuYWRkKG4gKiAwLjg1KSwgZi5hZGQobiAqIDEuMTUpOwogICAgY29uc3QgYyA9IE1hdGgubWluKHQubGVuZ3RoLCA2KTsKICAgIGZvciAobGV0IGQgPSAyOyBkIDw9IGM7IGQrKykgewogICAgICBsZXQgZyA9IDA7CiAgICAgIGZvciAobGV0IGwgPSAwOyBsIDwgZCAmJiBsIDwgby5sZW5ndGg7IGwrKykKICAgICAgICBnICs9IG9bbF0ud2lkdGg7CiAgICAgIGcgKz0gKGQgLSAxKSAqICQsIGcgPj0gZSAmJiBmLmFkZChnKTsKICAgIH0KICAgIGxldCBtID0gbnVsbDsKICAgIGZvciAoY29uc3QgZCBvZiBmKSB7CiAgICAgIGNvbnN0IGcgPSB0aGlzLnNpbXVsYXRlU2t5bGluZVBhY2tpbmcodCwgZCksIGwgPSBnLndpZHRoICogZy5oZWlnaHQsIHcgPSBNYXRoLm1heCgwLCBsIC0gaSksIHAgPSBnLndpZHRoIC8gTWF0aC5tYXgoMSwgZy5oZWlnaHQpLCB4ID0gTWF0aC5hYnMoTWF0aC5sb2cocCAvIGEpKSwgciA9IHcgLyBpICogMiArIHggKiAwLjI1OwogICAgICBnLnNjb3JlID0gciwgKCFtIHx8IHIgPCBtLnNjb3JlKSAmJiAobSA9IGcpOwogICAgfQogICAgcmV0dXJuIG07CiAgfQogIHNpbXVsYXRlU2t5bGluZVBhY2tpbmcodCwgYSkgewogICAgY29uc3QgaSA9IFsuLi50XS5zb3J0KChuLCBjKSA9PiBjLmhlaWdodCAtIG4uaGVpZ2h0KSwgZSA9IFt7IHg6IDAsIHdpZHRoOiBhLCB5OiAwIH1dLCBvID0gW107CiAgICBmb3IgKGNvbnN0IG4gb2YgaSkgewogICAgICBsZXQgYyA9IDEgLyAwLCBtID0gLTE7CiAgICAgIGZvciAobGV0IHIgPSAwOyByIDwgZS5sZW5ndGg7IHIrKykgewogICAgICAgIGlmIChlW3JdLnggKyBuLndpZHRoID4gYSkgY29udGludWU7CiAgICAgICAgbGV0IHUgPSAwLCBJID0gMDsKICAgICAgICBmb3IgKGxldCBBID0gcjsgQSA8IGUubGVuZ3RoICYmIEkgPCBuLndpZHRoOyBBKyspCiAgICAgICAgICB1ID0gTWF0aC5tYXgodSwgZVtBXS55KSwgSSArPSBlW0FdLndpZHRoOwogICAgICAgIHUgPCBjICYmIChjID0gdSwgbSA9IHIpOwogICAgICB9CiAgICAgIGlmIChtID09PSAtMSkgewogICAgICAgIGNvbnN0IHIgPSBNYXRoLm1heCguLi5lLm1hcCgodSkgPT4gdS55KSksIGggPSByID09PSAwID8gMCA6IHIgKyBydDsKICAgICAgICBvLnB1c2goeyBpZDogbi5pZCwgbG9jYWxYOiAwLCBsb2NhbFk6IGgsIHdpZHRoOiBuLndpZHRoLCBoZWlnaHQ6IG4uaGVpZ2h0IH0pLCBlLmxlbmd0aCA9IDAsIGUucHVzaCh7IHg6IDAsIHdpZHRoOiBuLndpZHRoICsgJCwgeTogaCArIG4uaGVpZ2h0IH0pLCBhID4gbi53aWR0aCArICQgJiYgZS5wdXNoKHsKICAgICAgICAgIHg6IG4ud2lkdGggKyAkLAogICAgICAgICAgd2lkdGg6IGEgLSAobi53aWR0aCArICQpLAogICAgICAgICAgeTogMAogICAgICAgIH0pOwogICAgICAgIGNvbnRpbnVlOwogICAgICB9CiAgICAgIGNvbnN0IGQgPSBlW21dLngsIGcgPSBjID09PSAwID8gMCA6IGMgKyBydDsKICAgICAgby5wdXNoKHsgaWQ6IG4uaWQsIGxvY2FsWDogZCwgbG9jYWxZOiBnLCB3aWR0aDogbi53aWR0aCwgaGVpZ2h0OiBuLmhlaWdodCB9KTsKICAgICAgY29uc3QgbCA9IG4ud2lkdGggKyAkLCB3ID0gZyArIG4uaGVpZ2h0LCBwID0geyB4OiBkLCB3aWR0aDogbCwgeTogdyB9LCB4ID0gW107CiAgICAgIGZvciAoY29uc3QgciBvZiBlKQogICAgICAgIHIueCArIHIud2lkdGggPD0gZCB8fCByLnggPj0gZCArIGwgPyB4LnB1c2gocikgOiAoci54IDwgZCAmJiB4LnB1c2goeyB4OiByLngsIHdpZHRoOiBkIC0gci54LCB5OiByLnkgfSksIHIueCArIHIud2lkdGggPiBkICsgbCAmJiB4LnB1c2goewogICAgICAgICAgeDogZCArIGwsCiAgICAgICAgICB3aWR0aDogci54ICsgci53aWR0aCAtIChkICsgbCksCiAgICAgICAgICB5OiByLnkKICAgICAgICB9KSk7CiAgICAgIHgucHVzaChwKSwgeC5zb3J0KChyLCBoKSA9PiByLnggLSBoLngpLCBlLmxlbmd0aCA9IDAsIGUucHVzaCguLi54KTsKICAgIH0KICAgIGNvbnN0IGYgPSBNYXRoLm1heCguLi5vLm1hcCgobikgPT4gbi5sb2NhbFggKyBuLndpZHRoKSwgMCksIHMgPSBNYXRoLm1heCguLi5vLm1hcCgobikgPT4gbi5sb2NhbFkgKyBuLmhlaWdodCksIDApOwogICAgcmV0dXJuIHsgd2lkdGg6IGYsIGhlaWdodDogcywgYm94ZXM6IG8sIHNjb3JlOiAwIH07CiAgfQp9CmZ1bmN0aW9uIGF0KEcsIHQsIGEpIHsKICB2YXIgbywgZjsKICBsZXQgaSA9IEcsIGUgPSBudWxsOwogIGZvciAoOyBpOyApCiAgICBhLmhhcyhpKSAmJiAoZSA9IGkpLCBpID0gKChvID0gdC5ub2Rlc1tpXSkgPT0gbnVsbCA/IHZvaWQgMCA6IG8ucGFyZW50SWQpID8/ICgoZiA9IHQuY29udGFpbmVyc1tpXSkgPT0gbnVsbCA/IHZvaWQgMCA6IGYucGFyZW50SWQpID8/IHZvaWQgMDsKICByZXR1cm4gZSA/PyBHOwp9CmNsYXNzIHB0IHsKICBhc3luYyBleGVjdXRlKHQsIGEsIGkpIHsKICAgIGNvbnN0IGUgPSBPYmplY3QudmFsdWVzKHQuY29udGFpbmVycyksIG8gPSBuZXcgU2V0KAogICAgICBlLmZpbHRlcigoZCkgPT4gISFkLmNvbGxhcHNlZCkubWFwKChkKSA9PiBkLmlkKQogICAgKSwgZiA9IHt9OwogICAgZm9yIChjb25zdCBbZCwgZ10gb2YgT2JqZWN0LmVudHJpZXModC5lZGdlcykpIHsKICAgICAgY29uc3QgbCA9IGF0KGcuc291cmNlSWQsIHQsIG8pLCB3ID0gYXQoZy50YXJnZXRJZCwgdCwgbyk7CiAgICAgIGwgIT09IHcgJiYgKGZbZF0gPSB7CiAgICAgICAgLi4uZywKICAgICAgICBzb3VyY2VJZDogbCwKICAgICAgICB0YXJnZXRJZDogdwogICAgICB9KTsKICAgIH0KICAgIGNvbnN0IHMgPSB7CiAgICAgIC4uLnQsCiAgICAgIGVkZ2VzOiBmCiAgICB9LCBuID0gT2JqZWN0LmtleXModC5jb250YWluZXJzKS5sZW5ndGgsIG0gPSAoaSAhPSBudWxsICYmIGkubW9kZSAmJiBpLm1vZGUgIT09ICJhdXRvIiA/IGkubW9kZSA6IG4gPiAwID8gImNvbmN1cnJlbnQiIDogImZsb3ciKSA9PT0gImNvbmN1cnJlbnQiID8gbmV3IHd0KChpID09IG51bGwgPyB2b2lkIDAgOiBpLmFzcGVjdFJhdGlvKSA/PyAxLjU1KSA6IG5ldyB1dChpKTsKICAgIHJldHVybiBRLmV4ZWN1dGUocywgbSwgYSk7CiAgfQp9CmNvbnN0IG10ID0gbmV3IHB0KCk7CnNlbGYub25tZXNzYWdlID0gYXN5bmMgKEcpID0+IHsKICBjb25zdCB7IGlkOiB0LCBncmFwaDogYSwgbWVhc3VyZW1lbnRzOiBpLCBvcHRpb25zOiBlIH0gPSBHLmRhdGE7CiAgdHJ5IHsKICAgIGNvbnN0IG8gPSBuZXcgTWFwKGkpLCBmID0gYXdhaXQgbXQuZXhlY3V0ZShhLCBvLCBlKTsKICAgIHNlbGYucG9zdE1lc3NhZ2UoeyBpZDogdCwgc3VjY2VzczogITAsIGxheW91dDogZiB9KTsKICB9IGNhdGNoIChvKSB7CiAgICBzZWxmLnBvc3RNZXNzYWdlKHsgaWQ6IHQsIHN1Y2Nlc3M6ICExLCBlcnJvcjogby5tZXNzYWdlIH0pOwogIH0KfTsK", je = (c) => Uint8Array.from(atob(c), (t) => t.charCodeAt(0)), fe = typeof self < "u" && self.Blob && new Blob(["URL.revokeObjectURL(import.meta.url);", je(he)], { type: "text/javascript;charset=utf-8" });
-function Je(c) {
+const Ze = "Y2xhc3MgaXQgewogIC8qKgogICAqIEJyYW5kZXMtS29wZiBzZWNvbmRhcnktYXhpcyBjb29yZGluYXRlIGFzc2lnbm1lbnQuCiAgICogUmV0dXJucyB0b3AtbGVmdCBzZWNvbmRhcnktYXhpcyBjb29yZGluYXRlcyBmb3IgZXZlcnkgbm9kZSAoaW5jbHVkaW5nIGR1bW1pZXMpLgogICAqLwogIHN0YXRpYyBhc3NpZ25CcmFuZGVzS29wZih0KSB7CiAgICBjb25zdCB7IGxheWVyczogYSwgYWRqTGlzdDogaSwgaW5BZGpMaXN0OiBlLCBkdW1teUlkczogbywgZ2V0QnJlYWR0aDogZiwgc2Vjb25kYXJ5R2FwOiBzIH0gPSB0LCBuID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGlmIChhLmxlbmd0aCA9PT0gMCkgcmV0dXJuIG47CiAgICBjb25zdCBjID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGEuZm9yRWFjaCgoaCkgPT4gaC5mb3JFYWNoKCh1LCBJKSA9PiBjLnNldCh1LCBJKSkpOwogICAgY29uc3QgbSA9IChoLCB1KSA9PiBvLmhhcyhoKSAmJiBvLmhhcyh1KSwgZCA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgU2V0KCk7CiAgICBmb3IgKGxldCBoID0gMDsgaCA8IGEubGVuZ3RoIC0gMTsgaCsrKSB7CiAgICAgIGNvbnN0IHUgPSBhW2hdLCBJID0gYVtoICsgMV07CiAgICAgIGxldCBBID0gMCwgTCA9IDA7CiAgICAgIGZvciAobGV0IHYgPSAwOyB2IDwgSS5sZW5ndGg7IHYrKykgewogICAgICAgIGNvbnN0IFQgPSBJW3ZdOwogICAgICAgIGxldCBrID0gbnVsbDsKICAgICAgICBpZiAoby5oYXMoVCkpIHsKICAgICAgICAgIGZvciAoY29uc3QgTyBvZiBlLmdldChUKSB8fCBbXSkKICAgICAgICAgICAgaWYgKG0oTywgVCkpIHsKICAgICAgICAgICAgICBrID0gTzsKICAgICAgICAgICAgICBicmVhazsKICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBpZiAodiA9PT0gSS5sZW5ndGggLSAxIHx8IGsgIT09IG51bGwpIHsKICAgICAgICAgIGNvbnN0IE8gPSBrICE9PSBudWxsID8gYy5nZXQoaykgOiB1Lmxlbmd0aCAtIDE7CiAgICAgICAgICBmb3IgKGxldCBOID0gTDsgTiA8PSB2OyBOKyspIHsKICAgICAgICAgICAgY29uc3QgWSA9IElbTl07CiAgICAgICAgICAgIGZvciAoY29uc3QgQyBvZiBlLmdldChZKSB8fCBbXSkgewogICAgICAgICAgICAgIGNvbnN0IEggPSBjLmdldChDKTsKICAgICAgICAgICAgICBIICE9PSB2b2lkIDAgJiYgKEggPCBBIHx8IEggPiBPKSAmJiAhbShDLCBZKSAmJiBkLmFkZChgJHtDfS0+JHtZfWApOwogICAgICAgICAgICB9CiAgICAgICAgICB9CiAgICAgICAgICBMID0gdiArIDEsIEEgPSBPOwogICAgICAgIH0KICAgICAgfQogICAgfQogICAgY29uc3QgZyA9IChoLCB1KSA9PiBkLmhhcyhgJHtofS0+JHt1fWApIHx8IGQuaGFzKGAke3V9LT4ke2h9YCksIGwgPSAoaCwgdSkgPT4gZihoKSAvIDIgKyBzICsgZih1KSAvIDIsIHcgPSAoaCwgdSkgPT4gewogICAgICBjb25zdCBJID0gaCA9PT0gImRvd24iID8gWy4uLmFdIDogWy4uLmFdLnJldmVyc2UoKSwgQSA9IHUgPT09ICJsZWZ0IiA/IEkgOiBJLm1hcCgoeSkgPT4gWy4uLnldLnJldmVyc2UoKSksIEwgPSBoID09PSAiZG93biIgPyBlIDogaSwgdiA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCksIFQgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgICBBLmZvckVhY2goKHksIE0pID0+IHsKICAgICAgICB5LmZvckVhY2goKGIsIEIpID0+IHsKICAgICAgICAgIHYuc2V0KGIsIEIpLCBULnNldChiLCBNKTsKICAgICAgICB9KTsKICAgICAgfSk7CiAgICAgIGNvbnN0IGsgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBPID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgZm9yIChjb25zdCB5IG9mIEEpCiAgICAgICAgZm9yIChjb25zdCBNIG9mIHkpCiAgICAgICAgICBrLnNldChNLCBNKSwgTy5zZXQoTSwgTSk7CiAgICAgIGZvciAobGV0IHkgPSAxOyB5IDwgQS5sZW5ndGg7IHkrKykgewogICAgICAgIGNvbnN0IE0gPSBuZXcgU2V0KEFbeSAtIDFdKTsKICAgICAgICBsZXQgYiA9IC0xOwogICAgICAgIGZvciAoY29uc3QgQiBvZiBBW3ldKSB7CiAgICAgICAgICBjb25zdCBqID0gQXJyYXkuZnJvbShMLmdldChCKSB8fCBbXSkuZmlsdGVyKChVKSA9PiBNLmhhcyhVKSkuc29ydCgoVSwgXykgPT4gdi5nZXQoVSkgLSB2LmdldChfKSksIFggPSBqLmxlbmd0aDsKICAgICAgICAgIGlmIChYID09PSAwKSBjb250aW51ZTsKICAgICAgICAgIGNvbnN0IEYgPSBNYXRoLmZsb29yKChYIC0gMSkgLyAyKSwgSyA9IE1hdGguZmxvb3IoWCAvIDIpLCBmdCA9IEYgPT09IEsgPyBbRl0gOiBbRiwgS107CiAgICAgICAgICBmb3IgKGNvbnN0IFUgb2YgZnQpIHsKICAgICAgICAgICAgY29uc3QgXyA9IGpbVV0sIHogPSB2LmdldChfKTsKICAgICAgICAgICAgaWYgKE8uZ2V0KEIpID09PSBCICYmICFnKF8sIEIpICYmIGIgPCB6KSB7CiAgICAgICAgICAgICAgTy5zZXQoXywgQiksIGsuc2V0KEIsIGsuZ2V0KF8pKSwgTy5zZXQoQiwgay5nZXQoQikpLCBiID0gejsKICAgICAgICAgICAgICBicmVhazsKICAgICAgICAgICAgfQogICAgICAgICAgfQogICAgICAgIH0KICAgICAgfQogICAgICBjb25zdCBOID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKSwgWSA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCksIEMgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBIID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgZm9yIChjb25zdCB5IG9mIEEpCiAgICAgICAgZm9yIChjb25zdCBNIG9mIHkpCiAgICAgICAgICBOLnNldChNLCBNKSwgWS5zZXQoTSwgMSAvIDApLCBrLmdldChNKSA9PT0gTSAmJiBILnNldChNLCAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpKTsKICAgICAgY29uc3QgcSA9ICh5KSA9PiB7CiAgICAgICAgaWYgKEMuaGFzKHkpKSByZXR1cm47CiAgICAgICAgQy5zZXQoeSwgMCk7CiAgICAgICAgbGV0IE0gPSB5OwogICAgICAgIGRvIHsKICAgICAgICAgIGNvbnN0IGIgPSB2LmdldChNKTsKICAgICAgICAgIGlmIChiID4gMCkgewogICAgICAgICAgICBjb25zdCBCID0gQVtULmdldChNKV1bYiAtIDFdLCBqID0gay5nZXQoQik7CiAgICAgICAgICAgIHEoaiksIE4uZ2V0KHkpID09PSB5ICYmIE4uc2V0KHksIE4uZ2V0KGopKTsKICAgICAgICAgICAgY29uc3QgWCA9IGwoQiwgTSk7CiAgICAgICAgICAgIEMuc2V0KHksIE1hdGgubWF4KEMuZ2V0KHkpLCBDLmdldChqKSArIFgpKSwgaiAhPT0geSAmJiBILmdldChqKS5hZGQoeSk7CiAgICAgICAgICB9CiAgICAgICAgICBNID0gTy5nZXQoTSk7CiAgICAgICAgfSB3aGlsZSAoTSAhPT0geSk7CiAgICAgIH07CiAgICAgIGZvciAoY29uc3QgeSBvZiBBKQogICAgICAgIGZvciAoY29uc3QgTSBvZiB5KQogICAgICAgICAgay5nZXQoTSkgPT09IE0gJiYgcShNKTsKICAgICAgY29uc3QgUyA9IEFycmF5LmZyb20oSC5rZXlzKCkpLCBQID0gLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSwgUiA9IFtdLCBFID0gKHkpID0+IHsKICAgICAgICBpZiAoIVAuaGFzKHkpKSB7CiAgICAgICAgICBQLmFkZCh5KTsKICAgICAgICAgIGZvciAoY29uc3QgTSBvZiBILmdldCh5KSB8fCBbXSkgRShNKTsKICAgICAgICAgIFIucHVzaCh5KTsKICAgICAgICB9CiAgICAgIH07CiAgICAgIGZvciAoY29uc3QgeSBvZiBTKSBFKHkpOwogICAgICBmb3IgKGNvbnN0IHkgb2YgUikgewogICAgICAgIGlmIChILmdldCh5KS5zaXplID09PSAwKSBjb250aW51ZTsKICAgICAgICBsZXQgTSA9IDEgLyAwLCBiID0geTsKICAgICAgICBkbyB7CiAgICAgICAgICBjb25zdCBCID0gQVtULmdldChiKV0sIGogPSB2LmdldChiKTsKICAgICAgICAgIGlmIChqIDwgQi5sZW5ndGggLSAxKSB7CiAgICAgICAgICAgIGNvbnN0IFggPSBCW2ogKyAxXSwgRiA9IGsuZ2V0KFgpOwogICAgICAgICAgICBpZiAoRiAhPT0geSkgewogICAgICAgICAgICAgIGNvbnN0IEsgPSBDLmdldChGKSAtIEMuZ2V0KHkpIC0gbChiLCBYKTsKICAgICAgICAgICAgICBNID0gTWF0aC5taW4oTSwgSyk7CiAgICAgICAgICAgIH0KICAgICAgICAgIH0KICAgICAgICAgIGIgPSBPLmdldChiKTsKICAgICAgICB9IHdoaWxlIChiICE9PSB5KTsKICAgICAgICBNID4gMCAmJiBOdW1iZXIuaXNGaW5pdGUoTSkgJiYgKE4uZ2V0KHkpICE9PSB5IHx8IFMuZXZlcnkoKEIpID0+ICFILmdldChCKS5oYXMoeSkpKSAmJiBDLnNldCh5LCBDLmdldCh5KSArIE0pOwogICAgICB9CiAgICAgIGNvbnN0IFcgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgICBmb3IgKGNvbnN0IHkgb2YgQSkKICAgICAgICBmb3IgKGNvbnN0IE0gb2YgeSkgewogICAgICAgICAgY29uc3QgYiA9IEMuZ2V0KGsuZ2V0KE0pKTsKICAgICAgICAgIFcuc2V0KE0sIHUgPT09ICJsZWZ0IiA/IGIgOiAtYik7CiAgICAgICAgfQogICAgICByZXR1cm4gVzsKICAgIH0sIHAgPSBbCiAgICAgIHsgY2VudGVyczogdygiZG93biIsICJsZWZ0IiksIGhEaXI6ICJsZWZ0IiwgbWluTDogMCwgbWF4UjogMCB9LAogICAgICB7IGNlbnRlcnM6IHcoImRvd24iLCAicmlnaHQiKSwgaERpcjogInJpZ2h0IiwgbWluTDogMCwgbWF4UjogMCB9LAogICAgICB7IGNlbnRlcnM6IHcoInVwIiwgImxlZnQiKSwgaERpcjogImxlZnQiLCBtaW5MOiAwLCBtYXhSOiAwIH0sCiAgICAgIHsgY2VudGVyczogdygidXAiLCAicmlnaHQiKSwgaERpcjogInJpZ2h0IiwgbWluTDogMCwgbWF4UjogMCB9CiAgICBdOwogICAgbGV0IHggPSAxIC8gMCwgciA9IHBbMF07CiAgICBmb3IgKGNvbnN0IGggb2YgcCkgewogICAgICBsZXQgdSA9IDEgLyAwLCBJID0gLTEgLyAwOwogICAgICBmb3IgKGNvbnN0IFtMLCB2XSBvZiBoLmNlbnRlcnMuZW50cmllcygpKSB7CiAgICAgICAgY29uc3QgVCA9IGYoTCkgLyAyOwogICAgICAgIHUgPSBNYXRoLm1pbih1LCB2IC0gVCksIEkgPSBNYXRoLm1heChJLCB2ICsgVCk7CiAgICAgIH0KICAgICAgaC5taW5MID0gdSwgaC5tYXhSID0gSTsKICAgICAgY29uc3QgQSA9IEkgLSB1OwogICAgICBBIDwgeCAmJiAoeCA9IEEsIHIgPSBoKTsKICAgIH0KICAgIGZvciAoY29uc3QgaCBvZiBwKSB7CiAgICAgIGNvbnN0IHUgPSBoLmhEaXIgPT09ICJsZWZ0IiA/IHIubWluTCAtIGgubWluTCA6IHIubWF4UiAtIGgubWF4UjsKICAgICAgaWYgKHUgIT09IDApCiAgICAgICAgZm9yIChjb25zdCBbSSwgQV0gb2YgaC5jZW50ZXJzLmVudHJpZXMoKSkKICAgICAgICAgIGguY2VudGVycy5zZXQoSSwgQSArIHUpOwogICAgfQogICAgZm9yIChjb25zdCBoIG9mIGEpCiAgICAgIGZvciAoY29uc3QgdSBvZiBoKSB7CiAgICAgICAgY29uc3QgSSA9IHAubWFwKChMKSA9PiBMLmNlbnRlcnMuZ2V0KHUpKS5zb3J0KChMLCB2KSA9PiBMIC0gdiksIEEgPSAoSVsxXSArIElbMl0pIC8gMjsKICAgICAgICBuLnNldCh1LCBBIC0gZih1KSAvIDIpOwogICAgICB9CiAgICByZXR1cm4gbjsKICB9CiAgc3RhdGljIGFzc2lnbkR5bmFtaWNQb3J0U2lkZXModCwgYSwgaSkgewogICAgdmFyIG8sIGY7CiAgICBjb25zdCBlID0gKHMpID0+IGFbc10gfHwgaVtzXTsKICAgIGZvciAoY29uc3QgcyBvZiBPYmplY3QudmFsdWVzKHQuZWRnZXMpKSB7CiAgICAgIGNvbnN0IG4gPSBlKHMuc291cmNlSWQpLCBjID0gZShzLnRhcmdldElkKTsKICAgICAgaWYgKCFuIHx8ICFjKSBjb250aW51ZTsKICAgICAgY29uc3QgbSA9IHQubm9kZXNbcy5zb3VyY2VJZF0gfHwgdC5jb250YWluZXJzW3Muc291cmNlSWRdLCBkID0gdC5ub2Rlc1tzLnRhcmdldElkXSB8fCB0LmNvbnRhaW5lcnNbcy50YXJnZXRJZF0sIGcgPSBjLnggKyBjLndpZHRoIC8gMiAtIChuLnggKyBuLndpZHRoIC8gMiksIGwgPSBjLnkgKyBjLmhlaWdodCAvIDIgLSAobi55ICsgbi5oZWlnaHQgLyAyKSwgdyA9IE1hdGguYWJzKGcpID4gTWF0aC5hYnMobCkgKiAxLjI1LCBwID0gKG8gPSBtID09IG51bGwgPyB2b2lkIDAgOiBtLnBvcnRzKSA9PSBudWxsID8gdm9pZCAwIDogby5maW5kKChyKSA9PiByLmlkID09PSBzLnNvdXJjZVBvcnRJZCk7CiAgICAgIHAgJiYgKCFwLnNpZGUgfHwgcC5zaWRlID09PSAiYXV0byIpICYmICh3ID8gcC5zaWRlID0gZyA+PSAwID8gInJpZ2h0IiA6ICJsZWZ0IiA6IHAuc2lkZSA9IGwgPj0gMCA/ICJib3R0b20iIDogInRvcCIpOwogICAgICBjb25zdCB4ID0gKGYgPSBkID09IG51bGwgPyB2b2lkIDAgOiBkLnBvcnRzKSA9PSBudWxsID8gdm9pZCAwIDogZi5maW5kKChyKSA9PiByLmlkID09PSBzLnRhcmdldFBvcnRJZCk7CiAgICAgIHggJiYgKCF4LnNpZGUgfHwgeC5zaWRlID09PSAiYXV0byIpICYmICh3ID8geC5zaWRlID0gZyA+PSAwID8gImxlZnQiIDogInJpZ2h0IiA6IHguc2lkZSA9IGwgPj0gMCA/ICJ0b3AiIDogImJvdHRvbSIpOwogICAgfQogIH0KfQpjb25zdCB0dCA9IDIyLCBldCA9IDE4LCBvdCA9IDM4LCBWID0gMjEwLCBudCA9IDM2LCBsdCA9IDE4MCwgZHQgPSA1NCwgc3QgPSAyNjAsIGN0ID0gMTYwOwpjbGFzcyBRIHsKICBzdGF0aWMgZXhlY3V0ZSh0LCBhLCBpKSB7CiAgICB2YXIgeDsKICAgIGNvbnN0IGUgPSB7fSwgbyA9IHt9LCBmID0gKHIpID0+IHsKICAgICAgdmFyIEksIEEsIEwsIHYsIFQ7CiAgICAgIGNvbnN0IGggPSAhIXQuY29udGFpbmVyc1tyXSwgdSA9ICEhKChJID0gdC5jb250YWluZXJzW3JdKSAhPSBudWxsICYmIEkuY29sbGFwc2VkKTsKICAgICAgcmV0dXJuIGggJiYgdSA/IHsgd2lkdGg6IFYsIGhlaWdodDogbnQgfSA6IGggJiYgIXUgPyB7CiAgICAgICAgd2lkdGg6ICgoQSA9IGkuZ2V0KHIpKSA9PSBudWxsID8gdm9pZCAwIDogQS53aWR0aCkgfHwgc3QsCiAgICAgICAgaGVpZ2h0OiAoKEwgPSBpLmdldChyKSkgPT0gbnVsbCA/IHZvaWQgMCA6IEwuaGVpZ2h0KSB8fCBjdAogICAgICB9IDogewogICAgICAgIHdpZHRoOiAoKHYgPSBpLmdldChyKSkgPT0gbnVsbCA/IHZvaWQgMCA6IHYud2lkdGgpIHx8IGx0LAogICAgICAgIGhlaWdodDogKChUID0gaS5nZXQocikpID09IG51bGwgPyB2b2lkIDAgOiBULmhlaWdodCkgfHwgZHQKICAgICAgfTsKICAgIH0sIHMgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgZm9yIChjb25zdCBbciwgaF0gb2YgT2JqZWN0LmVudHJpZXModC5ub2RlcykpIHsKICAgICAgY29uc3QgdSA9IGgucGFyZW50SWQgPz8gbnVsbDsKICAgICAgcy5oYXModSkgfHwgcy5zZXQodSwgW10pLCBzLmdldCh1KS5wdXNoKHIpOwogICAgfQogICAgZm9yIChjb25zdCBbciwgaF0gb2YgT2JqZWN0LmVudHJpZXModC5jb250YWluZXJzKSkgewogICAgICBjb25zdCB1ID0gaC5wYXJlbnRJZCA/PyBudWxsOwogICAgICBzLmhhcyh1KSB8fCBzLnNldCh1LCBbXSksIHMuZ2V0KHUpLnB1c2gocik7CiAgICB9CiAgICBjb25zdCBuID0gUS5nZXRDb250YWluZXJEZXB0aHModCksIGMgPSBPYmplY3Qua2V5cyh0LmNvbnRhaW5lcnMpLnNvcnQoCiAgICAgIChyLCBoKSA9PiAobi5nZXQoaCkgfHwgMCkgLSAobi5nZXQocikgfHwgMCkKICAgICksIG0gPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBkID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKSwgZyA9IChyKSA9PiBtLmhhcyhyKSA/IG0uZ2V0KHIpIDogZihyKTsKICAgIGZvciAoY29uc3QgciBvZiBjKSB7CiAgICAgIGlmICghISgoeCA9IHQuY29udGFpbmVyc1tyXSkgIT0gbnVsbCAmJiB4LmNvbGxhcHNlZCkpIHsKICAgICAgICBtLnNldChyLCB7CiAgICAgICAgICB3aWR0aDogViwKICAgICAgICAgIGhlaWdodDogbnQKICAgICAgICB9KTsKICAgICAgICBjb250aW51ZTsKICAgICAgfQogICAgICBjb25zdCB1ID0gcy5nZXQocikgfHwgW107CiAgICAgIGlmICh1Lmxlbmd0aCA9PT0gMCkgewogICAgICAgIG0uc2V0KHIsIHsKICAgICAgICAgIHdpZHRoOiBzdCwKICAgICAgICAgIGhlaWdodDogY3QKICAgICAgICB9KTsKICAgICAgICBjb250aW51ZTsKICAgICAgfQogICAgICBjb25zdCBJID0gYS5hcnJhbmdlKHIsIHUsIHQsIGcpOwogICAgICBmb3IgKGNvbnN0IHYgb2YgSS5ib3hlcykKICAgICAgICBkLnNldCh2LmlkLCB2KTsKICAgICAgY29uc3QgQSA9IE1hdGgubWF4KEkud2lkdGggKyB0dCAqIDIsIFYpLCBMID0gSS5oZWlnaHQgKyBvdCArIGV0ICogMjsKICAgICAgbS5zZXQociwgeyB3aWR0aDogQSwgaGVpZ2h0OiBMIH0pOwogICAgfQogICAgY29uc3QgbCA9IHMuZ2V0KG51bGwpIHx8IFtdOwogICAgbGV0IHcgPSBbXTsKICAgIGwubGVuZ3RoID4gMCAmJiAodyA9IGEuYXJyYW5nZShudWxsLCBsLCB0LCBnKS5ib3hlcy5tYXAoKGgpID0+ICh7CiAgICAgIC4uLmgsCiAgICAgIGxvY2FsWDogaC5sb2NhbFggKyA2MCwKICAgICAgbG9jYWxZOiBoLmxvY2FsWSArIDYwCiAgICB9KSkpOwogICAgY29uc3QgcCA9IChyLCBoLCB1LCBJLCBBKSA9PiB7CiAgICAgIHZhciBUOwogICAgICBjb25zdCBMID0gISF0LmNvbnRhaW5lcnNbcl0sIHYgPSB7IGlkOiByLCB4OiBoLCB5OiB1LCB3aWR0aDogSSwgaGVpZ2h0OiBBIH07CiAgICAgIGlmIChMKSB7CiAgICAgICAgaWYgKG9bcl0gPSB2LCAoVCA9IHQuY29udGFpbmVyc1tyXSkgIT0gbnVsbCAmJiBULmNvbGxhcHNlZCkgcmV0dXJuOwogICAgICAgIGNvbnN0IGsgPSBoICsgdHQsIE8gPSB1ICsgb3QgKyBldCwgTiA9IHMuZ2V0KHIpIHx8IFtdOwogICAgICAgIGZvciAoY29uc3QgWSBvZiBOKSB7CiAgICAgICAgICBjb25zdCBDID0gZC5nZXQoWSk7CiAgICAgICAgICBDICYmIHAoCiAgICAgICAgICAgIFksCiAgICAgICAgICAgIGsgKyBDLmxvY2FsWCwKICAgICAgICAgICAgTyArIEMubG9jYWxZLAogICAgICAgICAgICBDLndpZHRoLAogICAgICAgICAgICBDLmhlaWdodAogICAgICAgICAgKTsKICAgICAgICB9CiAgICAgIH0gZWxzZQogICAgICAgIGVbcl0gPSB2OwogICAgfTsKICAgIGZvciAoY29uc3QgciBvZiB3KQogICAgICBwKHIuaWQsIHIubG9jYWxYLCByLmxvY2FsWSwgci53aWR0aCwgci5oZWlnaHQpOwogICAgcmV0dXJuIGl0LmFzc2lnbkR5bmFtaWNQb3J0U2lkZXModCwgZSwgbyksIHsgbm9kZXM6IGUsIGNvbnRhaW5lcnM6IG8gfTsKICB9CiAgc3RhdGljIGdldENvbnRhaW5lckRlcHRocyh0KSB7CiAgICBjb25zdCBhID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKSwgaSA9IChlKSA9PiB7CiAgICAgIHZhciBzOwogICAgICBpZiAoYS5oYXMoZSkpIHJldHVybiBhLmdldChlKTsKICAgICAgY29uc3QgbyA9IChzID0gdC5jb250YWluZXJzW2VdKSA9PSBudWxsID8gdm9pZCAwIDogcy5wYXJlbnRJZDsKICAgICAgaWYgKCFvIHx8ICF0LmNvbnRhaW5lcnNbb10pCiAgICAgICAgcmV0dXJuIGEuc2V0KGUsIDApLCAwOwogICAgICBjb25zdCBmID0gMSArIGkobyk7CiAgICAgIHJldHVybiBhLnNldChlLCBmKSwgZjsKICAgIH07CiAgICBmb3IgKGNvbnN0IGUgb2YgT2JqZWN0LmtleXModC5jb250YWluZXJzKSkKICAgICAgaShlKTsKICAgIHJldHVybiBhOwogIH0KfQpjbGFzcyBaIHsKICBzdGF0aWMgZGVjb3VwbGUodCwgYSkgewogICAgY29uc3QgaSA9IE9iamVjdC52YWx1ZXModC5lZGdlcykuZmlsdGVyKAogICAgICAoZSkgPT4gYS5oYXMoZS5zb3VyY2VJZCkgJiYgYS5oYXMoZS50YXJnZXRJZCkKICAgICk7CiAgICByZXR1cm4gWi5kZWNvdXBsZVN1YmdyYXBoKEFycmF5LmZyb20oYSksIGkpOwogIH0KICBzdGF0aWMgZGVjb3VwbGVTdWJncmFwaCh0LCBhKSB7CiAgICBjb25zdCBpID0gbmV3IFNldCh0KSwgZSA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICBmb3IgKGNvbnN0IGMgb2YgdCkKICAgICAgZS5zZXQoYywgLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSk7CiAgICBmb3IgKGNvbnN0IGMgb2YgYSkKICAgICAgYy5zb3VyY2VJZCAhPT0gYy50YXJnZXRJZCAmJiBpLmhhcyhjLnNvdXJjZUlkKSAmJiBpLmhhcyhjLnRhcmdldElkKSAmJiBlLmdldChjLnNvdXJjZUlkKS5hZGQoYy50YXJnZXRJZCk7CiAgICBjb25zdCBvID0gLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSwgZiA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgU2V0KCksIHMgPSAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpLCBuID0gKGMpID0+IHsKICAgICAgby5hZGQoYyksIGYuYWRkKGMpOwogICAgICBjb25zdCBtID0gQXJyYXkuZnJvbShlLmdldChjKSB8fCBbXSk7CiAgICAgIGZvciAoY29uc3QgZCBvZiBtKQogICAgICAgIG8uaGFzKGQpID8gZi5oYXMoZCkgJiYgKGUuZ2V0KGMpLmRlbGV0ZShkKSwgZS5nZXQoZCkuYWRkKGMpLCBzLmFkZChgJHtjfS0+JHtkfWApKSA6IG4oZCk7CiAgICAgIGYuZGVsZXRlKGMpOwogICAgfTsKICAgIGZvciAoY29uc3QgYyBvZiB0KQogICAgICBvLmhhcyhjKSB8fCBuKGMpOwogICAgcmV0dXJuIHsKICAgICAgYWRqTGlzdDogZSwKICAgICAgcmV2ZXJzZWRFZGdlczogcywKICAgICAgYWxsRW50aXR5SWRzOiBbLi4udF0KICAgIH07CiAgfQp9CmNsYXNzIGh0IHsKICBzdGF0aWMgYXNzaWduTGF5ZXJzKHQsIGEsIGkgPSAiYXNhcCIpIHsKICAgIHZhciBmOwogICAgY29uc3QgZSA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICBpZiAoaSA9PT0gImFsYXAiKSB7CiAgICAgIGNvbnN0IHMgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBuID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgZm9yIChjb25zdCBnIG9mIHQpCiAgICAgICAgcy5zZXQoZywgMCksIG4uc2V0KGcsIFtdKTsKICAgICAgZm9yIChjb25zdCBbZywgbF0gb2YgYS5lbnRyaWVzKCkpIHsKICAgICAgICBzLnNldChnLCBsLnNpemUpOwogICAgICAgIGZvciAoY29uc3QgdyBvZiBsKQogICAgICAgICAgKGYgPSBuLmdldCh3KSkgPT0gbnVsbCB8fCBmLnB1c2goZyk7CiAgICAgIH0KICAgICAgY29uc3QgYyA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCksIG0gPSB0LmZpbHRlcigoZykgPT4gKHMuZ2V0KGcpIHx8IDApID09PSAwKTsKICAgICAgZm9yIChjb25zdCBnIG9mIG0pIGMuc2V0KGcsIDApOwogICAgICBmb3IgKDsgbS5sZW5ndGggPiAwOyApIHsKICAgICAgICBjb25zdCBnID0gbS5zaGlmdCgpLCBsID0gYy5nZXQoZykgfHwgMDsKICAgICAgICBmb3IgKGNvbnN0IHcgb2Ygbi5nZXQoZykgfHwgW10pIHsKICAgICAgICAgIGMuc2V0KHcsIE1hdGgubWF4KGMuZ2V0KHcpIHx8IDAsIGwgKyAxKSk7CiAgICAgICAgICBjb25zdCBwID0gKHMuZ2V0KHcpIHx8IDEpIC0gMTsKICAgICAgICAgIHMuc2V0KHcsIHApLCBwID09PSAwICYmIG0ucHVzaCh3KTsKICAgICAgICB9CiAgICAgIH0KICAgICAgbGV0IGQgPSAwOwogICAgICBmb3IgKGNvbnN0IGcgb2YgYy52YWx1ZXMoKSkgZCA9IE1hdGgubWF4KGQsIGcpOwogICAgICBmb3IgKGNvbnN0IGcgb2YgdCkgewogICAgICAgIGNvbnN0IGwgPSBjLmdldChnKSA/PyBkOwogICAgICAgIGUuc2V0KGcsIGQgLSBsKTsKICAgICAgfQogICAgfSBlbHNlIHsKICAgICAgY29uc3QgcyA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICAgIGZvciAoY29uc3QgYyBvZiB0KSBzLnNldChjLCAwKTsKICAgICAgZm9yIChjb25zdCBjIG9mIGEudmFsdWVzKCkpCiAgICAgICAgZm9yIChjb25zdCBtIG9mIGMpCiAgICAgICAgICBzLnNldChtLCAocy5nZXQobSkgfHwgMCkgKyAxKTsKICAgICAgY29uc3QgbiA9IFtdOwogICAgICBmb3IgKGNvbnN0IGMgb2YgdCkKICAgICAgICAocy5nZXQoYykgfHwgMCkgPT09IDAgJiYgKGUuc2V0KGMsIDApLCBuLnB1c2goYykpOwogICAgICBmb3IgKDsgbi5sZW5ndGggPiAwOyApIHsKICAgICAgICBjb25zdCBjID0gbi5zaGlmdCgpLCBtID0gZS5nZXQoYykgfHwgMDsKICAgICAgICBmb3IgKGNvbnN0IGQgb2YgYS5nZXQoYykgfHwgW10pIHsKICAgICAgICAgIGUuc2V0KGQsIE1hdGgubWF4KGUuZ2V0KGQpID8/IDAsIG0gKyAxKSk7CiAgICAgICAgICBjb25zdCBnID0gKHMuZ2V0KGQpIHx8IDEpIC0gMTsKICAgICAgICAgIHMuc2V0KGQsIGcpLCBnID09PSAwICYmIG4ucHVzaChkKTsKICAgICAgICB9CiAgICAgIH0KICAgICAgZm9yIChjb25zdCBjIG9mIHQpCiAgICAgICAgZS5oYXMoYykgfHwgZS5zZXQoYywgMCk7CiAgICB9CiAgICBjb25zdCBvID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGZvciAoY29uc3QgW3MsIG5dIG9mIGUuZW50cmllcygpKQogICAgICBvLmhhcyhuKSB8fCBvLnNldChuLCBbXSksIG8uZ2V0KG4pLnB1c2gocyk7CiAgICByZXR1cm4gbzsKICB9Cn0KY2xhc3MgRCB7CiAgc3RhdGljIG1pbmltaXplQ3Jvc3NpbmdzKHQsIGEsIGkgPSA2LCBlKSB7CiAgICBjb25zdCBvID0gQXJyYXkuZnJvbSh0LmtleXMoKSkuc29ydCgobCwgdykgPT4gbCAtIHcpOwogICAgaWYgKG8ubGVuZ3RoIDw9IDEpIHJldHVybiB0OwogICAgY29uc3QgZiA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICBmb3IgKGNvbnN0IFtsLCB3XSBvZiBhLmVudHJpZXMoKSkKICAgICAgZm9yIChjb25zdCBwIG9mIHcpCiAgICAgICAgZi5oYXMocCkgfHwgZi5zZXQocCwgLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSksIGYuZ2V0KHApLmFkZChsKTsKICAgIGNvbnN0IHMgPSAobCkgPT4gewogICAgICBjb25zdCB3ID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgZm9yIChjb25zdCBbcCwgeF0gb2YgbC5lbnRyaWVzKCkpIHcuc2V0KHAsIFsuLi54XSk7CiAgICAgIHJldHVybiB3OwogICAgfSwgbiA9IChsLCB3KSA9PiB7CiAgICAgIGZvciAobGV0IHAgPSAwOyBwIDwgdzsgcCsrKSB7CiAgICAgICAgZm9yIChsZXQgeCA9IDE7IHggPCBvLmxlbmd0aDsgeCsrKSB7CiAgICAgICAgICBjb25zdCByID0gbC5nZXQob1t4IC0gMV0pLCBoID0gbC5nZXQob1t4XSksIHUgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgICAgICAgci5mb3JFYWNoKChJLCBBKSA9PiB1LnNldChJLCBBKSksIEQuc29ydExheWVyTm9kZXMoaCwgZiwgdSwgZSksIEQudHJhbnNwb3NlTGF5ZXIoaCwgdSwgZiwgITAsIGUpOwogICAgICAgIH0KICAgICAgICBmb3IgKGxldCB4ID0gby5sZW5ndGggLSAyOyB4ID49IDA7IHgtLSkgewogICAgICAgICAgY29uc3QgciA9IGwuZ2V0KG9beCArIDFdKSwgaCA9IGwuZ2V0KG9beF0pLCB1ID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgICAgICAgIHIuZm9yRWFjaCgoSSwgQSkgPT4gdS5zZXQoSSwgQSkpLCBELnNvcnRMYXllck5vZGVzKGgsIGEsIHUsIGUpLCBELnRyYW5zcG9zZUxheWVyKGgsIHUsIGEsICExLCBlKTsKICAgICAgICB9CiAgICAgIH0KICAgIH07CiAgICBsZXQgYyA9IHModCksIG0gPSBELmNvdW50VG90YWxDcm9zc2luZ3MoYywgbywgYSk7CiAgICBpZiAobSA9PT0gMCkgcmV0dXJuIGM7CiAgICBjb25zdCBkID0gcyhjKTsKICAgIG4oZCwgaSk7CiAgICBjb25zdCBnID0gRC5jb3VudFRvdGFsQ3Jvc3NpbmdzKGQsIG8sIGEpOwogICAgaWYgKGcgPCBtICYmIChjID0gcyhkKSwgbSA9IGcpLCBtID09PSAwKSByZXR1cm4gYzsKICAgIGZvciAobGV0IGwgPSAwOyBsIDwgby5sZW5ndGggJiYgbSA+IDA7IGwrKykgewogICAgICBjb25zdCB3ID0gb1tsXSwgcCA9IGMuZ2V0KHcpOwogICAgICBmb3IgKGxldCB4ID0gMDsgeCA8IHAubGVuZ3RoIC0gMSAmJiBtID4gMDsgeCsrKSB7CiAgICAgICAgaWYgKCFELmNhblN3YXAocFt4XSwgcFt4ICsgMV0sIGUpKSBjb250aW51ZTsKICAgICAgICBjb25zdCByID0gcyhjKSwgaCA9IHIuZ2V0KHcpOwogICAgICAgIFtoW3hdLCBoW3ggKyAxXV0gPSBbaFt4ICsgMV0sIGhbeF1dOwogICAgICAgIGNvbnN0IHUgPSBELmNvdW50TG9jYWxDcm9zc2luZ3MoYywgbywgbCwgYSwgZik7CiAgICAgICAgaWYgKEQuY291bnRMb2NhbENyb3NzaW5ncyhyLCBvLCBsLCBhLCBmKSA+IHUpIGNvbnRpbnVlOwogICAgICAgIG4ociwgNCk7CiAgICAgICAgY29uc3QgQSA9IEQuY291bnRUb3RhbENyb3NzaW5ncyhyLCBvLCBhKTsKICAgICAgICBpZiAoQSA8IG0pIHsKICAgICAgICAgIGMgPSBzKHIpLCBtID0gQSwgbCA9IC0xOwogICAgICAgICAgYnJlYWs7CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgICByZXR1cm4gYzsKICB9CiAgc3RhdGljIGNhblN3YXAodCwgYSwgaSkgewogICAgdmFyIGYsIHMsIG4sIGM7CiAgICBpZiAoIWkgfHwgT2JqZWN0LmtleXMoaS5jb250YWluZXJzKS5sZW5ndGggPT09IDApIHJldHVybiAhMDsKICAgIGNvbnN0IGUgPSAoKGYgPSBpLm5vZGVzW3RdKSA9PSBudWxsID8gdm9pZCAwIDogZi5wYXJlbnRJZCkgPz8gKChzID0gaS5jb250YWluZXJzW3RdKSA9PSBudWxsID8gdm9pZCAwIDogcy5wYXJlbnRJZCkgPz8gbnVsbCwgbyA9ICgobiA9IGkubm9kZXNbYV0pID09IG51bGwgPyB2b2lkIDAgOiBuLnBhcmVudElkKSA/PyAoKGMgPSBpLmNvbnRhaW5lcnNbYV0pID09IG51bGwgPyB2b2lkIDAgOiBjLnBhcmVudElkKSA/PyBudWxsOwogICAgcmV0dXJuIGUgPT09IG87CiAgfQogIHN0YXRpYyB0cmFuc3Bvc2VMYXllcih0LCBhLCBpLCBlLCBvKSB7CiAgICBsZXQgZiA9ICEwOwogICAgZm9yICg7IGY7ICkgewogICAgICBmID0gITE7CiAgICAgIGZvciAobGV0IHMgPSAwOyBzIDwgdC5sZW5ndGggLSAxOyBzKyspIHsKICAgICAgICBjb25zdCBuID0gdFtzXSwgYyA9IHRbcyArIDFdOwogICAgICAgIGlmICghRC5jYW5Td2FwKG4sIGMsIG8pKSBjb250aW51ZTsKICAgICAgICBjb25zdCBtID0gRC5wYWlyQ3Jvc3NpbmdzKG4sIGMsIGksIGEpOwogICAgICAgIEQucGFpckNyb3NzaW5ncyhjLCBuLCBpLCBhKSA8IG0gJiYgKHRbc10gPSBjLCB0W3MgKyAxXSA9IG4sIGYgPSAhMCk7CiAgICAgIH0KICAgIH0KICB9CiAgc3RhdGljIHBhaXJDcm9zc2luZ3ModCwgYSwgaSwgZSkgewogICAgY29uc3QgbyA9IFtdOwogICAgZm9yIChjb25zdCBuIG9mIGkuZ2V0KHQpIHx8IFtdKSB7CiAgICAgIGNvbnN0IGMgPSBlLmdldChuKTsKICAgICAgYyAhPT0gdm9pZCAwICYmIG8ucHVzaChjKTsKICAgIH0KICAgIGNvbnN0IGYgPSBbXTsKICAgIGZvciAoY29uc3QgbiBvZiBpLmdldChhKSB8fCBbXSkgewogICAgICBjb25zdCBjID0gZS5nZXQobik7CiAgICAgIGMgIT09IHZvaWQgMCAmJiBmLnB1c2goYyk7CiAgICB9CiAgICBsZXQgcyA9IDA7CiAgICBmb3IgKGNvbnN0IG4gb2YgbykKICAgICAgZm9yIChjb25zdCBjIG9mIGYpCiAgICAgICAgbiA+IGMgJiYgcysrOwogICAgcmV0dXJuIHM7CiAgfQogIHN0YXRpYyBjb3VudExvY2FsQ3Jvc3NpbmdzKHQsIGEsIGksIGUsIG8pIHsKICAgIGxldCBmID0gMDsKICAgIHJldHVybiBpID4gMCAmJiAoZiArPSBELmNvdW50QmlsYXllckNyb3NzaW5ncygKICAgICAgdC5nZXQoYVtpIC0gMV0pLAogICAgICB0LmdldChhW2ldKSwKICAgICAgZQogICAgKSksIGkgPCBhLmxlbmd0aCAtIDEgJiYgKGYgKz0gRC5jb3VudEJpbGF5ZXJDcm9zc2luZ3MoCiAgICAgIHQuZ2V0KGFbaV0pLAogICAgICB0LmdldChhW2kgKyAxXSksCiAgICAgIGUKICAgICkpLCBmOwogIH0KICBzdGF0aWMgY291bnRUb3RhbENyb3NzaW5ncyh0LCBhLCBpKSB7CiAgICBsZXQgZSA9IDA7CiAgICBmb3IgKGxldCBvID0gMDsgbyA8IGEubGVuZ3RoIC0gMTsgbysrKQogICAgICBlICs9IEQuY291bnRCaWxheWVyQ3Jvc3NpbmdzKAogICAgICAgIHQuZ2V0KGFbb10pLAogICAgICAgIHQuZ2V0KGFbbyArIDFdKSwKICAgICAgICBpCiAgICAgICk7CiAgICByZXR1cm4gZTsKICB9CiAgc3RhdGljIGNvdW50QmlsYXllckNyb3NzaW5ncyh0LCBhLCBpKSB7CiAgICBjb25zdCBlID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGEuZm9yRWFjaCgocywgbikgPT4gZS5zZXQocywgbikpOwogICAgY29uc3QgbyA9IFtdOwogICAgdC5mb3JFYWNoKChzLCBuKSA9PiB7CiAgICAgIGZvciAoY29uc3QgYyBvZiBpLmdldChzKSB8fCBbXSkgewogICAgICAgIGNvbnN0IG0gPSBlLmdldChjKTsKICAgICAgICBtICE9PSB2b2lkIDAgJiYgby5wdXNoKFtuLCBtXSk7CiAgICAgIH0KICAgIH0pLCBvLnNvcnQoKHMsIG4pID0+IHNbMF0gIT09IG5bMF0gPyBzWzBdIC0gblswXSA6IHNbMV0gLSBuWzFdKTsKICAgIGxldCBmID0gMDsKICAgIGZvciAobGV0IHMgPSAwOyBzIDwgby5sZW5ndGg7IHMrKykKICAgICAgZm9yIChsZXQgbiA9IHMgKyAxOyBuIDwgby5sZW5ndGg7IG4rKykKICAgICAgICBvW25dWzFdIDwgb1tzXVsxXSAmJiBmKys7CiAgICByZXR1cm4gZjsKICB9CiAgc3RhdGljIHNvcnRMYXllck5vZGVzKHQsIGEsIGksIGUpIHsKICAgIHZhciBtLCBkLCBnOwogICAgY29uc3QgbyA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCk7CiAgICBpZiAodC5mb3JFYWNoKChsLCB3KSA9PiBvLnNldChsLCB3KSksICFlIHx8IE9iamVjdC5rZXlzKGUuY29udGFpbmVycykubGVuZ3RoID09PSAwKSB7CiAgICAgIGNvbnN0IGwgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgICBmb3IgKGNvbnN0IHcgb2YgdCkKICAgICAgICBsLnNldCh3LCBELmdldEJhcnljZW50ZXIodywgYSwgaSwgby5nZXQodykpKTsKICAgICAgdC5zb3J0KCh3LCBwKSA9PiBsLmdldCh3KSAtIGwuZ2V0KHApIHx8IG8uZ2V0KHcpIC0gby5nZXQocCkpOwogICAgICByZXR1cm47CiAgICB9CiAgICBjb25zdCBmID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGZvciAoY29uc3QgbCBvZiB0KQogICAgICBmLnNldCgKICAgICAgICBsLAogICAgICAgIEQuZ2V0QmFyeWNlbnRlcihsLCBhLCBpLCBvLmdldChsKSkKICAgICAgKTsKICAgIGNvbnN0IHMgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpLCBuID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKTsKICAgIGZvciAoY29uc3QgbCBvZiB0KSB7CiAgICAgIGNvbnN0IHcgPSBmLmdldChsKSA/PyAwOwogICAgICBsZXQgcCA9ICgobSA9IGUubm9kZXNbbF0pID09IG51bGwgPyB2b2lkIDAgOiBtLnBhcmVudElkKSA/PyAoKGQgPSBlLmNvbnRhaW5lcnNbbF0pID09IG51bGwgPyB2b2lkIDAgOiBkLnBhcmVudElkKTsKICAgICAgZm9yICg7IHA7ICkKICAgICAgICBzLnNldChwLCAocy5nZXQocCkgfHwgMCkgKyB3KSwgbi5zZXQocCwgKG4uZ2V0KHApIHx8IDApICsgMSksIHAgPSAoZyA9IGUuY29udGFpbmVyc1twXSkgPT0gbnVsbCA/IHZvaWQgMCA6IGcucGFyZW50SWQ7CiAgICB9CiAgICBjb25zdCBjID0gKGwpID0+IHsKICAgICAgaWYgKGUuY29udGFpbmVyc1tsXSkgewogICAgICAgIGNvbnN0IHcgPSBuLmdldChsKSB8fCAwOwogICAgICAgIHJldHVybiB3ID09PSAwID8gMCA6IChzLmdldChsKSB8fCAwKSAvIHc7CiAgICAgIH0KICAgICAgcmV0dXJuIGYuZ2V0KGwpID8/IDA7CiAgICB9OwogICAgdC5zb3J0KChsLCB3KSA9PiB7CiAgICAgIGNvbnN0IHAgPSBELmdldEFuY2VzdG9yUGF0aChsLCBlKSwgeCA9IEQuZ2V0QW5jZXN0b3JQYXRoKHcsIGUpOwogICAgICBsZXQgciA9IDA7CiAgICAgIGZvciAoOyByIDwgcC5sZW5ndGggJiYgciA8IHgubGVuZ3RoICYmIHBbcl0gPT09IHhbcl07ICkKICAgICAgICByKys7CiAgICAgIGNvbnN0IGggPSBwW3JdID8/IGwsIHUgPSB4W3JdID8/IHcsIEkgPSBjKGgpIC0gYyh1KTsKICAgICAgcmV0dXJuIE1hdGguYWJzKEkpID4gMWUtNSA/IEkgOiBvLmdldChsKSAtIG8uZ2V0KHcpIHx8IGgubG9jYWxlQ29tcGFyZSh1KTsKICAgIH0pOwogIH0KICBzdGF0aWMgZ2V0QW5jZXN0b3JQYXRoKHQsIGEpIHsKICAgIHZhciBvLCBmLCBzOwogICAgY29uc3QgaSA9IFt0XTsKICAgIGxldCBlID0gKChvID0gYS5ub2Rlc1t0XSkgPT0gbnVsbCA/IHZvaWQgMCA6IG8ucGFyZW50SWQpID8/ICgoZiA9IGEuY29udGFpbmVyc1t0XSkgPT0gbnVsbCA/IHZvaWQgMCA6IGYucGFyZW50SWQpOwogICAgZm9yICg7IGU7ICkKICAgICAgaS51bnNoaWZ0KGUpLCBlID0gKHMgPSBhLmNvbnRhaW5lcnNbZV0pID09IG51bGwgPyB2b2lkIDAgOiBzLnBhcmVudElkOwogICAgcmV0dXJuIGk7CiAgfQogIHN0YXRpYyBnZXRCYXJ5Y2VudGVyKHQsIGEsIGksIGUpIHsKICAgIGNvbnN0IG8gPSBhLmdldCh0KTsKICAgIGlmICghbyB8fCBvLnNpemUgPT09IDApIHJldHVybiBlOwogICAgbGV0IGYgPSAwLCBzID0gMDsKICAgIGZvciAoY29uc3QgbiBvZiBvKQogICAgICBpLmhhcyhuKSAmJiAoZiArPSBpLmdldChuKSwgcysrKTsKICAgIHJldHVybiBzID09PSAwID8gZSA6IGYgLyBzOwogIH0KfQpjb25zdCBndCA9IDcwLCBKID0gMjg7CmNsYXNzIHV0IHsKICBjb25zdHJ1Y3Rvcih0ID0ge30pIHsKICAgIHRoaXMub3B0aW9ucyA9IHQ7CiAgfQogIGFycmFuZ2UodCwgYSwgaSwgZSkgewogICAgaWYgKGEubGVuZ3RoID09PSAwKQogICAgICByZXR1cm4geyB3aWR0aDogMCwgaGVpZ2h0OiAwLCBib3hlczogW10gfTsKICAgIGNvbnN0IG8gPSB0aGlzLm9wdGlvbnMuZGlyZWN0aW9uID8/ICJUQiIsIGYgPSBvID09PSAiVEIiIHx8IG8gPT09ICJCVCIsIHMgPSBvID09PSAiQlQiIHx8IG8gPT09ICJSTCIsIG4gPSBuZXcgU2V0KGEpLCBjID0gW10sIG0gPSAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpOwogICAgZm9yIChjb25zdCBTIG9mIE9iamVjdC52YWx1ZXMoaS5lZGdlcykpIHsKICAgICAgY29uc3QgUCA9IHRoaXMucmVzb2x2ZVRvRGlyZWN0Q2hpbGQoUy5zb3VyY2VJZCwgbiwgaSksIFIgPSB0aGlzLnJlc29sdmVUb0RpcmVjdENoaWxkKFMudGFyZ2V0SWQsIG4sIGkpOwogICAgICBpZiAoUCAmJiBSICYmIFAgIT09IFIpIHsKICAgICAgICBjb25zdCBFID0gYCR7UH0tPiR7Un1gOwogICAgICAgIG0uaGFzKEUpIHx8IChtLmFkZChFKSwgYy5wdXNoKHsgc291cmNlSWQ6IFAsIHRhcmdldElkOiBSIH0pKTsKICAgICAgfQogICAgfQogICAgY29uc3QgeyBhZGpMaXN0OiBkIH0gPSBaLmRlY291cGxlU3ViZ3JhcGgoYSwgYyksIGcgPSBodC5hc3NpZ25MYXllcnMoYSwgZCwgcyA/ICJhbGFwIiA6ICJhc2FwIiksIGwgPSAvKiBAX19QVVJFX18gKi8gbmV3IE1hcCgpOwogICAgZm9yIChjb25zdCBbUywgUF0gb2YgZy5lbnRyaWVzKCkpCiAgICAgIGZvciAoY29uc3QgUiBvZiBQKSBsLnNldChSLCBTKTsKICAgIGNvbnN0IHcgPSAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpLCBwID0gLyogQF9fUFVSRV9fICovIG5ldyBNYXAoKSwgeCA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgTWFwKCksIHIgPSAoUykgPT4gewogICAgICBwLmhhcyhTKSB8fCBwLnNldChTLCAvKiBAX19QVVJFX18gKi8gbmV3IFNldCgpKSwgeC5oYXMoUykgfHwgeC5zZXQoUywgLyogQF9fUFVSRV9fICovIG5ldyBTZXQoKSk7CiAgICB9OwogICAgZm9yIChjb25zdCBTIG9mIGEpIHIoUyk7CiAgICBsZXQgaCA9IDA7CiAgICBmb3IgKGNvbnN0IFtTLCBQXSBvZiBkLmVudHJpZXMoKSkgewogICAgICBjb25zdCBSID0gbC5nZXQoUyk7CiAgICAgIGZvciAoY29uc3QgRSBvZiBQKSB7CiAgICAgICAgY29uc3QgVyA9IGwuZ2V0KEUpOwogICAgICAgIGlmIChXIC0gUiA8PSAxKQogICAgICAgICAgcC5nZXQoUykuYWRkKEUpLCB4LmdldChFKS5hZGQoUyk7CiAgICAgICAgZWxzZSB7CiAgICAgICAgICBsZXQgeSA9IFM7CiAgICAgICAgICBjb25zdCBNID0gaCsrOwogICAgICAgICAgZm9yIChsZXQgYiA9IFIgKyAxOyBiIDwgVzsgYisrKSB7CiAgICAgICAgICAgIGNvbnN0IEIgPSBgX19kdW1teV8ke019XyR7Yn1gOwogICAgICAgICAgICB3LmFkZChCKSwgcihCKSwgZy5oYXMoYikgfHwgZy5zZXQoYiwgW10pLCBnLmdldChiKS5wdXNoKEIpLCBsLnNldChCLCBiKSwgcC5nZXQoeSkuYWRkKEIpLCB4LmdldChCKS5hZGQoeSksIHkgPSBCOwogICAgICAgICAgfQogICAgICAgICAgcC5nZXQoeSkuYWRkKEUpLCB4LmdldChFKS5hZGQoeSk7CiAgICAgICAgfQogICAgICB9CiAgICB9CiAgICBjb25zdCB1ID0gRC5taW5pbWl6ZUNyb3NzaW5ncyhnLCBwLCA2KSwgSSA9IEFycmF5LmZyb20odS5rZXlzKCkpLnNvcnQoKFMsIFApID0+IFMgLSBQKSwgQSA9IEkubWFwKChTKSA9PiB1LmdldChTKSksIEwgPSBNYXRoLm1heCgwLCAodGhpcy5vcHRpb25zLmNoYW5uZWxTcGFjaW5nID8/IEopIC0gSiksIHYgPSAoUykgPT4gewogICAgICBpZiAody5oYXMoUykpIHJldHVybiBMOwogICAgICBjb25zdCBQID0gZShTKTsKICAgICAgcmV0dXJuIGYgPyBQLndpZHRoIDogUC5oZWlnaHQ7CiAgICB9LCBUID0gaXQuYXNzaWduQnJhbmRlc0tvcGYoewogICAgICBsYXllcnM6IEEsCiAgICAgIGFkakxpc3Q6IHAsCiAgICAgIGluQWRqTGlzdDogeCwKICAgICAgZHVtbXlJZHM6IHcsCiAgICAgIGdldEJyZWFkdGg6IHYsCiAgICAgIHNlY29uZGFyeUdhcDogSgogICAgfSk7CiAgICBsZXQgayA9IDEgLyAwOwogICAgZm9yIChjb25zdCBTIG9mIGEpIHsKICAgICAgY29uc3QgUCA9IFQuZ2V0KFMpOwogICAgICBQICE9PSB2b2lkIDAgJiYgKGsgPSBNYXRoLm1pbihrLCBQKSk7CiAgICB9CiAgICBjb25zdCBPID0gTnVtYmVyLmlzRmluaXRlKGspICYmIGsgIT09IDAgPyAtayA6IDAsIE4gPSBzID8gWy4uLkldLnJldmVyc2UoKSA6IEksIFkgPSBbXTsKICAgIGxldCBDID0gMDsKICAgIGZvciAoY29uc3QgUyBvZiBOKSB7CiAgICAgIGNvbnN0IFAgPSAodS5nZXQoUykgfHwgW10pLmZpbHRlcigoRSkgPT4gIXcuaGFzKEUpKTsKICAgICAgaWYgKFAubGVuZ3RoID09PSAwKSBjb250aW51ZTsKICAgICAgbGV0IFIgPSAwOwogICAgICBmb3IgKGNvbnN0IEUgb2YgUCkgewogICAgICAgIGNvbnN0IFcgPSBlKEUpLCB5ID0gZiA/IFcuaGVpZ2h0IDogVy53aWR0aCwgTSA9IChULmdldChFKSA/PyAwKSArIE87CiAgICAgICAgWS5wdXNoKHsKICAgICAgICAgIGlkOiBFLAogICAgICAgICAgbG9jYWxYOiBmID8gTSA6IEMsCiAgICAgICAgICBsb2NhbFk6IGYgPyBDIDogTSwKICAgICAgICAgIHdpZHRoOiBXLndpZHRoLAogICAgICAgICAgaGVpZ2h0OiBXLmhlaWdodAogICAgICAgIH0pLCBSID0gTWF0aC5tYXgoUiwgeSk7CiAgICAgIH0KICAgICAgQyArPSBSICsgZ3Q7CiAgICB9CiAgICBjb25zdCBIID0gTWF0aC5tYXgoLi4uWS5tYXAoKFMpID0+IFMubG9jYWxYICsgUy53aWR0aCksIDApLCBxID0gTWF0aC5tYXgoLi4uWS5tYXAoKFMpID0+IFMubG9jYWxZICsgUy5oZWlnaHQpLCAwKTsKICAgIHJldHVybiB7IHdpZHRoOiBILCBoZWlnaHQ6IHEsIGJveGVzOiBZIH07CiAgfQogIHJlc29sdmVUb0RpcmVjdENoaWxkKHQsIGEsIGkpIHsKICAgIHZhciBvLCBmOwogICAgbGV0IGUgPSB0OwogICAgZm9yICg7IGU7ICkgewogICAgICBpZiAoYS5oYXMoZSkpIHJldHVybiBlOwogICAgICBlID0gKChvID0gaS5ub2Rlc1tlXSkgPT0gbnVsbCA/IHZvaWQgMCA6IG8ucGFyZW50SWQpID8/ICgoZiA9IGkuY29udGFpbmVyc1tlXSkgPT0gbnVsbCA/IHZvaWQgMCA6IGYucGFyZW50SWQpID8/IG51bGw7CiAgICB9CiAgICByZXR1cm4gbnVsbDsKICB9Cn0KY29uc3QgJCA9IDMyLCBydCA9IDI0OwpjbGFzcyB3dCB7CiAgY29uc3RydWN0b3IodCA9IDEuNTUpIHsKICAgIHRoaXMudGFyZ2V0QXNwZWN0ID0gdDsKICB9CiAgYXJyYW5nZSh0LCBhLCBpLCBlKSB7CiAgICBpZiAoYS5sZW5ndGggPT09IDApCiAgICAgIHJldHVybiB7IHdpZHRoOiAwLCBoZWlnaHQ6IDAsIGJveGVzOiBbXSB9OwogICAgY29uc3QgbyA9IGEubWFwKChzKSA9PiB7CiAgICAgIGNvbnN0IG4gPSBlKHMpOwogICAgICByZXR1cm4geyBpZDogcywgd2lkdGg6IG4ud2lkdGgsIGhlaWdodDogbi5oZWlnaHQgfTsKICAgIH0pLCBmID0gdGhpcy5maW5kQmVzdFRpZ2h0UGFja2luZyhvLCB0aGlzLnRhcmdldEFzcGVjdCk7CiAgICByZXR1cm4geyB3aWR0aDogZi53aWR0aCwgaGVpZ2h0OiBmLmhlaWdodCwgYm94ZXM6IGYuYm94ZXMgfTsKICB9CiAgZmluZEJlc3RUaWdodFBhY2tpbmcodCwgYSkgewogICAgaWYgKHQubGVuZ3RoID09PSAxKQogICAgICByZXR1cm4gewogICAgICAgIHdpZHRoOiB0WzBdLndpZHRoLAogICAgICAgIGhlaWdodDogdFswXS5oZWlnaHQsCiAgICAgICAgYm94ZXM6IFt7IGlkOiB0WzBdLmlkLCBsb2NhbFg6IDAsIGxvY2FsWTogMCwgd2lkdGg6IHRbMF0ud2lkdGgsIGhlaWdodDogdFswXS5oZWlnaHQgfV0sCiAgICAgICAgc2NvcmU6IDAKICAgICAgfTsKICAgIGNvbnN0IGkgPSB0LnJlZHVjZSgoZCwgZykgPT4gZCArIGcud2lkdGggKiBnLmhlaWdodCwgMCksIGUgPSBNYXRoLm1heCguLi50Lm1hcCgoZCkgPT4gZC53aWR0aCkpLCBvID0gWy4uLnRdLnNvcnQoKGQsIGcpID0+IGcud2lkdGggLSBkLndpZHRoKSwgZiA9IC8qIEBfX1BVUkVfXyAqLyBuZXcgU2V0KCksIHMgPSB0LnJlZHVjZSgoZCwgZykgPT4gZCArIGcud2lkdGgsIDApICsgKHQubGVuZ3RoIC0gMSkgKiAkOwogICAgZi5hZGQocyksIGYuYWRkKGUpOwogICAgY29uc3QgbiA9IE1hdGgubWF4KGUsIE1hdGguc3FydChpICogYSkpOwogICAgZi5hZGQobiksIGYuYWRkKG4gKiAwLjg1KSwgZi5hZGQobiAqIDEuMTUpOwogICAgY29uc3QgYyA9IE1hdGgubWluKHQubGVuZ3RoLCA2KTsKICAgIGZvciAobGV0IGQgPSAyOyBkIDw9IGM7IGQrKykgewogICAgICBsZXQgZyA9IDA7CiAgICAgIGZvciAobGV0IGwgPSAwOyBsIDwgZCAmJiBsIDwgby5sZW5ndGg7IGwrKykKICAgICAgICBnICs9IG9bbF0ud2lkdGg7CiAgICAgIGcgKz0gKGQgLSAxKSAqICQsIGcgPj0gZSAmJiBmLmFkZChnKTsKICAgIH0KICAgIGxldCBtID0gbnVsbDsKICAgIGZvciAoY29uc3QgZCBvZiBmKSB7CiAgICAgIGNvbnN0IGcgPSB0aGlzLnNpbXVsYXRlU2t5bGluZVBhY2tpbmcodCwgZCksIGwgPSBnLndpZHRoICogZy5oZWlnaHQsIHcgPSBNYXRoLm1heCgwLCBsIC0gaSksIHAgPSBnLndpZHRoIC8gTWF0aC5tYXgoMSwgZy5oZWlnaHQpLCB4ID0gTWF0aC5hYnMoTWF0aC5sb2cocCAvIGEpKSwgciA9IHcgLyBpICogMiArIHggKiAwLjI1OwogICAgICBnLnNjb3JlID0gciwgKCFtIHx8IHIgPCBtLnNjb3JlKSAmJiAobSA9IGcpOwogICAgfQogICAgcmV0dXJuIG07CiAgfQogIHNpbXVsYXRlU2t5bGluZVBhY2tpbmcodCwgYSkgewogICAgY29uc3QgaSA9IFsuLi50XS5zb3J0KChuLCBjKSA9PiBjLmhlaWdodCAtIG4uaGVpZ2h0KSwgZSA9IFt7IHg6IDAsIHdpZHRoOiBhLCB5OiAwIH1dLCBvID0gW107CiAgICBmb3IgKGNvbnN0IG4gb2YgaSkgewogICAgICBsZXQgYyA9IDEgLyAwLCBtID0gLTE7CiAgICAgIGZvciAobGV0IHIgPSAwOyByIDwgZS5sZW5ndGg7IHIrKykgewogICAgICAgIGlmIChlW3JdLnggKyBuLndpZHRoID4gYSkgY29udGludWU7CiAgICAgICAgbGV0IHUgPSAwLCBJID0gMDsKICAgICAgICBmb3IgKGxldCBBID0gcjsgQSA8IGUubGVuZ3RoICYmIEkgPCBuLndpZHRoOyBBKyspCiAgICAgICAgICB1ID0gTWF0aC5tYXgodSwgZVtBXS55KSwgSSArPSBlW0FdLndpZHRoOwogICAgICAgIHUgPCBjICYmIChjID0gdSwgbSA9IHIpOwogICAgICB9CiAgICAgIGlmIChtID09PSAtMSkgewogICAgICAgIGNvbnN0IHIgPSBNYXRoLm1heCguLi5lLm1hcCgodSkgPT4gdS55KSksIGggPSByID09PSAwID8gMCA6IHIgKyBydDsKICAgICAgICBvLnB1c2goeyBpZDogbi5pZCwgbG9jYWxYOiAwLCBsb2NhbFk6IGgsIHdpZHRoOiBuLndpZHRoLCBoZWlnaHQ6IG4uaGVpZ2h0IH0pLCBlLmxlbmd0aCA9IDAsIGUucHVzaCh7IHg6IDAsIHdpZHRoOiBuLndpZHRoICsgJCwgeTogaCArIG4uaGVpZ2h0IH0pLCBhID4gbi53aWR0aCArICQgJiYgZS5wdXNoKHsKICAgICAgICAgIHg6IG4ud2lkdGggKyAkLAogICAgICAgICAgd2lkdGg6IGEgLSAobi53aWR0aCArICQpLAogICAgICAgICAgeTogMAogICAgICAgIH0pOwogICAgICAgIGNvbnRpbnVlOwogICAgICB9CiAgICAgIGNvbnN0IGQgPSBlW21dLngsIGcgPSBjID09PSAwID8gMCA6IGMgKyBydDsKICAgICAgby5wdXNoKHsgaWQ6IG4uaWQsIGxvY2FsWDogZCwgbG9jYWxZOiBnLCB3aWR0aDogbi53aWR0aCwgaGVpZ2h0OiBuLmhlaWdodCB9KTsKICAgICAgY29uc3QgbCA9IG4ud2lkdGggKyAkLCB3ID0gZyArIG4uaGVpZ2h0LCBwID0geyB4OiBkLCB3aWR0aDogbCwgeTogdyB9LCB4ID0gW107CiAgICAgIGZvciAoY29uc3QgciBvZiBlKQogICAgICAgIHIueCArIHIud2lkdGggPD0gZCB8fCByLnggPj0gZCArIGwgPyB4LnB1c2gocikgOiAoci54IDwgZCAmJiB4LnB1c2goeyB4OiByLngsIHdpZHRoOiBkIC0gci54LCB5OiByLnkgfSksIHIueCArIHIud2lkdGggPiBkICsgbCAmJiB4LnB1c2goewogICAgICAgICAgeDogZCArIGwsCiAgICAgICAgICB3aWR0aDogci54ICsgci53aWR0aCAtIChkICsgbCksCiAgICAgICAgICB5OiByLnkKICAgICAgICB9KSk7CiAgICAgIHgucHVzaChwKSwgeC5zb3J0KChyLCBoKSA9PiByLnggLSBoLngpLCBlLmxlbmd0aCA9IDAsIGUucHVzaCguLi54KTsKICAgIH0KICAgIGNvbnN0IGYgPSBNYXRoLm1heCguLi5vLm1hcCgobikgPT4gbi5sb2NhbFggKyBuLndpZHRoKSwgMCksIHMgPSBNYXRoLm1heCguLi5vLm1hcCgobikgPT4gbi5sb2NhbFkgKyBuLmhlaWdodCksIDApOwogICAgcmV0dXJuIHsgd2lkdGg6IGYsIGhlaWdodDogcywgYm94ZXM6IG8sIHNjb3JlOiAwIH07CiAgfQp9CmZ1bmN0aW9uIGF0KEcsIHQsIGEpIHsKICB2YXIgbywgZjsKICBsZXQgaSA9IEcsIGUgPSBudWxsOwogIGZvciAoOyBpOyApCiAgICBhLmhhcyhpKSAmJiAoZSA9IGkpLCBpID0gKChvID0gdC5ub2Rlc1tpXSkgPT0gbnVsbCA/IHZvaWQgMCA6IG8ucGFyZW50SWQpID8/ICgoZiA9IHQuY29udGFpbmVyc1tpXSkgPT0gbnVsbCA/IHZvaWQgMCA6IGYucGFyZW50SWQpID8/IHZvaWQgMDsKICByZXR1cm4gZSA/PyBHOwp9CmNsYXNzIHB0IHsKICBhc3luYyBleGVjdXRlKHQsIGEsIGkpIHsKICAgIGNvbnN0IGUgPSBPYmplY3QudmFsdWVzKHQuY29udGFpbmVycyksIG8gPSBuZXcgU2V0KAogICAgICBlLmZpbHRlcigoZCkgPT4gISFkLmNvbGxhcHNlZCkubWFwKChkKSA9PiBkLmlkKQogICAgKSwgZiA9IHt9OwogICAgZm9yIChjb25zdCBbZCwgZ10gb2YgT2JqZWN0LmVudHJpZXModC5lZGdlcykpIHsKICAgICAgY29uc3QgbCA9IGF0KGcuc291cmNlSWQsIHQsIG8pLCB3ID0gYXQoZy50YXJnZXRJZCwgdCwgbyk7CiAgICAgIGwgIT09IHcgJiYgKGZbZF0gPSB7CiAgICAgICAgLi4uZywKICAgICAgICBzb3VyY2VJZDogbCwKICAgICAgICB0YXJnZXRJZDogdwogICAgICB9KTsKICAgIH0KICAgIGNvbnN0IHMgPSB7CiAgICAgIC4uLnQsCiAgICAgIGVkZ2VzOiBmCiAgICB9LCBuID0gT2JqZWN0LmtleXModC5jb250YWluZXJzKS5sZW5ndGgsIG0gPSAoaSAhPSBudWxsICYmIGkubW9kZSAmJiBpLm1vZGUgIT09ICJhdXRvIiA/IGkubW9kZSA6IG4gPiAwID8gImNvbmN1cnJlbnQiIDogImZsb3ciKSA9PT0gImNvbmN1cnJlbnQiID8gbmV3IHd0KChpID09IG51bGwgPyB2b2lkIDAgOiBpLmFzcGVjdFJhdGlvKSA/PyAxLjU1KSA6IG5ldyB1dChpKTsKICAgIHJldHVybiBRLmV4ZWN1dGUocywgbSwgYSk7CiAgfQp9CmNvbnN0IG10ID0gbmV3IHB0KCk7CnNlbGYub25tZXNzYWdlID0gYXN5bmMgKEcpID0+IHsKICBjb25zdCB7IGlkOiB0LCBncmFwaDogYSwgbWVhc3VyZW1lbnRzOiBpLCBvcHRpb25zOiBlIH0gPSBHLmRhdGE7CiAgdHJ5IHsKICAgIGNvbnN0IG8gPSBuZXcgTWFwKGkpLCBmID0gYXdhaXQgbXQuZXhlY3V0ZShhLCBvLCBlKTsKICAgIHNlbGYucG9zdE1lc3NhZ2UoeyBpZDogdCwgc3VjY2VzczogITAsIGxheW91dDogZiB9KTsKICB9IGNhdGNoIChvKSB7CiAgICBzZWxmLnBvc3RNZXNzYWdlKHsgaWQ6IHQsIHN1Y2Nlc3M6ICExLCBlcnJvcjogby5tZXNzYWdlIH0pOwogIH0KfTsK", Ig = (c) => Uint8Array.from(atob(c), (t) => t.charCodeAt(0)), Ke = typeof self < "u" && self.Blob && new Blob(["URL.revokeObjectURL(import.meta.url);", Ig(Ze)], { type: "text/javascript;charset=utf-8" });
+function ig(c) {
   let t;
   try {
-    if (t = fe && (self.URL || self.webkitURL).createObjectURL(fe), !t) throw "";
+    if (t = Ke && (self.URL || self.webkitURL).createObjectURL(Ke), !t) throw "";
     const g = new Worker(t, {
       type: "module",
       name: c == null ? void 0 : c.name
@@ -836,7 +836,7 @@ function Je(c) {
     }), g;
   } catch {
     return new Worker(
-      "data:text/javascript;base64," + he,
+      "data:text/javascript;base64," + Ze,
       {
         type: "module",
         name: c == null ? void 0 : c.name
@@ -844,16 +844,16 @@ function Je(c) {
     );
   }
 }
-class Ue {
+class Cg {
   constructor() {
-    Dt(this, "worker", null);
-    Dt(this, "pendingRequests", /* @__PURE__ */ new Map());
-    Dt(this, "fallbackEngine", new ze());
+    Mt(this, "worker", null);
+    Mt(this, "pendingRequests", /* @__PURE__ */ new Map());
+    Mt(this, "fallbackEngine", new sg());
     if (typeof Worker < "u")
       try {
-        this.worker = new Je(), this.worker.onmessage = (t) => {
-          const { id: g, success: a, layout: s, error: d } = t.data, r = this.pendingRequests.get(g);
-          r && (this.pendingRequests.delete(g), a ? r.resolve(s) : r.reject(new Error(d)));
+        this.worker = new ig(), this.worker.onmessage = (t) => {
+          const { id: g, success: l, layout: I, error: r } = t.data, d = this.pendingRequests.get(g);
+          d && (this.pendingRequests.delete(g), l ? d.resolve(I) : d.reject(new Error(r)));
         }, this.worker.onerror = (t) => {
           console.warn("[SysFlow Worker] Error in worker, falling back to sync engine:", t);
         };
@@ -861,24 +861,24 @@ class Ue {
         console.warn("[SysFlow Worker] Failed to instantiate worker. Falling back to sync engine:", t), this.worker = null;
       }
   }
-  execute(t, g, a) {
-    return this.worker ? new Promise((s, d) => {
-      const r = `req_${Date.now()}_${Math.random()}`;
-      this.pendingRequests.set(r, { resolve: s, reject: d });
+  execute(t, g, l) {
+    return this.worker ? new Promise((I, r) => {
+      const d = `req_${Date.now()}_${Math.random()}`;
+      this.pendingRequests.set(d, { resolve: I, reject: r });
       const e = Array.from(g.entries());
       this.worker.postMessage({
-        id: r,
+        id: d,
         graph: t,
         measurements: e,
-        options: a
+        options: l
       });
-    }) : this.fallbackEngine.execute(t, g, a);
+    }) : this.fallbackEngine.execute(t, g, l);
   }
   dispose() {
     this.worker && (this.worker.terminate(), this.worker = null), this.pendingRequests.clear();
   }
 }
-class $e {
+class rg {
   canDrag() {
     return !0;
   }
@@ -886,14 +886,14 @@ class $e {
     return t.cursorWorld;
   }
   onDragEnd(t) {
-    const { draggedEntity: g, hoveredEntity: a, graph: s } = t;
-    return a && a.id === g.id ? null : a && s.containers[a.id] ? g.parentId === a.id ? null : {
+    const { draggedEntity: g, hoveredEntity: l, graph: I } = t;
+    return l && l.id === g.id ? null : l && I.containers[l.id] ? g.parentId === l.id ? null : {
       type: "ENTITY_REPARENT",
       payload: {
         entityId: g.id,
-        newParentId: a.id
+        newParentId: l.id
       }
-    } : !a && g.parentId !== null && g.parentId !== void 0 ? {
+    } : !l && g.parentId !== null && g.parentId !== void 0 ? {
       type: "ENTITY_REPARENT",
       payload: {
         entityId: g.id,
@@ -902,9 +902,9 @@ class $e {
     } : null;
   }
 }
-class ug {
+class Zg {
   constructor() {
-    Dt(this, "dragOffThreshold", 60);
+    Mt(this, "dragOffThreshold", 60);
   }
   canDrag() {
     return !0;
@@ -915,60 +915,60 @@ class ug {
   onDragEnd(t) {
     const {
       draggedEntity: g,
-      selectedEntities: a,
-      hoveredEdge: s,
-      hoveredEntity: d,
-      cursorWorld: r,
+      selectedEntities: l,
+      hoveredEdge: I,
+      hoveredEntity: r,
+      cursorWorld: d,
       startWorldPos: e,
-      graph: i
-    } = t, f = a && a.length > 1 ? a : [g], b = f.length > 1, h = Math.hypot(
-      r.x - e.x,
-      r.y - e.y
+      graph: o
+    } = t, A = l && l.length > 1 ? l : [g], m = A.length > 1, w = Math.hypot(
+      d.x - e.x,
+      d.y - e.y
     );
-    if (d && i.containers[d.id]) {
-      const u = f.filter((G) => G.id !== d.id && G.parentId !== d.id).map((G) => G.id);
-      return u.length === 0 ? null : b ? {
+    if (r && o.containers[r.id]) {
+      const f = A.filter((K) => K.id !== r.id && K.parentId !== r.id).map((K) => K.id);
+      return f.length === 0 ? null : m ? {
         type: "ENTITIES_REPARENT",
         payload: {
-          entityIds: u,
-          newParentId: d.id
+          entityIds: f,
+          newParentId: r.id
         }
       } : {
         type: "ENTITY_REPARENT",
         payload: {
-          entityId: u[0],
-          newParentId: d.id
+          entityId: f[0],
+          newParentId: r.id
         }
       };
     }
-    if (!d && !s) {
-      if (b) {
-        if (h >= this.dragOffThreshold) {
-          const L = f.filter((I) => I.parentId !== null && I.parentId !== void 0).map((I) => I.id);
-          if (L.length > 0)
+    if (!r && !I) {
+      if (m) {
+        if (w >= this.dragOffThreshold) {
+          const v = A.filter((s) => s.parentId !== null && s.parentId !== void 0).map((s) => s.id);
+          if (v.length > 0)
             return {
               type: "ENTITIES_REPARENT",
               payload: {
-                entityIds: L,
+                entityIds: v,
                 newParentId: null
               }
             };
         }
         return null;
       }
-      const u = Object.values(i.edges).filter(
-        (L) => L.targetId === g.id
-      ), G = Object.values(i.edges).filter(
-        (L) => L.sourceId === g.id
+      const f = Object.values(o.edges).filter(
+        (v) => v.targetId === g.id
+      ), K = Object.values(o.edges).filter(
+        (v) => v.sourceId === g.id
       );
-      return u.length === 1 && G.length === 1 && u[0].sourceId !== G[0].targetId && h >= this.dragOffThreshold ? {
+      return f.length === 1 && K.length === 1 && f[0].sourceId !== K[0].targetId && w >= this.dragOffThreshold ? {
         type: "NODE_EXTRACT",
         payload: {
           nodeId: g.id,
-          incomingEdgeId: u[0].id,
-          outgoingEdgeId: G[0].id
+          incomingEdgeId: f[0].id,
+          outgoingEdgeId: K[0].id
         }
-      } : h >= this.dragOffThreshold && g.parentId !== null && g.parentId !== void 0 ? {
+      } : w >= this.dragOffThreshold && g.parentId !== null && g.parentId !== void 0 ? {
         type: "ENTITY_REPARENT",
         payload: {
           entityId: g.id,
@@ -976,936 +976,963 @@ class ug {
         }
       } : null;
     }
-    if (b)
+    if (m)
       return null;
-    const p = (u) => {
-      const G = i.nodes[u.id] || u;
-      if (!G.ports || G.ports.length === 0) return "";
-      const L = Object.values(i.edges).find((C) => C.targetId === u.id);
-      if (L) {
-        const C = G.ports.find((n) => n.id === L.targetPortId);
-        if (C) return C.id;
+    const G = (f) => {
+      const K = o.nodes[f.id] || f;
+      if (!K.ports || K.ports.length === 0) return "";
+      const v = Object.values(o.edges).find((u) => u.targetId === f.id);
+      if (v) {
+        const u = K.ports.find((i) => i.id === v.targetPortId);
+        if (u) return u.id;
       }
-      const I = new Set(
-        Object.values(i.edges).filter((C) => C.sourceId === u.id).map((C) => C.sourcePortId)
-      ), o = G.ports.find((C) => !I.has(C.id));
-      return o ? o.id : G.ports[0].id;
+      const s = new Set(
+        Object.values(o.edges).filter((u) => u.sourceId === f.id).map((u) => u.sourcePortId)
+      ), n = K.ports.find((u) => !s.has(u.id));
+      return n ? n.id : K.ports[0].id;
     };
-    if (s)
-      return s.sourceId === g.id || s.targetId === g.id ? null : {
+    if (I)
+      return I.sourceId === g.id || I.targetId === g.id ? null : {
         type: "EDGE_REWIRE",
         payload: {
-          edgeId: s.id,
-          newSourceId: s.sourceId,
+          edgeId: I.id,
+          newSourceId: I.sourceId,
           newTargetId: g.id,
-          newTargetPortId: p(g)
+          newTargetPortId: G(g)
         }
       };
-    if (d && d.id !== g.id && i.nodes[d.id]) {
-      const u = Object.values(i.edges).find(
-        (G) => G.targetId === d.id && G.sourceId !== g.id
+    if (r && r.id !== g.id && o.nodes[r.id]) {
+      const f = Object.values(o.edges).find(
+        (K) => K.targetId === r.id && K.sourceId !== g.id
       );
-      if (u)
+      if (f)
         return {
           type: "EDGE_REWIRE",
           payload: {
-            edgeId: u.id,
-            newSourceId: u.sourceId,
+            edgeId: f.id,
+            newSourceId: f.sourceId,
             newTargetId: g.id,
-            newTargetPortId: p(g)
+            newTargetPortId: G(g)
           }
         };
     }
     return null;
   }
 }
-function _e(c, t = { min: 0.15, max: 3 }) {
-  const [g, a] = at({
+function cg(c, t = { min: 0.15, max: 3 }) {
+  const [g, l] = ct({
     x: 80,
     y: 80,
     zoom: 1
-  }), s = Ct(g), d = Ct(!1), r = Ct({ x: 0, y: 0 }), e = j(
-    (C) => {
-      const n = typeof C == "function" ? C(s.current) : C;
-      s.current = n, a(n);
+  }), I = it(g), r = it(!1), d = it({ x: 0, y: 0 }), e = t.min, o = t.max, A = O(
+    (k) => {
+      const B = typeof k == "function" ? k(I.current) : k;
+      I.current = B, l(B);
     },
     []
-  ), i = j(
-    (C, n) => {
-      C === 0 && n === 0 || e((l) => ({
-        ...l,
-        x: l.x + C,
-        y: l.y + n
+  ), m = O(
+    (k, B) => {
+      k === 0 && B === 0 || A((Z) => ({
+        ...Z,
+        x: Z.x + k,
+        y: Z.y + B
       }));
     },
-    [e]
-  ), f = j(
-    (C, n) => {
-      if (!c.current) return { x: C, y: n };
-      const l = c.current.getBoundingClientRect(), w = s.current;
+    [A]
+  ), w = O(
+    (k, B) => {
+      if (!c.current) return { x: k, y: B };
+      const Z = c.current.getBoundingClientRect(), h = I.current;
       return {
-        x: (C - l.left - w.x) / w.zoom,
-        y: (n - l.top - w.y) / w.zoom
+        x: (k - Z.left - h.x) / h.zoom,
+        y: (B - Z.top - h.y) / h.zoom
       };
     },
     [c]
-  ), b = j(
-    (C) => {
+  ), G = O(
+    (k) => {
       if (!c.current) return;
-      const n = [
-        ...Object.values(C.nodes),
-        ...Object.values(C.containers)
+      const B = [
+        ...Object.values(k.nodes),
+        ...Object.values(k.containers)
       ];
-      if (n.length === 0) {
-        e({ x: 80, y: 80, zoom: 1 });
+      if (B.length === 0) {
+        A({ x: 80, y: 80, zoom: 1 });
         return;
       }
-      let l = 1 / 0, w = 1 / 0, H = -1 / 0, S = -1 / 0;
-      for (const Z of n)
-        l = Math.min(l, Z.x), w = Math.min(w, Z.y), H = Math.max(H, Z.x + Z.width), S = Math.max(S, Z.y + Z.height);
-      const E = c.current.getBoundingClientRect(), y = 80, K = Math.max(H - l, 100), A = Math.max(S - w, 100), m = (E.width - y * 2) / K, Y = (E.height - y * 2) / A, P = Math.min(
-        Math.max(Math.min(m, Y), t.min),
-        Math.min(t.max, 1.25)
-      ), M = (E.width - K * P) / 2 - l * P, N = (E.height - A * P) / 2 - w * P;
-      e({
-        x: M,
-        y: N,
-        zoom: P
+      let Z = 1 / 0, h = 1 / 0, p = -1 / 0, a = -1 / 0;
+      for (const Y of B)
+        Z = Math.min(Z, Y.x), h = Math.min(h, Y.y), p = Math.max(p, Y.x + Y.width), a = Math.max(a, Y.y + Y.height);
+      const b = c.current.getBoundingClientRect(), D = 80, X = Math.max(p - Z, 100), M = Math.max(a - h, 100), E = (b.width - D * 2) / X, H = (b.height - D * 2) / M, T = Math.min(
+        Math.max(Math.min(E, H), e),
+        Math.min(o, 1.25)
+      ), W = (b.width - X * T) / 2 - Z * T, V = (b.height - M * T) / 2 - h * T;
+      A({
+        x: W,
+        y: V,
+        zoom: T
       });
     },
-    [c, t, e]
-  ), h = j(
-    (C) => {
-      if (C.preventDefault(), !!c.current)
-        if (C.ctrlKey || C.metaKey) {
-          const n = c.current.getBoundingClientRect(), l = C.clientX - n.left, w = C.clientY - n.top, H = s.current, S = C.deltaY < 0 ? 1.08 : 0.92, E = Math.min(
-            Math.max(H.zoom * S, t.min),
-            t.max
-          ), y = l - (l - H.x) * (E / H.zoom), K = w - (w - H.y) * (E / H.zoom);
-          e({ x: y, y: K, zoom: E });
-        } else
-          e((n) => ({
-            ...n,
-            x: n.x - C.deltaX,
-            y: n.y - C.deltaY
-          }));
-    },
-    [t, c, e]
-  ), p = j((C, n) => {
-    d.current = !0;
-    const l = s.current;
-    r.current = { x: C - l.x, y: n - l.y };
-  }, []), u = j(
-    (C, n) => {
-      d.current && e((l) => ({
-        ...l,
-        x: C - r.current.x,
-        y: n - r.current.y
+    [c, e, o, A]
+  );
+  Kt(() => {
+    const k = c.current;
+    if (!k) return;
+    const B = (Z) => {
+      Z.preventDefault(), Z.stopPropagation();
+      const h = Z.deltaMode === 1 ? 16 : Z.deltaMode === 2 ? 400 : 1, p = Z.deltaX * h, a = Z.deltaY * h;
+      if (Z.ctrlKey || Z.metaKey) {
+        const b = k.getBoundingClientRect(), D = Z.clientX - b.left, X = Z.clientY - b.top, M = I.current, E = Math.max(-100, Math.min(100, a)), H = Math.exp(-E * 0.01), T = Math.min(Math.max(M.zoom * H, e), o), W = D - (D - M.x) * (T / M.zoom), V = X - (X - M.y) * (T / M.zoom);
+        A({ x: W, y: V, zoom: T });
+      } else
+        A((b) => ({
+          ...b,
+          x: b.x - p,
+          y: b.y - a
+        }));
+    };
+    return k.addEventListener("wheel", B, { passive: !1 }), () => {
+      k.removeEventListener("wheel", B);
+    };
+  }, [c, e, o, A]);
+  const f = O((k) => {
+  }, []), K = O((k, B) => {
+    r.current = !0;
+    const Z = I.current;
+    d.current = { x: k - Z.x, y: B - Z.y };
+  }, []), v = O(
+    (k, B) => {
+      r.current && A((Z) => ({
+        ...Z,
+        x: k - d.current.x,
+        y: B - d.current.y
       }));
     },
-    [e]
-  ), G = j(() => {
-    d.current = !1;
-  }, []), L = j(() => {
-    e({ x: 80, y: 80, zoom: 1 });
-  }, [e]), I = j(() => {
-    e((C) => ({
-      ...C,
-      zoom: Math.min(C.zoom * 1.2, t.max)
-    }));
-  }, [t, e]), o = j(() => {
-    e((C) => ({
-      ...C,
-      zoom: Math.max(C.zoom / 1.2, t.min)
-    }));
-  }, [t, e]);
+    [A]
+  ), s = O(() => {
+    r.current = !1;
+  }, []), n = O(
+    (k, B, Z, h, p) => {
+      if (!c.current) return;
+      const a = c.current.getBoundingClientRect(), b = Math.min(Math.max(p, e), o);
+      A({
+        x: Z - a.left - k * b,
+        y: h - a.top - B * b,
+        zoom: b
+      });
+    },
+    [c, e, o, A]
+  ), u = O(() => {
+    A({ x: 80, y: 80, zoom: 1 });
+  }, [A]), i = O(
+    (k) => {
+      A((B) => {
+        const Z = Math.min(Math.max(B.zoom * k, e), o);
+        if (!c.current)
+          return { ...B, zoom: Z };
+        const h = c.current.getBoundingClientRect(), p = h.width / 2, a = h.height / 2, b = Z / B.zoom;
+        return {
+          x: p - (p - B.x) * b,
+          y: a - (a - B.y) * b,
+          zoom: Z
+        };
+      });
+    },
+    [c, e, o, A]
+  ), y = O(() => i(1.2), [i]), S = O(() => i(1 / 1.2), [i]);
   return {
     transform: g,
-    setTransform: e,
-    panBy: i,
-    screenToWorld: f,
-    onWheel: h,
-    startPan: p,
-    updatePan: u,
-    endPan: G,
-    resetTransform: L,
-    zoomIn: I,
-    zoomOut: o,
-    zoomToFit: b,
-    isPanning: d
+    setTransform: A,
+    panBy: m,
+    screenToWorld: w,
+    onWheel: f,
+    startPan: K,
+    updatePan: v,
+    endPan: s,
+    applyPinch: n,
+    resetTransform: u,
+    zoomIn: y,
+    zoomOut: S,
+    zoomToFit: G,
+    isPanning: r
   };
 }
-function qe(c) {
-  const [t, g] = at(
+function dg(c) {
+  const [t, g] = ct(
     /* @__PURE__ */ new Map()
   );
-  Ct(/* @__PURE__ */ new Map());
-  const a = Ct(/* @__PURE__ */ new Map()), s = j((d, r) => {
-    r ? a.current.set(d, r) : a.current.delete(d);
+  it(/* @__PURE__ */ new Map());
+  const l = it(/* @__PURE__ */ new Map()), I = O((r, d) => {
+    d ? l.current.set(r, d) : l.current.delete(r);
   }, []);
-  return pt(() => {
-    const d = new ResizeObserver((r) => {
+  return Kt(() => {
+    const r = new ResizeObserver((d) => {
       let e = !1;
-      const i = new Map(t);
-      for (const f of r) {
-        const b = f.target.getAttribute("data-sysflow-measure-id");
-        if (!b) continue;
-        const h = Math.ceil(f.contentRect.width), p = Math.ceil(f.contentRect.height), u = i.get(b);
-        (!u || u.width !== h || u.height !== p) && (i.set(b, { width: h, height: p }), e = !0);
+      const o = new Map(t);
+      for (const A of d) {
+        const m = A.target.getAttribute("data-sysflow-measure-id");
+        if (!m) continue;
+        const w = Math.ceil(A.contentRect.width), G = Math.ceil(A.contentRect.height), f = o.get(m);
+        (!f || f.width !== w || f.height !== G) && (o.set(m, { width: w, height: G }), e = !0);
       }
-      e && g(i);
+      e && g(o);
     });
-    return a.current.forEach((r) => d.observe(r)), () => {
-      d.disconnect();
+    return l.current.forEach((d) => r.observe(d)), () => {
+      r.disconnect();
     };
-  }, [c]), { measurements: t, registerMeasureElement: s };
+  }, [c]), { measurements: t, registerMeasureElement: I };
 }
-function tg(c, t, g, a, s, d = []) {
-  const [r, e] = at(null), i = Ct(r);
-  i.current = r;
-  const f = Ct(null), b = Ct(!1), h = Ct(!1), [p, u] = at(null), G = Ct(null), L = Ct(null), I = j(
-    (S, E) => {
-      let y = null, K = 1 / 0;
-      for (const [A, m] of Object.entries(t.containers))
-        if (A !== E && S.x >= m.x && S.x <= m.x + m.width && S.y >= m.y && S.y <= m.y + m.height) {
-          const Y = m.width * m.height;
-          Y < K && (K = Y, y = c.containers[A] || null);
+function lg(c, t, g, l, I, r = []) {
+  const [d, e] = ct(null), o = it(d);
+  o.current = d;
+  const A = it(null), m = it(!1), w = it(!1), [G, f] = ct(null), K = it(null), v = it(null), s = O(
+    (B, Z) => {
+      let h = null, p = 1 / 0;
+      for (const [a, b] of Object.entries(t.containers))
+        if (a !== Z && B.x >= b.x && B.x <= b.x + b.width && B.y >= b.y && B.y <= b.y + b.height) {
+          const D = b.width * b.height;
+          D < p && (p = D, h = c.containers[a] || null);
         }
-      if (y) return y;
-      for (const [A, m] of Object.entries(t.nodes))
-        if (A !== E && S.x >= m.x && S.x <= m.x + m.width && S.y >= m.y && S.y <= m.y + m.height)
-          return c.nodes[A] || null;
+      if (h) return h;
+      for (const [a, b] of Object.entries(t.nodes))
+        if (a !== Z && B.x >= b.x && B.x <= b.x + b.width && B.y >= b.y && B.y <= b.y + b.height)
+          return c.nodes[a] || null;
       return null;
     },
     [t, c]
-  ), o = j(
-    (S, E) => {
-      let y = null, K = 45;
-      for (const A of Object.values(c.edges)) {
-        if (A.sourceId === E || A.targetId === E) continue;
-        const m = t.nodes[A.sourceId] || t.containers[A.sourceId], Y = t.nodes[A.targetId] || t.containers[A.targetId];
-        if (!m || !Y) continue;
-        const P = m.x + m.width, M = m.y + m.height / 2, N = Y.x, Z = Y.y + Y.height / 2;
-        for (let F = 0; F <= 10; F++) {
-          const V = F / 10, W = (1 - V) * P + V * N, x = (1 - V) * M + V * Z, v = Math.hypot(S.x - W, S.y - x);
-          v < K && (K = v, y = A);
+  ), n = O(
+    (B, Z) => {
+      let h = null, p = 45;
+      for (const a of Object.values(c.edges)) {
+        if (a.sourceId === Z || a.targetId === Z) continue;
+        const b = t.nodes[a.sourceId] || t.containers[a.sourceId], D = t.nodes[a.targetId] || t.containers[a.targetId];
+        if (!b || !D) continue;
+        const X = b.x + b.width, M = b.y + b.height / 2, E = D.x, H = D.y + D.height / 2;
+        for (let T = 0; T <= 10; T++) {
+          const W = T / 10, V = (1 - W) * X + W * E, Y = (1 - W) * M + W * H, N = Math.hypot(B.x - V, B.y - Y);
+          N < p && (p = N, h = a);
         }
       }
-      return y;
+      return h;
     },
     [t, c]
-  ), C = j(
-    (S, E) => {
-      if (E.stopPropagation(), g.canDrag && !g.canDrag(S, c))
+  ), u = O(
+    (B, Z) => {
+      if (Z.stopPropagation(), g.canDrag && !g.canDrag(B, c))
         return;
-      const K = d.length > 1 && d.includes(S.id) ? d.map(
-        (m) => c.nodes[m] ?? c.containers[m]
-      ).filter((m) => !!m) : [S];
-      f.current = { x: E.clientX, y: E.clientY }, b.current = !1, h.current = !1;
-      const A = a(E.clientX, E.clientY);
+      const p = r.length > 1 && r.includes(B.id) ? r.map(
+        (b) => c.nodes[b] ?? c.containers[b]
+      ).filter((b) => !!b) : [B];
+      A.current = { x: Z.clientX, y: Z.clientY }, m.current = !1, w.current = !1;
+      const a = l(Z.clientX, Z.clientY);
       e({
-        draggedEntity: S,
-        draggedEntities: K.length > 0 ? K : [S],
-        ghostPosition: A,
-        startPosition: A
+        draggedEntity: B,
+        draggedEntities: p.length > 0 ? p : [B],
+        ghostPosition: a,
+        startPosition: a
       });
     },
-    [c, g, a, d]
-  ), n = j(
-    (S, E) => {
-      const y = i.current;
-      if (!y) return;
-      !b.current && f.current && Math.hypot(
-        S - f.current.x,
-        E - f.current.y
-      ) > 4 && (b.current = !0);
-      const K = a(S, E), A = I(
-        K,
-        y.draggedEntity.id
-      ), m = o(
-        K,
-        y.draggedEntity.id
+    [c, g, l, r]
+  ), i = O(
+    (B, Z) => {
+      const h = o.current;
+      if (!h) return;
+      !m.current && A.current && Math.hypot(
+        B - A.current.x,
+        Z - A.current.y
+      ) > 4 && (m.current = !0);
+      const p = l(B, Z), a = s(
+        p,
+        h.draggedEntity.id
+      ), b = n(
+        p,
+        h.draggedEntity.id
       );
-      G.current = A, L.current = m, A && c.containers[A.id] ? u(A.id) : u(null);
-      const Y = g.onDragMove ? g.onDragMove({
-        draggedEntity: y.draggedEntity,
-        selectedEntities: y.draggedEntities,
-        cursorWorld: K,
-        startWorldPos: y.startPosition,
-        hoveredEntity: A,
-        hoveredEdge: m,
+      K.current = a, v.current = b, a && c.containers[a.id] ? f(a.id) : f(null);
+      const D = g.onDragMove ? g.onDragMove({
+        draggedEntity: h.draggedEntity,
+        selectedEntities: h.draggedEntities,
+        cursorWorld: p,
+        startWorldPos: h.startPosition,
+        hoveredEntity: a,
+        hoveredEdge: b,
         graph: c,
         layout: t
-      }) : K;
-      Y && e((P) => P ? { ...P, ghostPosition: Y } : null);
+      }) : p;
+      D && e((X) => X ? { ...X, ghostPosition: D } : null);
     },
-    [a, g, c, t, I, o]
-  ), l = j(
-    (S) => {
-      n(S.clientX, S.clientY);
+    [l, g, c, t, s, n]
+  ), y = O(
+    (B) => {
+      i(B.clientX, B.clientY);
     },
-    [n]
-  ), w = j(
-    (S) => {
-      const E = i.current;
-      if (!E) return;
-      b.current && (h.current = !0, window.setTimeout(() => {
-        h.current = !1;
-      }, 0)), f.current = null, b.current = !1;
-      const y = a(S.clientX, S.clientY), K = I(y, E.draggedEntity.id), A = o(y, E.draggedEntity.id), m = g.onDragEnd({
-        draggedEntity: E.draggedEntity,
-        selectedEntities: E.draggedEntities,
-        cursorWorld: y,
-        startWorldPos: E.startPosition,
-        hoveredEntity: K,
-        hoveredEdge: A,
+    [i]
+  ), S = O(
+    (B) => {
+      const Z = o.current;
+      if (!Z) return;
+      m.current && (w.current = !0, window.setTimeout(() => {
+        w.current = !1;
+      }, 0)), A.current = null, m.current = !1;
+      const h = l(B.clientX, B.clientY), p = s(h, Z.draggedEntity.id), a = n(h, Z.draggedEntity.id), b = g.onDragEnd({
+        draggedEntity: Z.draggedEntity,
+        selectedEntities: Z.draggedEntities,
+        cursorWorld: h,
+        startWorldPos: Z.startPosition,
+        hoveredEntity: p,
+        hoveredEdge: a,
         graph: c,
         layout: t
       });
-      m && s(m), e(null), u(null), G.current = null, L.current = null;
+      try {
+        b && I(b);
+      } finally {
+        e(null), f(null), K.current = null, v.current = null;
+      }
+      e(null), f(null), K.current = null, v.current = null;
     },
-    [a, g, c, t, I, o, s]
-  ), H = j(() => h.current ? (h.current = !1, !0) : !1, []);
+    [l, g, c, t, s, n, I]
+  ), k = O(() => w.current ? (w.current = !1, !0) : !1, []);
   return {
-    dragState: r,
-    hoveredContainerId: p,
-    handlePointerDown: C,
-    handlePointerMove: l,
-    handlePointerUp: w,
-    updateDragAtScreenPos: n,
-    consumeSuppressClick: H
+    dragState: d,
+    hoveredContainerId: G,
+    handlePointerDown: u,
+    handlePointerMove: y,
+    handlePointerUp: S,
+    updateDragAtScreenPos: i,
+    consumeSuppressClick: k
   };
 }
-function eg(c, t) {
-  const g = [], a = [], s = [], d = [], r = [], e = [], i = [], f = [];
-  for (const [b, h] of Object.entries(t.nodes))
-    c.nodes[b] ? c.nodes[b] !== h && a.push(h) : g.push(h);
-  for (const b of Object.keys(c.nodes))
-    t.nodes[b] || s.push(b);
-  for (const [b, h] of Object.entries(t.containers))
-    c.containers[b] ? c.containers[b] !== h && r.push(h) : d.push(h);
-  for (const b of Object.keys(c.containers))
-    t.containers[b] || e.push(b);
-  for (const [b, h] of Object.entries(t.edges))
-    c.edges[b] || i.push(h);
-  for (const [b, h] of Object.entries(c.edges))
-    t.edges[b] || f.push(h);
+function ag(c, t) {
+  const g = [], l = [], I = [], r = [], d = [], e = [], o = [], A = [];
+  for (const [m, w] of Object.entries(t.nodes))
+    c.nodes[m] ? c.nodes[m] !== w && l.push(w) : g.push(w);
+  for (const m of Object.keys(c.nodes))
+    t.nodes[m] || I.push(m);
+  for (const [m, w] of Object.entries(t.containers))
+    c.containers[m] ? c.containers[m] !== w && d.push(w) : r.push(w);
+  for (const m of Object.keys(c.containers))
+    t.containers[m] || e.push(m);
+  for (const [m, w] of Object.entries(t.edges))
+    c.edges[m] || o.push(w);
+  for (const [m, w] of Object.entries(c.edges))
+    t.edges[m] || A.push(w);
   return {
     createdNodes: g,
-    updatedNodes: a,
-    deletedNodes: s,
-    createdContainers: d,
-    updatedContainers: r,
+    updatedNodes: l,
+    deletedNodes: I,
+    createdContainers: r,
+    updatedContainers: d,
     deletedContainers: e,
-    createdEdges: i,
-    deletedEdges: f
+    createdEdges: o,
+    deletedEdges: A
   };
 }
-function gg(c) {
+function Ag(c) {
   return c.createdNodes.length > 0 || c.updatedNodes.length > 0 || c.deletedNodes.length > 0 || c.deletedContainers && c.deletedContainers.length > 0 || c.createdEdges.length > 0 || c.deletedEdges.length > 0;
 }
-function fg(c, t) {
-  const [g, a] = at({
+function Lg(c, t) {
+  const [g, l] = ct({
     history: [c],
     index: 0
-  }), [s, d] = at(null), r = Ct(t);
-  r.current = t;
-  const e = g.history[g.index] ?? g.history[0] ?? c, i = j((n) => {
-    var w;
-    const l = ie(n);
-    if ((w = r.current) != null && w.onMutate) {
-      const H = eg(e, l);
-      gg(H) && r.current.onMutate(H);
+  }), [I, r] = ct(null), d = it(t);
+  d.current = t;
+  const e = g.history[g.index] ?? g.history[0] ?? c, o = O((i) => {
+    var S;
+    const y = fe(i);
+    if ((S = d.current) != null && S.onMutate) {
+      const k = ag(e, y);
+      Ag(k) && d.current.onMutate(k);
     }
-    a((H) => {
-      const S = H.history.slice(0, H.index + 1);
+    l((k) => {
+      const B = k.history.slice(0, k.index + 1);
       return {
-        history: [...S, l],
-        index: S.length
+        history: [...B, y],
+        index: B.length
       };
     });
-  }, [e]), f = j((n) => {
-    const l = ie(n);
-    a({
-      history: [l],
+  }, [e]), A = O((i) => {
+    const y = fe(i);
+    l({
+      history: [y],
       index: 0
     });
-  }, []), b = j(() => {
-    a((n) => ({
-      ...n,
-      index: Math.max(0, n.index - 1)
+  }, []), m = O(() => {
+    l((i) => ({
+      ...i,
+      index: Math.max(0, i.index - 1)
     }));
-  }, []), h = j(() => {
-    a((n) => ({
-      ...n,
-      index: Math.min(n.history.length - 1, n.index + 1)
+  }, []), w = O(() => {
+    l((i) => ({
+      ...i,
+      index: Math.min(i.history.length - 1, i.index + 1)
     }));
-  }, []), p = j(
-    (n) => {
-      var E;
-      if (!n || n.length === 0) return;
-      let l = n;
-      if ((E = r.current) != null && E.canDelete) {
-        const y = r.current.canDelete(n);
-        if (typeof y == "boolean") {
-          if (!y) return;
-        } else Array.isArray(y) && (l = y);
+  }, []), G = O(
+    (i) => {
+      var Z;
+      if (!i || i.length === 0) return;
+      let y = i;
+      if ((Z = d.current) != null && Z.canDelete) {
+        const h = d.current.canDelete(i);
+        if (typeof h == "boolean") {
+          if (!h) return;
+        } else Array.isArray(h) && (y = h);
       }
-      if (l.length === 0) return;
-      const w = { ...e.nodes }, H = { ...e.containers }, S = { ...e.edges };
-      for (const y of l)
-        delete w[y], delete H[y], delete S[y];
-      i({
+      if (y.length === 0) return;
+      const S = { ...e.nodes }, k = { ...e.containers }, B = { ...e.edges };
+      for (const h of y)
+        delete S[h], delete k[h], delete B[h];
+      o({
         ...e,
-        nodes: w,
-        containers: H,
-        edges: S
+        nodes: S,
+        containers: k,
+        edges: B
       });
     },
-    [e, i]
-  ), u = () => typeof crypto < "u" && crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (n) => {
-    const l = Math.random() * 16 | 0;
-    return (n === "x" ? l : l & 3 | 8).toString(16);
-  }), G = j(
-    (n) => {
-      var H, S, E;
-      const l = e, w = r.current;
-      if (n.type === "ENTITY_REPARENT") {
-        const { entityId: y, newParentId: K } = n.payload, A = {
-          ...l,
-          nodes: { ...l.nodes },
-          containers: { ...l.containers }
+    [e, o]
+  ), f = () => typeof crypto < "u" && crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (i) => {
+    const y = Math.random() * 16 | 0;
+    return (i === "x" ? y : y & 3 | 8).toString(16);
+  }), K = O(
+    (i) => {
+      var k, B, Z;
+      const y = e, S = d.current;
+      if (i.type === "ENTITY_REPARENT") {
+        const { entityId: h, newParentId: p } = i.payload, a = {
+          ...y,
+          nodes: { ...y.nodes },
+          containers: { ...y.containers }
         };
-        A.nodes[y] ? A.nodes[y] = { ...A.nodes[y], parentId: K } : A.containers[y] && (A.containers[y] = { ...A.containers[y], parentId: K }), i(A);
-      } else if (n.type === "ENTITIES_REPARENT") {
-        const { entityIds: y, newParentId: K } = n.payload;
-        if (!y || y.length === 0) return;
-        const A = { ...l.nodes }, m = { ...l.containers };
-        let Y = !1;
-        for (const P of y)
-          A[P] && A[P].parentId !== K ? (A[P] = { ...A[P], parentId: K }, Y = !0) : m[P] && m[P].parentId !== K && (m[P] = {
-            ...m[P],
-            parentId: K
-          }, Y = !0);
-        Y && i({
-          ...l,
-          nodes: A,
-          containers: m
+        a.nodes[h] ? a.nodes[h] = { ...a.nodes[h], parentId: p } : a.containers[h] && (a.containers[h] = { ...a.containers[h], parentId: p }), o(a);
+      } else if (i.type === "ENTITIES_REPARENT") {
+        const { entityIds: h, newParentId: p } = i.payload;
+        if (!h || h.length === 0) return;
+        const a = { ...y.nodes }, b = { ...y.containers };
+        let D = !1;
+        for (const X of h)
+          a[X] && a[X].parentId !== p ? (a[X] = { ...a[X], parentId: p }, D = !0) : b[X] && b[X].parentId !== p && (b[X] = {
+            ...b[X],
+            parentId: p
+          }, D = !0);
+        D && o({
+          ...y,
+          nodes: a,
+          containers: b
         });
-      } else if (n.type === "EDGE_SPLIT_INSERT_NODE") {
-        const { edge: y, direction: K, suggestedNewNodeId: A, suggestedNewEdge1Id: m, suggestedNewEdge2Id: Y } = n.payload, P = l.edges[y.id];
-        if (!P) return;
-        const M = l.nodes[P.sourceId];
-        if (w != null && w.canConnect && (!w.canConnect(P.sourceId, A) || !w.canConnect(A, P.targetId)))
+      } else if (i.type === "EDGE_SPLIT_INSERT_NODE") {
+        const { edge: h, direction: p, suggestedNewNodeId: a, suggestedNewEdge1Id: b, suggestedNewEdge2Id: D } = i.payload, X = y.edges[h.id];
+        if (!X) return;
+        const M = y.nodes[X.sourceId];
+        if (S != null && S.canConnect && (!S.canConnect(X.sourceId, a) || !S.canConnect(a, X.targetId)))
           return;
-        const N = K === "BT", Z = K === "TB", F = `p_in_${Date.now()}`, V = `p_out_${Date.now() + 1}`;
-        let W = "left", x = "right";
-        N ? (W = "bottom", x = "top") : Z ? (W = "top", x = "bottom") : K === "RL" && (W = "right", x = "left");
-        const v = (H = w == null ? void 0 : w.createNodeEntity) == null ? void 0 : H.call(w, {
-          edge: P,
-          direction: K,
+        const E = p === "BT", H = p === "TB", T = `p_in_${Date.now()}`, W = `p_out_${Date.now() + 1}`;
+        let V = "left", Y = "right";
+        E ? (V = "bottom", Y = "top") : H ? (V = "top", Y = "bottom") : p === "RL" && (V = "right", Y = "left");
+        const N = (k = S == null ? void 0 : S.createNodeEntity) == null ? void 0 : k.call(S, {
+          edge: X,
+          direction: p,
           suggestedType: (M == null ? void 0 : M.type) || "FlowTask"
-        }), Q = {
-          id: (v == null ? void 0 : v.id) || A,
-          label: (v == null ? void 0 : v.label) || `Node ${Object.keys(l.nodes).length + 1}`,
-          type: (v == null ? void 0 : v.type) || (M == null ? void 0 : M.type) || "FlowTask",
-          parentId: (v == null ? void 0 : v.parentId) ?? (M == null ? void 0 : M.parentId) ?? null,
-          ports: (v == null ? void 0 : v.ports) || [
-            { id: F, label: "in", side: W },
-            { id: V, label: "out", side: x }
+        }), F = {
+          id: (N == null ? void 0 : N.id) || a,
+          label: (N == null ? void 0 : N.label) || `Node ${Object.keys(y.nodes).length + 1}`,
+          type: (N == null ? void 0 : N.type) || (M == null ? void 0 : M.type) || "FlowTask",
+          parentId: (N == null ? void 0 : N.parentId) ?? (M == null ? void 0 : M.parentId) ?? null,
+          ports: (N == null ? void 0 : N.ports) || [
+            { id: T, label: "in", side: V },
+            { id: W, label: "out", side: Y }
           ],
-          data: (v == null ? void 0 : v.data) || {},
-          ...v
-        }, J = Q.ports.find((_) => _.label.toLowerCase().includes("in")) || Q.ports.find((_) => _.side === (N ? "bottom" : "top")) || Q.ports[0], It = Q.ports.find((_) => _.label.toLowerCase().includes("out")) || Q.ports.find((_) => _.side === (N ? "top" : "bottom")) || Q.ports[Q.ports.length - 1], dt = J ? J.id : F, U = It ? It.id : V, ct = {
-          id: m,
-          sourceId: P.sourceId,
-          sourcePortId: P.sourcePortId,
-          targetId: Q.id,
+          data: (N == null ? void 0 : N.data) || {},
+          ...N
+        }, j = F.ports.find((_) => _.label.toLowerCase().includes("in")) || F.ports.find((_) => _.side === (E ? "bottom" : "top")) || F.ports[0], It = F.ports.find((_) => _.label.toLowerCase().includes("out")) || F.ports.find((_) => _.side === (E ? "top" : "bottom")) || F.ports[F.ports.length - 1], dt = j ? j.id : T, J = It ? It.id : W, lt = {
+          id: b,
+          sourceId: X.sourceId,
+          sourcePortId: X.sourcePortId,
+          targetId: F.id,
           targetPortId: dt
         }, Bt = {
-          id: Y,
-          sourceId: Q.id,
-          sourcePortId: U,
-          targetId: P.targetId,
-          targetPortId: P.targetPortId
-        }, $ = { ...l.edges };
-        delete $[P.id], $[m] = ct, $[Y] = Bt, i({
-          ...l,
-          nodes: { ...l.nodes, [Q.id]: Q },
+          id: D,
+          sourceId: F.id,
+          sourcePortId: J,
+          targetId: X.targetId,
+          targetPortId: X.targetPortId
+        }, $ = { ...y.edges };
+        delete $[X.id], $[b] = lt, $[D] = Bt, o({
+          ...y,
+          nodes: { ...y.nodes, [F.id]: F },
           edges: $
         });
-      } else if (n.type === "NODE_EXTRACT") {
-        const { incomingEdgeId: y, outgoingEdgeId: K } = n.payload, A = l.edges[y], m = l.edges[K];
-        if (!A || !m || w != null && w.canConnect && !w.canConnect(A.sourceId, m.targetId))
+      } else if (i.type === "NODE_EXTRACT") {
+        const { incomingEdgeId: h, outgoingEdgeId: p } = i.payload, a = y.edges[h], b = y.edges[p];
+        if (!a || !b || S != null && S.canConnect && !S.canConnect(a.sourceId, b.targetId))
           return;
-        const Y = { ...l.edges };
-        delete Y[y], delete Y[K];
-        const P = u();
-        Y[P] = {
-          id: P,
-          sourceId: A.sourceId,
-          sourcePortId: A.sourcePortId,
-          targetId: m.targetId,
-          targetPortId: m.targetPortId
-        }, i({
-          ...l,
-          edges: Y
+        const D = { ...y.edges };
+        delete D[h], delete D[p];
+        const X = f();
+        D[X] = {
+          id: X,
+          sourceId: a.sourceId,
+          sourcePortId: a.sourcePortId,
+          targetId: b.targetId,
+          targetPortId: b.targetPortId
+        }, o({
+          ...y,
+          edges: D
         });
-      } else if (n.type === "NODE_ADD_CONNECTED") {
+      } else if (i.type === "NODE_ADD_CONNECTED") {
         const {
-          sourceNode: y,
-          position: K,
-          portId: A,
-          direction: m,
-          suggestedNewNodeId: Y,
-          suggestedNewEdgeId: P
-        } = n.payload, M = m === "BT", N = m === "TB", Z = m === "RL", F = M ? "bottom" : N ? "top" : Z ? "right" : "left", V = M ? "top" : N ? "bottom" : Z ? "left" : "right", W = `p_in_${Date.now()}`, x = `p_out_${Date.now() + 1}`, v = A ? y.ports.find((z) => z.id === A) : void 0, Q = ((S = v == null ? void 0 : v.label) == null ? void 0 : S.toLowerCase()) || "", J = Q === "in" || Q.startsWith("in_") || Q.endsWith("_in"), It = Q === "out" || Q.startsWith("out_") || Q.endsWith("_out"), U = J ? !0 : It ? !1 : M && K === "bottom" || N && K === "top" || !M && !N && !Z && K === "left" || Z && K === "right", ct = U ? Y : y.id, Bt = U ? y.id : Y;
-        if (w != null && w.canConnect && !w.canConnect(ct, Bt))
+          sourceNode: h,
+          position: p,
+          portId: a,
+          direction: b,
+          suggestedNewNodeId: D,
+          suggestedNewEdgeId: X
+        } = i.payload, M = b === "BT", E = b === "TB", H = b === "RL", T = M ? "bottom" : E ? "top" : H ? "right" : "left", W = M ? "top" : E ? "bottom" : H ? "left" : "right", V = `p_in_${Date.now()}`, Y = `p_out_${Date.now() + 1}`, N = a ? h.ports.find((z) => z.id === a) : void 0, F = ((B = N == null ? void 0 : N.label) == null ? void 0 : B.toLowerCase()) || "", j = F === "in" || F.startsWith("in_") || F.endsWith("_in"), It = F === "out" || F.startsWith("out_") || F.endsWith("_out"), J = j ? !0 : It ? !1 : M && p === "bottom" || E && p === "top" || !M && !E && !H && p === "left" || H && p === "right", lt = J ? D : h.id, Bt = J ? h.id : D;
+        if (S != null && S.canConnect && !S.canConnect(lt, Bt))
           return;
-        const $ = (E = w == null ? void 0 : w.createNodeEntity) == null ? void 0 : E.call(w, {
-          sourceNode: y,
-          position: K,
-          direction: m,
-          suggestedType: y.type
+        const $ = (Z = S == null ? void 0 : S.createNodeEntity) == null ? void 0 : Z.call(S, {
+          sourceNode: h,
+          position: p,
+          direction: b,
+          suggestedType: h.type
         }), _ = {
-          id: ($ == null ? void 0 : $.id) || Y,
-          label: ($ == null ? void 0 : $.label) || `Node ${Object.keys(l.nodes).length + 1}`,
-          type: ($ == null ? void 0 : $.type) || y.type,
+          id: ($ == null ? void 0 : $.id) || D,
+          label: ($ == null ? void 0 : $.label) || `Node ${Object.keys(y.nodes).length + 1}`,
+          type: ($ == null ? void 0 : $.type) || h.type,
           ports: ($ == null ? void 0 : $.ports) || [
-            { id: W, label: "in", side: F },
-            { id: x, label: "out", side: V }
+            { id: V, label: "in", side: T },
+            { id: Y, label: "out", side: W }
           ],
           data: ($ == null ? void 0 : $.data) || {},
-          parentId: ($ == null ? void 0 : $.parentId) ?? (y == null ? void 0 : y.parentId) ?? null,
+          parentId: ($ == null ? void 0 : $.parentId) ?? (h == null ? void 0 : h.parentId) ?? null,
           ...$
-        }, ht = _.ports.find((z) => z.label.toLowerCase().includes("in")) || _.ports.find((z) => z.side === F) || _.ports[0], it = _.ports.find((z) => z.label.toLowerCase().includes("out")) || _.ports.find((z) => z.side === V) || _.ports[_.ports.length - 1], Qt = ht ? ht.id : W, Mt = it ? it.id : x, Zt = v || y.ports.find((z) => z.label.toLowerCase() === "in") || y.ports[0], q = v || y.ports.find((z) => z.label.toLowerCase() === "out") || y.ports[y.ports.length - 1], St = U ? {
-          id: P,
+        }, bt = _.ports.find((z) => z.label.toLowerCase().includes("in")) || _.ports.find((z) => z.side === T) || _.ports[0], Ct = _.ports.find((z) => z.label.toLowerCase().includes("out")) || _.ports.find((z) => z.side === W) || _.ports[_.ports.length - 1], jt = bt ? bt.id : V, Jt = Ct ? Ct.id : Y, Yt = N || h.ports.find((z) => z.label.toLowerCase() === "in") || h.ports[0], q = N || h.ports.find((z) => z.label.toLowerCase() === "out") || h.ports[h.ports.length - 1], vt = J ? {
+          id: X,
           sourceId: _.id,
-          sourcePortId: Mt,
-          targetId: y.id,
-          targetPortId: (Zt == null ? void 0 : Zt.id) || "in"
+          sourcePortId: Jt,
+          targetId: h.id,
+          targetPortId: (Yt == null ? void 0 : Yt.id) || "in"
         } : {
-          id: P,
-          sourceId: y.id,
+          id: X,
+          sourceId: h.id,
           sourcePortId: (q == null ? void 0 : q.id) || "out",
           targetId: _.id,
-          targetPortId: Qt
+          targetPortId: jt
         };
-        i({
-          ...l,
-          nodes: { ...l.nodes, [_.id]: _ },
-          edges: { ...l.edges, [P]: St }
+        o({
+          ...y,
+          nodes: { ...y.nodes, [_.id]: _ },
+          edges: { ...y.edges, [X]: vt }
         });
-      } else if (n.type === "CONTAINER_TOGGLE_COLLAPSE") {
-        const { containerId: y, collapsed: K } = n.payload;
-        l.containers[y] && i({
-          ...l,
+      } else if (i.type === "CONTAINER_TOGGLE_COLLAPSE") {
+        const { containerId: h, collapsed: p } = i.payload;
+        y.containers[h] && o({
+          ...y,
           containers: {
-            ...l.containers,
-            [y]: { ...l.containers[y], collapsed: K }
+            ...y.containers,
+            [h]: { ...y.containers[h], collapsed: p }
           }
         });
-      } else if (n.type === "NODE_UPDATE") {
-        const { id: y, updates: K } = n.payload;
-        l.nodes[y] && i({
-          ...l,
+      } else if (i.type === "NODE_UPDATE") {
+        const { id: h, updates: p } = i.payload;
+        y.nodes[h] && o({
+          ...y,
           nodes: {
-            ...l.nodes,
-            [y]: { ...l.nodes[y], ...K }
+            ...y.nodes,
+            [h]: { ...y.nodes[h], ...p }
           }
         });
-      } else if (n.type === "EDGE_CREATE") {
-        const y = n.payload.edge, K = y.sourceId, A = y.targetId, m = y.sourcePortId, Y = y.targetPortId;
-        if (w != null && w.canConnect && !w.canConnect(K, A, m, Y))
+      } else if (i.type === "EDGE_CREATE") {
+        const h = i.payload.edge, p = h.sourceId, a = h.targetId, b = h.sourcePortId, D = h.targetPortId;
+        if (S != null && S.canConnect && !S.canConnect(p, a, b, D))
           return;
-        const P = n.payload.id || y.id || u();
-        i({
-          ...l,
+        const X = i.payload.id || h.id || f();
+        o({
+          ...y,
           edges: {
-            ...l.edges,
-            [P]: { id: P, ...y }
+            ...y.edges,
+            [X]: { id: X, ...h }
           }
         });
-      } else if (n.type === "EDGE_DELETE") {
-        const y = n.payload.edgeId || n.payload.id, K = { ...l.edges };
-        delete K[y], i({ ...l, edges: K });
-      } else if (n.type === "EDGE_REWIRE") {
-        const { edgeId: y, newTargetId: K, newTargetPortId: A } = n.payload;
-        if (!K || !l.edges[y]) return;
-        const m = K, Y = l.edges[y], P = Y.sourceId, M = Y.targetId;
-        if (m === P || m === M) return;
-        const N = Object.values(l.edges).find((U) => U.targetId === m), Z = Object.values(l.edges).find((U) => U.sourceId === m), F = N && Z && N.sourceId !== Z.targetId;
-        if (w != null && w.canConnect && (F && !w.canConnect(N.sourceId, Z.targetId) || !w.canConnect(P, m) || !w.canConnect(m, M)))
+      } else if (i.type === "EDGE_DELETE") {
+        const h = i.payload.edgeId || i.payload.id, p = { ...y.edges };
+        delete p[h], o({ ...y, edges: p });
+      } else if (i.type === "EDGE_REWIRE") {
+        const { edgeId: h, newTargetId: p, newTargetPortId: a } = i.payload;
+        if (!p || !y.edges[h]) return;
+        const b = p, D = y.edges[h], X = D.sourceId, M = D.targetId;
+        if (b === X || b === M) return;
+        const E = Object.values(y.edges).find((J) => J.targetId === b), H = Object.values(y.edges).find((J) => J.sourceId === b), T = E && H && E.sourceId !== H.targetId;
+        if (S != null && S.canConnect && (T && !S.canConnect(E.sourceId, H.targetId) || !S.canConnect(X, b) || !S.canConnect(b, M)))
           return;
-        const V = { ...l.edges };
-        if (F) {
-          delete V[N.id], delete V[Z.id];
-          const U = u();
-          V[U] = {
-            id: U,
-            sourceId: N.sourceId,
-            sourcePortId: N.sourcePortId,
-            targetId: Z.targetId,
-            targetPortId: Z.targetPortId
+        const W = { ...y.edges };
+        if (T) {
+          delete W[E.id], delete W[H.id];
+          const J = f();
+          W[J] = {
+            id: J,
+            sourceId: E.sourceId,
+            sourcePortId: E.sourcePortId,
+            targetId: H.targetId,
+            targetPortId: H.targetPortId
           };
         } else
-          N && delete V[N.id], Z && delete V[Z.id];
-        const W = l.nodes[m], x = A && (W == null ? void 0 : W.ports.find((U) => U.id === A)) || (W == null ? void 0 : W.ports.find((U) => {
-          var ct;
-          return (ct = U.label) == null ? void 0 : ct.toLowerCase().includes("in");
-        })) || (W == null ? void 0 : W.ports.find((U) => U.side === "bottom")) || (W == null ? void 0 : W.ports[0]), v = (W == null ? void 0 : W.ports.find((U) => {
-          var ct;
-          return U.id !== (x == null ? void 0 : x.id) && ((ct = U.label) == null ? void 0 : ct.toLowerCase().includes("out"));
-        })) || (W == null ? void 0 : W.ports.find((U) => U.id !== (x == null ? void 0 : x.id) && U.side === "top")) || (W == null ? void 0 : W.ports.find((U) => U.id !== (x == null ? void 0 : x.id))) || x, Q = (x == null ? void 0 : x.id) || "p_in", J = (v == null ? void 0 : v.id) || "p_out";
-        delete V[y];
-        const It = u();
-        V[It] = {
+          E && delete W[E.id], H && delete W[H.id];
+        const V = y.nodes[b], Y = a && (V == null ? void 0 : V.ports.find((J) => J.id === a)) || (V == null ? void 0 : V.ports.find((J) => {
+          var lt;
+          return (lt = J.label) == null ? void 0 : lt.toLowerCase().includes("in");
+        })) || (V == null ? void 0 : V.ports.find((J) => J.side === "bottom")) || (V == null ? void 0 : V.ports[0]), N = (V == null ? void 0 : V.ports.find((J) => {
+          var lt;
+          return J.id !== (Y == null ? void 0 : Y.id) && ((lt = J.label) == null ? void 0 : lt.toLowerCase().includes("out"));
+        })) || (V == null ? void 0 : V.ports.find((J) => J.id !== (Y == null ? void 0 : Y.id) && J.side === "top")) || (V == null ? void 0 : V.ports.find((J) => J.id !== (Y == null ? void 0 : Y.id))) || Y, F = (Y == null ? void 0 : Y.id) || "p_in", j = (N == null ? void 0 : N.id) || "p_out";
+        delete W[h];
+        const It = f();
+        W[It] = {
           id: It,
-          sourceId: P,
-          sourcePortId: Y.sourcePortId,
-          targetId: m,
-          targetPortId: Q
+          sourceId: X,
+          sourcePortId: D.sourcePortId,
+          targetId: b,
+          targetPortId: F
         };
-        const dt = u();
-        V[dt] = {
+        const dt = f();
+        W[dt] = {
           id: dt,
-          sourceId: m,
-          sourcePortId: J,
+          sourceId: b,
+          sourcePortId: j,
           targetId: M,
-          targetPortId: Y.targetPortId
-        }, i({ ...l, edges: V });
+          targetPortId: D.targetPortId
+        }, o({ ...y, edges: W });
       } else {
-        const y = n;
-        if (y.type === "NODE_DELETE" || y.type === "DELETE_SELECTION" || y.type === "SELECTION_DELETE") {
-          const K = y.payload || {}, A = [];
-          K.nodeId && A.push(K.nodeId), K.id && A.push(K.id), Array.isArray(K.selectedIds) && A.push(...K.selectedIds), Array.isArray(K.ids) && A.push(...K.ids), p(A);
+        const h = i;
+        if (h.type === "NODE_DELETE" || h.type === "DELETE_SELECTION" || h.type === "SELECTION_DELETE") {
+          const p = h.payload || {}, a = [];
+          p.nodeId && a.push(p.nodeId), p.id && a.push(p.id), Array.isArray(p.selectedIds) && a.push(...p.selectedIds), Array.isArray(p.ids) && a.push(...p.ids), G(a);
         }
       }
     },
-    [e, i, p]
+    [e, o, G]
   );
-  function L(n, l) {
-    const w = /* @__PURE__ */ new Set(), H = /* @__PURE__ */ new Set(), S = [];
-    for (const A of l)
-      n.containers[A] && !w.has(A) ? (w.add(A), S.push(A)) : n.nodes[A] && H.add(A);
-    for (; S.length > 0; ) {
-      const A = S.shift();
-      for (const m of Object.values(n.containers))
-        m.parentId === A && !w.has(m.id) && (w.add(m.id), S.push(m.id));
-      for (const m of Object.values(n.nodes))
-        m.parentId === A && H.add(m.id);
+  function v(i, y) {
+    const S = /* @__PURE__ */ new Set(), k = /* @__PURE__ */ new Set(), B = [];
+    for (const a of y)
+      i.containers[a] && !S.has(a) ? (S.add(a), B.push(a)) : i.nodes[a] && k.add(a);
+    for (; B.length > 0; ) {
+      const a = B.shift();
+      for (const b of Object.values(i.containers))
+        b.parentId === a && !S.has(b.id) && (S.add(b.id), B.push(b.id));
+      for (const b of Object.values(i.nodes))
+        b.parentId === a && k.add(b.id);
     }
-    const E = Array.from(w).map(
-      (A) => JSON.parse(JSON.stringify(n.containers[A]))
-    ), y = Array.from(H).map(
-      (A) => JSON.parse(JSON.stringify(n.nodes[A]))
-    ), K = Object.values(n.edges).filter((A) => H.has(A.sourceId) && H.has(A.targetId)).map((A) => JSON.parse(JSON.stringify(A)));
-    return { nodes: y, containers: E, edges: K, nodeIds: H, containerIds: w };
+    const Z = Array.from(S).map(
+      (a) => JSON.parse(JSON.stringify(i.containers[a]))
+    ), h = Array.from(k).map(
+      (a) => JSON.parse(JSON.stringify(i.nodes[a]))
+    ), p = Object.values(i.edges).filter((a) => k.has(a.sourceId) && k.has(a.targetId)).map((a) => JSON.parse(JSON.stringify(a)));
+    return { nodes: h, containers: Z, edges: p, nodeIds: k, containerIds: S };
   }
-  const I = j(
-    (n) => {
-      const l = Array.isArray(n) ? n : [n], { nodes: w, containers: H, edges: S } = L(e, l);
-      w.length === 0 && H.length === 0 || d({
-        nodes: w,
-        containers: H,
-        edges: S,
+  const s = O(
+    (i) => {
+      const y = Array.isArray(i) ? i : [i], { nodes: S, containers: k, edges: B } = v(e, y);
+      S.length === 0 && k.length === 0 || r({
+        nodes: S,
+        containers: k,
+        edges: B,
         isCut: !1
       });
     },
     [e]
-  ), o = j(
-    (n) => {
-      var P;
-      const l = Array.isArray(n) ? n : [n], { nodes: w, containers: H, edges: S, nodeIds: E, containerIds: y } = L(e, l);
-      if (w.length === 0 && H.length === 0) return;
-      const K = [...E, ...y];
-      if ((P = r.current) != null && P.canDelete) {
-        const M = r.current.canDelete(K);
+  ), n = O(
+    (i) => {
+      var X;
+      const y = Array.isArray(i) ? i : [i], { nodes: S, containers: k, edges: B, nodeIds: Z, containerIds: h } = v(e, y);
+      if (S.length === 0 && k.length === 0) return;
+      const p = [...Z, ...h];
+      if ((X = d.current) != null && X.canDelete) {
+        const M = d.current.canDelete(p);
         if (M === !1 || Array.isArray(M) && M.length === 0) return;
       }
-      d({
-        nodes: w,
-        containers: H,
-        edges: S,
+      r({
+        nodes: S,
+        containers: k,
+        edges: B,
         isCut: !0
       });
-      const A = { ...e.nodes }, m = { ...e.containers }, Y = { ...e.edges };
-      for (const M of E) delete A[M];
-      for (const M of y) delete m[M];
-      for (const M of S) delete Y[M.id];
-      i({
+      const a = { ...e.nodes }, b = { ...e.containers }, D = { ...e.edges };
+      for (const M of Z) delete a[M];
+      for (const M of h) delete b[M];
+      for (const M of B) delete D[M.id];
+      o({
         ...e,
-        nodes: A,
-        containers: m,
-        edges: Y
+        nodes: a,
+        containers: b,
+        edges: D
       });
     },
-    [e, i]
-  ), C = j(() => {
-    if (!s || s.nodes.length === 0 && s.containers.length === 0)
+    [e, o]
+  ), u = O(() => {
+    if (!I || I.nodes.length === 0 && I.containers.length === 0)
       return [];
-    const n = /* @__PURE__ */ new Map(), l = /* @__PURE__ */ new Map(), w = /* @__PURE__ */ new Map();
-    for (const A of s.containers)
-      n.set(A.id, u());
-    for (const A of s.nodes)
-      l.set(A.id, u());
-    const H = (A) => A && (n.has(A) ? n.get(A) : e.containers[A] ? A : null), S = { ...e.containers }, E = { ...e.nodes }, y = { ...e.edges }, K = [];
-    for (const A of s.containers) {
-      const m = n.get(A.id), Y = !A.parentId || !n.has(A.parentId);
-      S[m] = {
-        ...JSON.parse(JSON.stringify(A)),
-        id: m,
-        parentId: H(A.parentId),
-        label: A.label && Y ? `${A.label} (Copy)` : A.label || ""
-      }, K.push(m);
+    const i = /* @__PURE__ */ new Map(), y = /* @__PURE__ */ new Map(), S = /* @__PURE__ */ new Map();
+    for (const a of I.containers)
+      i.set(a.id, f());
+    for (const a of I.nodes)
+      y.set(a.id, f());
+    const k = (a) => a && (i.has(a) ? i.get(a) : e.containers[a] ? a : null), B = { ...e.containers }, Z = { ...e.nodes }, h = { ...e.edges }, p = [];
+    for (const a of I.containers) {
+      const b = i.get(a.id), D = !a.parentId || !i.has(a.parentId);
+      B[b] = {
+        ...JSON.parse(JSON.stringify(a)),
+        id: b,
+        parentId: k(a.parentId),
+        label: a.label && D ? `${a.label} (Copy)` : a.label || ""
+      }, p.push(b);
     }
-    for (const A of s.nodes) {
-      const m = l.get(A.id), Y = !A.parentId || !n.has(A.parentId), P = (A.ports || []).map((M) => {
-        const N = u();
-        return w.set(`${A.id}::${M.id}`, N), {
+    for (const a of I.nodes) {
+      const b = y.get(a.id), D = !a.parentId || !i.has(a.parentId), X = (a.ports || []).map((M) => {
+        const E = f();
+        return S.set(`${a.id}::${M.id}`, E), {
           ...JSON.parse(JSON.stringify(M)),
-          id: N
+          id: E
         };
       });
-      E[m] = {
-        ...JSON.parse(JSON.stringify(A)),
-        id: m,
-        parentId: H(A.parentId),
-        label: A.label && Y ? `${A.label} (Copy)` : A.label || "",
-        ports: P
-      }, K.push(m);
+      Z[b] = {
+        ...JSON.parse(JSON.stringify(a)),
+        id: b,
+        parentId: k(a.parentId),
+        label: a.label && D ? `${a.label} (Copy)` : a.label || "",
+        ports: X
+      }, p.push(b);
     }
-    for (const A of s.edges) {
-      const m = l.get(A.sourceId), Y = l.get(A.targetId), P = w.get(
-        `${A.sourceId}::${A.sourcePortId}`
-      ), M = w.get(
-        `${A.targetId}::${A.targetPortId}`
+    for (const a of I.edges) {
+      const b = y.get(a.sourceId), D = y.get(a.targetId), X = S.get(
+        `${a.sourceId}::${a.sourcePortId}`
+      ), M = S.get(
+        `${a.targetId}::${a.targetPortId}`
       );
-      if (!m || !Y || !P || !M)
+      if (!b || !D || !X || !M)
         continue;
-      const N = u();
-      y[N] = {
-        ...JSON.parse(JSON.stringify(A)),
-        id: N,
-        sourceId: m,
-        sourcePortId: P,
-        targetId: Y,
+      const E = f();
+      h[E] = {
+        ...JSON.parse(JSON.stringify(a)),
+        id: E,
+        sourceId: b,
+        sourcePortId: X,
+        targetId: D,
         targetPortId: M
       };
     }
-    return i({
+    return o({
       ...e,
-      containers: S,
-      nodes: E,
-      edges: y
-    }), K;
-  }, [s, e, i]);
+      containers: B,
+      nodes: Z,
+      edges: h
+    }), p;
+  }, [I, e, o]);
   return {
     graph: e,
-    setGraphDirect: f,
-    applyAction: G,
-    undo: b,
-    redo: h,
-    copyEntity: I,
-    cutEntity: o,
-    pasteEntity: C,
-    deleteSelection: p,
+    setGraphDirect: A,
+    applyAction: K,
+    undo: m,
+    redo: w,
+    copyEntity: s,
+    cutEntity: n,
+    pasteEntity: u,
+    deleteSelection: G,
     canUndo: g.index > 0,
     canRedo: g.index < g.history.length - 1
   };
 }
-const og = ({
+const ug = ({
   graph: c,
   registerMeasureElement: t,
   nodeTypes: g,
-  containerTypes: a
+  containerTypes: l
 }) => {
-  const s = Object.values(c.nodes), d = Object.values(c.containers);
-  return /* @__PURE__ */ gt("div", { className: "sysflow-measure-layer", "aria-hidden": "true", children: [
-    s.map((r) => {
-      const e = r.type ? g == null ? void 0 : g[r.type] : null;
-      return /* @__PURE__ */ T(
+  const I = Object.values(c.nodes), r = Object.values(c.containers);
+  return /* @__PURE__ */ et("div", { className: "sysflow-measure-layer", "aria-hidden": "true", children: [
+    I.map((d) => {
+      const e = d.type ? g == null ? void 0 : g[d.type] : null;
+      return /* @__PURE__ */ Q(
         "div",
         {
-          ref: (i) => t(r.id, i),
-          "data-sysflow-measure-id": r.id,
+          ref: (o) => t(d.id, o),
+          "data-sysflow-measure-id": d.id,
           className: "sysflow-node",
           style: { display: "inline-block", position: "relative" },
-          children: e ? /* @__PURE__ */ T(e, { node: r, selected: !1 }) : /* @__PURE__ */ gt("div", { style: { padding: "12px 16px" }, children: [
-            /* @__PURE__ */ T("div", { style: { fontWeight: 600 }, children: r.label }),
-            r.ports.length > 0 && /* @__PURE__ */ gt("div", { style: { fontSize: "11px", marginTop: 4, opacity: 0.7 }, children: [
+          children: e ? /* @__PURE__ */ Q(e, { node: d, selected: !1 }) : /* @__PURE__ */ et("div", { style: { padding: "12px 16px" }, children: [
+            /* @__PURE__ */ Q("div", { style: { fontWeight: 600 }, children: d.label }),
+            d.ports.length > 0 && /* @__PURE__ */ et("div", { style: { fontSize: "11px", marginTop: 4, opacity: 0.7 }, children: [
               "Ports: ",
-              r.ports.map((i) => i.label).join(", ")
+              d.ports.map((o) => o.label).join(", ")
             ] })
           ] })
         },
-        `measure-node-${r.id}`
+        `measure-node-${d.id}`
       );
     }),
-    d.map((r) => {
-      const e = r.type ? a == null ? void 0 : a[r.type] : null;
-      return /* @__PURE__ */ T(
+    r.map((d) => {
+      const e = d.type ? l == null ? void 0 : l[d.type] : null;
+      return /* @__PURE__ */ Q(
         "div",
         {
-          ref: (i) => t(r.id, i),
-          "data-sysflow-measure-id": r.id,
+          ref: (o) => t(d.id, o),
+          "data-sysflow-measure-id": d.id,
           className: "sysflow-container",
           style: { display: "inline-block", position: "relative" },
-          children: e ? /* @__PURE__ */ T(e, { container: r, selected: !1 }) : /* @__PURE__ */ T("div", { className: "sysflow-container-header", children: r.label })
+          children: e ? /* @__PURE__ */ Q(e, { container: d, selected: !1 }) : /* @__PURE__ */ Q("div", { className: "sysflow-container-header", children: d.label })
         },
-        `measure-container-${r.id}`
+        `measure-container-${d.id}`
       );
     })
   ] });
-}, ng = ({
+}, fg = ({
   graph: c,
   layout: t,
   selectedIds: g,
-  direction: a = "TB",
-  showArrows: s = !0,
-  routing: d = "auto",
-  portOptions: r,
+  direction: l = "TB",
+  showArrows: I = !0,
+  routing: r = "auto",
+  portOptions: d,
   enableEdgeQuickAdd: e = !0,
-  onEdgeClick: i,
-  onInsertNodeOnEdge: f
+  onEdgeClick: o,
+  onInsertNodeOnEdge: A
 }) => {
-  const [b, h] = at(null), p = d === "step" || d === "auto" && (a === "LR" || a === "RL"), u = (I, o, C) => {
-    var Y, P, M, N;
-    let n = I, l = null;
-    for ((Y = c.containers[I]) != null && Y.collapsed && (l = c.containers[I]); n; ) {
-      const Z = ((P = c.nodes[n]) == null ? void 0 : P.parentId) ?? ((M = c.containers[n]) == null ? void 0 : M.parentId) ?? null;
-      Z && ((N = c.containers[Z]) != null && N.collapsed) && (l = c.containers[Z]), n = Z;
+  const [m, w] = ct(null), G = r === "step" || r === "auto" && (l === "LR" || l === "RL"), f = (s, n, u) => {
+    var D, X, M, E;
+    let i = s, y = null;
+    for ((D = c.containers[s]) != null && D.collapsed && (y = c.containers[s]); i; ) {
+      const H = ((X = c.nodes[i]) == null ? void 0 : X.parentId) ?? ((M = c.containers[i]) == null ? void 0 : M.parentId) ?? null;
+      H && ((E = c.containers[H]) != null && E.collapsed) && (y = c.containers[H]), i = H;
     }
-    if (l) {
-      const Z = t.containers[l.id];
-      if (!Z)
-        return { x: 0, y: 0, side: C ? "right" : "left", valid: !1, entityId: l.id };
-      let F, V, W;
-      return a === "TB" ? (F = C ? "bottom" : "top", V = Z.x + Z.width / 2, W = C ? Z.y + Z.height : Z.y) : a === "BT" ? (F = C ? "top" : "bottom", V = Z.x + Z.width / 2, W = C ? Z.y : Z.y + Z.height) : a === "RL" ? (F = C ? "left" : "right", V = C ? Z.x : Z.x + Z.width, W = Z.y + Z.height / 2) : (F = C ? "right" : "left", V = C ? Z.x + Z.width : Z.x, W = Z.y + Z.height / 2), { x: V, y: W, side: F, valid: !0, entityId: l.id };
+    if (y) {
+      const H = t.containers[y.id];
+      if (!H)
+        return { x: 0, y: 0, side: u ? "right" : "left", valid: !1, entityId: y.id };
+      let T, W, V;
+      return l === "TB" ? (T = u ? "bottom" : "top", W = H.x + H.width / 2, V = u ? H.y + H.height : H.y) : l === "BT" ? (T = u ? "top" : "bottom", W = H.x + H.width / 2, V = u ? H.y : H.y + H.height) : l === "RL" ? (T = u ? "left" : "right", W = u ? H.x : H.x + H.width, V = H.y + H.height / 2) : (T = u ? "right" : "left", W = u ? H.x + H.width : H.x, V = H.y + H.height / 2), { x: W, y: V, side: T, valid: !0, entityId: y.id };
     }
-    if (!!c.containers[I]) {
-      const Z = t.containers[I];
-      if (!Z) return { x: 0, y: 0, side: C ? "right" : "left", valid: !1, entityId: I };
-      let F, V, W;
-      return a === "TB" ? (F = Z.x + Z.width / 2, V = C ? Z.y + Z.height : Z.y, W = C ? "bottom" : "top") : a === "BT" ? (F = Z.x + Z.width / 2, V = C ? Z.y : Z.y + Z.height, W = C ? "top" : "bottom") : a === "RL" ? (F = C ? Z.x : Z.x + Z.width, V = Z.y + Z.height / 2, W = C ? "left" : "right") : (F = C ? Z.x + Z.width : Z.x, V = Z.y + Z.height / 2, W = C ? "right" : "left"), { x: F, y: V, side: W, valid: !0, entityId: I };
+    if (!!c.containers[s]) {
+      const H = t.containers[s];
+      if (!H) return { x: 0, y: 0, side: u ? "right" : "left", valid: !1, entityId: s };
+      let T, W, V;
+      return l === "TB" ? (T = H.x + H.width / 2, W = u ? H.y + H.height : H.y, V = u ? "bottom" : "top") : l === "BT" ? (T = H.x + H.width / 2, W = u ? H.y : H.y + H.height, V = u ? "top" : "bottom") : l === "RL" ? (T = u ? H.x : H.x + H.width, W = H.y + H.height / 2, V = u ? "left" : "right") : (T = u ? H.x + H.width : H.x, W = H.y + H.height / 2, V = u ? "right" : "left"), { x: T, y: W, side: V, valid: !0, entityId: s };
     }
-    const H = c.nodes[I], S = t.nodes[I];
-    if (!H || !S)
-      return { x: 0, y: 0, side: C ? "right" : "left", valid: !1, entityId: I };
-    const y = vt(
-      H,
-      S,
-      a,
+    const k = c.nodes[s], B = t.nodes[s];
+    if (!k || !B)
+      return { x: 0, y: 0, side: u ? "right" : "left", valid: !1, entityId: s };
+    const h = Tt(
+      k,
+      B,
+      l,
       c.edges,
-      r
-    ).get(o);
-    if (y)
-      return { x: y.worldX, y: y.worldY, side: y.side, valid: !0, entityId: I };
-    let K, A, m;
-    return a === "TB" ? (K = S.x + S.width / 2, A = C ? S.y + S.height : S.y, m = C ? "bottom" : "top") : a === "BT" ? (K = S.x + S.width / 2, A = C ? S.y : S.y + S.height, m = C ? "top" : "bottom") : a === "RL" ? (K = C ? S.x : S.x + S.width, A = S.y + S.height / 2, m = C ? "left" : "right") : (K = C ? S.x + S.width : S.x, A = S.y + S.height / 2, m = C ? "right" : "left"), { x: K, y: A, side: m, valid: !0, entityId: I };
-  }, G = (I, o) => {
-    const C = (I.x + o.x) / 2, n = (I.y + o.y) / 2;
-    if (I.side === "right" && o.side === "left") {
-      if (o.x >= I.x + 20)
+      d
+    ).get(n);
+    if (h)
+      return { x: h.worldX, y: h.worldY, side: h.side, valid: !0, entityId: s };
+    let p, a, b;
+    return l === "TB" ? (p = B.x + B.width / 2, a = u ? B.y + B.height : B.y, b = u ? "bottom" : "top") : l === "BT" ? (p = B.x + B.width / 2, a = u ? B.y : B.y + B.height, b = u ? "top" : "bottom") : l === "RL" ? (p = u ? B.x : B.x + B.width, a = B.y + B.height / 2, b = u ? "left" : "right") : (p = u ? B.x + B.width : B.x, a = B.y + B.height / 2, b = u ? "right" : "left"), { x: p, y: a, side: b, valid: !0, entityId: s };
+  }, K = (s, n) => {
+    const u = (s.x + n.x) / 2, i = (s.y + n.y) / 2;
+    if (s.side === "right" && n.side === "left") {
+      if (n.x >= s.x + 20)
         return {
-          pathStr: `M ${I.x} ${I.y} L ${C} ${I.y} L ${C} ${o.y} L ${o.x} ${o.y}`,
-          center: { x: C, y: n }
+          pathStr: `M ${s.x} ${s.y} L ${u} ${s.y} L ${u} ${n.y} L ${n.x} ${n.y}`,
+          center: { x: u, y: i }
         };
       {
-        const l = o.y >= I.y ? I.y - 40 : I.y + 40;
+        const y = n.y >= s.y ? s.y - 40 : s.y + 40;
         return {
-          pathStr: `M ${I.x} ${I.y} L ${I.x + 20} ${I.y} L ${I.x + 20} ${l} L ${o.x - 20} ${l} L ${o.x - 20} ${o.y} L ${o.x} ${o.y}`,
-          center: { x: C, y: l }
+          pathStr: `M ${s.x} ${s.y} L ${s.x + 20} ${s.y} L ${s.x + 20} ${y} L ${n.x - 20} ${y} L ${n.x - 20} ${n.y} L ${n.x} ${n.y}`,
+          center: { x: u, y }
         };
       }
     }
-    if (I.side === "left" && o.side === "right") {
-      if (o.x <= I.x - 20)
+    if (s.side === "left" && n.side === "right") {
+      if (n.x <= s.x - 20)
         return {
-          pathStr: `M ${I.x} ${I.y} L ${C} ${I.y} L ${C} ${o.y} L ${o.x} ${o.y}`,
-          center: { x: C, y: n }
+          pathStr: `M ${s.x} ${s.y} L ${u} ${s.y} L ${u} ${n.y} L ${n.x} ${n.y}`,
+          center: { x: u, y: i }
         };
       {
-        const l = o.y >= I.y ? I.y - 40 : I.y + 40;
+        const y = n.y >= s.y ? s.y - 40 : s.y + 40;
         return {
-          pathStr: `M ${I.x} ${I.y} L ${I.x - 20} ${I.y} L ${I.x - 20} ${l} L ${o.x + 20} ${l} L ${o.x + 20} ${o.y} L ${o.x} ${o.y}`,
-          center: { x: C, y: l }
+          pathStr: `M ${s.x} ${s.y} L ${s.x - 20} ${s.y} L ${s.x - 20} ${y} L ${n.x + 20} ${y} L ${n.x + 20} ${n.y} L ${n.x} ${n.y}`,
+          center: { x: u, y }
         };
       }
     }
-    if (I.side === "bottom" && o.side === "top") {
-      if (o.y >= I.y + 16)
+    if (s.side === "bottom" && n.side === "top") {
+      if (n.y >= s.y + 16)
         return {
-          pathStr: `M ${I.x} ${I.y} L ${I.x} ${n} L ${o.x} ${n} L ${o.x} ${o.y}`,
-          center: { x: C, y: n }
+          pathStr: `M ${s.x} ${s.y} L ${s.x} ${i} L ${n.x} ${i} L ${n.x} ${n.y}`,
+          center: { x: u, y: i }
         };
       {
-        const l = o.x >= I.x ? I.x + 50 : I.x - 50;
+        const y = n.x >= s.x ? s.x + 50 : s.x - 50;
         return {
-          pathStr: `M ${I.x} ${I.y} L ${I.x} ${I.y + 20} L ${l} ${I.y + 20} L ${l} ${o.y - 20} L ${o.x} ${o.y - 20} L ${o.x} ${o.y}`,
-          center: { x: l, y: n }
+          pathStr: `M ${s.x} ${s.y} L ${s.x} ${s.y + 20} L ${y} ${s.y + 20} L ${y} ${n.y - 20} L ${n.x} ${n.y - 20} L ${n.x} ${n.y}`,
+          center: { x: y, y: i }
         };
       }
     }
-    if (I.side === "top" && o.side === "bottom") {
-      if (o.y <= I.y - 16)
+    if (s.side === "top" && n.side === "bottom") {
+      if (n.y <= s.y - 16)
         return {
-          pathStr: `M ${I.x} ${I.y} L ${I.x} ${n} L ${o.x} ${n} L ${o.x} ${o.y}`,
-          center: { x: C, y: n }
+          pathStr: `M ${s.x} ${s.y} L ${s.x} ${i} L ${n.x} ${i} L ${n.x} ${n.y}`,
+          center: { x: u, y: i }
         };
       {
-        const l = o.x >= I.x ? I.x + 50 : I.x - 50;
+        const y = n.x >= s.x ? s.x + 50 : s.x - 50;
         return {
-          pathStr: `M ${I.x} ${I.y} L ${I.x} ${I.y - 20} L ${l} ${I.y - 20} L ${l} ${o.y + 20} L ${o.x} ${o.y + 20} L ${o.x} ${o.y}`,
-          center: { x: l, y: n }
+          pathStr: `M ${s.x} ${s.y} L ${s.x} ${s.y - 20} L ${y} ${s.y - 20} L ${y} ${n.y + 20} L ${n.x} ${n.y + 20} L ${n.x} ${n.y}`,
+          center: { x: y, y: i }
         };
       }
     }
     return {
-      pathStr: `M ${I.x} ${I.y} L ${C} ${I.y} L ${C} ${o.y} L ${o.x} ${o.y}`,
-      center: { x: C, y: n }
+      pathStr: `M ${s.x} ${s.y} L ${u} ${s.y} L ${u} ${n.y} L ${n.x} ${n.y}`,
+      center: { x: u, y: i }
     };
-  }, L = (I, o) => {
-    const C = o.x - I.x, n = o.y - I.y;
-    let l = I.x, w = I.y, H = o.x, S = o.y;
-    if (I.side === "bottom" && o.side === "top")
-      if (n > 0) {
-        const K = Math.min(28, n * 0.4);
-        w = I.y + Math.max(K, n * 0.5), S = o.y - Math.max(K, n * 0.5);
+  }, v = (s, n) => {
+    const u = n.x - s.x, i = n.y - s.y;
+    let y = s.x, S = s.y, k = n.x, B = n.y;
+    if (s.side === "bottom" && n.side === "top")
+      if (i > 0) {
+        const p = Math.min(28, i * 0.4);
+        S = s.y + Math.max(p, i * 0.5), B = n.y - Math.max(p, i * 0.5);
       } else {
-        const K = C >= 0 ? 1 : -1, A = Math.max(40, Math.abs(C) * 0.2);
-        l = I.x + A * K, w = I.y + 40, H = o.x + A * K, S = o.y - 40;
+        const p = u >= 0 ? 1 : -1, a = Math.max(40, Math.abs(u) * 0.2);
+        y = s.x + a * p, S = s.y + 40, k = n.x + a * p, B = n.y - 40;
       }
-    else if (I.side === "top" && o.side === "bottom")
-      if (n < 0) {
-        const K = Math.min(28, Math.abs(n) * 0.4);
-        w = I.y - Math.max(K, Math.abs(n) * 0.5), S = o.y + Math.max(K, Math.abs(n) * 0.5);
+    else if (s.side === "top" && n.side === "bottom")
+      if (i < 0) {
+        const p = Math.min(28, Math.abs(i) * 0.4);
+        S = s.y - Math.max(p, Math.abs(i) * 0.5), B = n.y + Math.max(p, Math.abs(i) * 0.5);
       } else {
-        const K = C >= 0 ? 1 : -1, A = Math.max(40, Math.abs(C) * 0.2);
-        l = I.x + A * K, w = I.y - 40, H = o.x + A * K, S = o.y + 40;
+        const p = u >= 0 ? 1 : -1, a = Math.max(40, Math.abs(u) * 0.2);
+        y = s.x + a * p, S = s.y - 40, k = n.x + a * p, B = n.y + 40;
       }
-    else if (I.side === "right" && o.side === "left")
-      C > 0 ? (l = I.x + C * 0.5, H = o.x - C * 0.5) : (l = I.x + 50, w = I.y - 50, H = o.x - 50, S = o.y - 50);
-    else if (I.side === "left" && o.side === "right")
-      C < 0 ? (l = I.x + C * 0.5, H = o.x - C * 0.5) : (l = I.x - 50, w = I.y - 50, H = o.x + 50, S = o.y - 50);
+    else if (s.side === "right" && n.side === "left")
+      u > 0 ? (y = s.x + u * 0.5, k = n.x - u * 0.5) : (y = s.x + 50, S = s.y - 50, k = n.x - 50, B = n.y - 50);
+    else if (s.side === "left" && n.side === "right")
+      u < 0 ? (y = s.x + u * 0.5, k = n.x - u * 0.5) : (y = s.x - 50, S = s.y - 50, k = n.x + 50, B = n.y - 50);
     else {
-      const K = {
+      const p = {
         left: { x: -1, y: 0 },
         right: { x: 1, y: 0 },
         top: { x: 0, y: -1 },
         bottom: { x: 0, y: 1 }
-      }, A = K[I.side] || { x: 0, y: 1 }, m = K[o.side] || { x: 0, y: -1 }, Y = Math.min(60, Math.hypot(C, n) * 0.35);
-      l = I.x + A.x * Y, w = I.y + A.y * Y, H = o.x + m.x * Y, S = o.y + m.y * Y;
+      }, a = p[s.side] || { x: 0, y: 1 }, b = p[n.side] || { x: 0, y: -1 }, D = Math.min(60, Math.hypot(u, i) * 0.35);
+      y = s.x + a.x * D, S = s.y + a.y * D, k = n.x + b.x * D, B = n.y + b.y * D;
     }
-    const E = 0.125 * I.x + 0.375 * l + 0.375 * H + 0.125 * o.x, y = 0.125 * I.y + 0.375 * w + 0.375 * S + 0.125 * o.y;
+    const Z = 0.125 * s.x + 0.375 * y + 0.375 * k + 0.125 * n.x, h = 0.125 * s.y + 0.375 * S + 0.375 * B + 0.125 * n.y;
     return {
-      pathStr: `M ${I.x} ${I.y} C ${l} ${w} ${H} ${S} ${o.x} ${o.y}`,
-      center: { x: E, y }
+      pathStr: `M ${s.x} ${s.y} C ${y} ${S} ${k} ${B} ${n.x} ${n.y}`,
+      center: { x: Z, y: h }
     };
   };
-  return /* @__PURE__ */ gt("svg", { className: "sysflow-edge-layer", children: [
-    /* @__PURE__ */ gt("defs", { children: [
-      /* @__PURE__ */ T(
+  return /* @__PURE__ */ et("svg", { className: "sysflow-edge-layer", children: [
+    /* @__PURE__ */ et("defs", { children: [
+      /* @__PURE__ */ Q(
         "marker",
         {
           id: "sysflow-arrow",
@@ -1915,10 +1942,10 @@ const og = ({
           markerWidth: "6",
           markerHeight: "6",
           orient: "auto-start-reverse",
-          children: /* @__PURE__ */ T("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "var(--sysflow-edge-stroke)" })
+          children: /* @__PURE__ */ Q("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "var(--sysflow-edge-stroke)" })
         }
       ),
-      /* @__PURE__ */ T(
+      /* @__PURE__ */ Q(
         "marker",
         {
           id: "sysflow-arrow-selected",
@@ -1928,57 +1955,57 @@ const og = ({
           markerWidth: "6",
           markerHeight: "6",
           orient: "auto-start-reverse",
-          children: /* @__PURE__ */ T("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "var(--sysflow-edge-selected)" })
+          children: /* @__PURE__ */ Q("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "var(--sysflow-edge-selected)" })
         }
       )
     ] }),
-    Object.values(c.edges).map((I) => {
-      const o = u(I.sourceId, I.sourcePortId, !0), C = u(I.targetId, I.targetPortId, !1);
-      if (!o.valid || !C.valid || o.entityId === C.entityId) return null;
-      const n = g.includes(I.id), l = b === I.id, { pathStr: w, center: H } = p ? G(o, C) : L(o, C);
-      return /* @__PURE__ */ gt(
+    Object.values(c.edges).map((s) => {
+      const n = f(s.sourceId, s.sourcePortId, !0), u = f(s.targetId, s.targetPortId, !1);
+      if (!n.valid || !u.valid || n.entityId === u.entityId) return null;
+      const i = g.includes(s.id), y = m === s.id, { pathStr: S, center: k } = G ? K(n, u) : v(n, u);
+      return /* @__PURE__ */ et(
         "g",
         {
-          onMouseEnter: () => h(I.id),
-          onMouseLeave: () => h(null),
+          onMouseEnter: () => w(s.id),
+          onMouseLeave: () => w(null),
           children: [
-            /* @__PURE__ */ T(
+            /* @__PURE__ */ Q(
               "path",
               {
-                d: w,
+                d: S,
                 fill: "none",
                 stroke: "transparent",
                 strokeWidth: 24,
                 style: { cursor: "pointer", pointerEvents: "stroke" },
-                onClick: (S) => {
-                  S.stopPropagation(), i == null || i(I.id);
+                onClick: (B) => {
+                  B.stopPropagation(), o == null || o(s.id);
                 }
               }
             ),
-            /* @__PURE__ */ T(
+            /* @__PURE__ */ Q(
               "path",
               {
-                d: w,
+                d: S,
                 fill: "none",
-                stroke: n ? "var(--sysflow-edge-selected)" : l ? "var(--sysflow-edge-hover, #38bdf8)" : "var(--sysflow-edge-stroke)",
-                strokeWidth: n ? 2.5 : l ? 2.25 : 1.75,
+                stroke: i ? "var(--sysflow-edge-selected)" : y ? "var(--sysflow-edge-hover, #38bdf8)" : "var(--sysflow-edge-stroke)",
+                strokeWidth: i ? 2.5 : y ? 2.25 : 1.75,
                 strokeLinejoin: "round",
                 strokeLinecap: "round",
                 style: { pointerEvents: "none" },
-                markerEnd: s ? n ? "url(#sysflow-arrow-selected)" : "url(#sysflow-arrow)" : void 0
+                markerEnd: I ? i ? "url(#sysflow-arrow-selected)" : "url(#sysflow-arrow)" : void 0
               }
             ),
-            e && l && f && /* @__PURE__ */ T("g", { transform: `translate(${H.x}, ${H.y})`, children: /* @__PURE__ */ gt(
+            e && y && A && /* @__PURE__ */ Q("g", { transform: `translate(${k.x}, ${k.y})`, children: /* @__PURE__ */ et(
               "g",
               {
                 className: "sysflow-edge-quick-add",
                 style: { pointerEvents: "all", cursor: "pointer" },
-                onClick: (S) => {
-                  S.preventDefault(), S.stopPropagation(), f(I);
+                onClick: (B) => {
+                  B.preventDefault(), B.stopPropagation(), A(s);
                 },
                 children: [
-                  /* @__PURE__ */ T("circle", { r: 16, fill: "transparent" }),
-                  /* @__PURE__ */ T(
+                  /* @__PURE__ */ Q("circle", { r: 16, fill: "transparent" }),
+                  /* @__PURE__ */ Q(
                     "circle",
                     {
                       r: 10,
@@ -1988,7 +2015,7 @@ const og = ({
                       strokeWidth: 1.5
                     }
                   ),
-                  /* @__PURE__ */ T(
+                  /* @__PURE__ */ Q(
                     "text",
                     {
                       x: 0,
@@ -2007,116 +2034,116 @@ const og = ({
             ) })
           ]
         },
-        I.id
+        s.id
       );
     })
   ] });
-}, Ig = ({
+}, yg = ({
   entity: c,
   layout: t,
   direction: g = "LR",
-  edges: a,
-  portOptions: s,
-  enableQuickAdd: d = !1,
-  onAddConnectedNode: r
+  edges: l,
+  portOptions: I,
+  enableQuickAdd: r = !1,
+  onAddConnectedNode: d
 }) => {
-  const [e, i] = at(null);
+  const [e, o] = ct(null);
   if (!c.ports || c.ports.length === 0)
     return null;
-  const f = vt(
+  const A = Tt(
     c,
     t,
     g,
-    a,
-    s
+    l,
+    I
   );
-  return /* @__PURE__ */ T(_t, { children: c.ports.map((b) => {
-    const h = f.get(b.id);
-    if (!h) return null;
-    const p = e === b.id;
-    return /* @__PURE__ */ gt(
+  return /* @__PURE__ */ Q(Ie, { children: c.ports.map((m) => {
+    const w = A.get(m.id);
+    if (!w) return null;
+    const G = e === m.id;
+    return /* @__PURE__ */ et(
       "div",
       {
         className: "sysflow-port-hit-area",
         style: {
-          left: `${h.localX}px`,
-          top: `${h.localY}px`
+          left: `${w.localX}px`,
+          top: `${w.localY}px`
         },
-        title: `${b.label} (${h.side})`,
-        onMouseEnter: () => i(b.id),
-        onMouseLeave: () => i((u) => u === b.id ? null : u),
+        title: `${m.label} (${w.side})`,
+        onMouseEnter: () => o(m.id),
+        onMouseLeave: () => o((f) => f === m.id ? null : f),
         children: [
-          /* @__PURE__ */ T("div", { className: `sysflow-port-anchor sysflow-port-${h.side}` }),
-          d && p && r && /* @__PURE__ */ T(
+          /* @__PURE__ */ Q("div", { className: `sysflow-port-anchor sysflow-port-${w.side}` }),
+          r && G && d && /* @__PURE__ */ Q(
             "button",
             {
               type: "button",
               className: "sysflow-port-quick-add-btn",
-              title: `Add connected node on "${b.label}"`,
-              onPointerDown: (u) => u.stopPropagation(),
-              onPointerUp: (u) => u.stopPropagation(),
-              onClick: (u) => {
-                u.preventDefault(), u.stopPropagation(), r(c, b.id, h.side);
+              title: `Add connected node on "${m.label}"`,
+              onPointerDown: (f) => f.stopPropagation(),
+              onPointerUp: (f) => f.stopPropagation(),
+              onClick: (f) => {
+                f.preventDefault(), f.stopPropagation(), d(c, m.id, w.side);
               },
               children: "+"
             }
           )
         ]
       },
-      b.id
+      m.id
     );
   }) });
-}, sg = ({
+}, hg = ({
   node: c,
   layout: t,
   selected: g = !1,
-  isDrawingEdge: a = !1,
-  isDrawingSource: s = !1,
-  direction: d = "LR",
-  edges: r,
+  isDrawingEdge: l = !1,
+  isDrawingSource: I = !1,
+  direction: r = "LR",
+  edges: d,
   portOptions: e,
-  enableQuickAdd: i = !1,
-  onAddConnectedNode: f,
-  onPointerDown: b,
-  onMouseEnter: h,
-  onMouseLeave: p,
-  onClick: u,
-  customRenderer: G
-}) => /* @__PURE__ */ gt(
+  enableQuickAdd: o = !1,
+  onAddConnectedNode: A,
+  onPointerDown: m,
+  onMouseEnter: w,
+  onMouseLeave: G,
+  onClick: f,
+  customRenderer: K
+}) => /* @__PURE__ */ et(
   "div",
   {
-    className: `sysflow-node ${g ? "sysflow-selected" : ""} ${s ? "sysflow-drawing-source" : ""} ${c.className || ""}`,
+    className: `sysflow-node ${g ? "sysflow-selected" : ""} ${I ? "sysflow-drawing-source" : ""} ${c.className || ""}`,
     style: {
       transform: `translate(${t.x}px, ${t.y}px)`,
       width: `${t.width}px`,
       height: `${t.height}px`
     },
-    onPointerDown: (L) => {
-      if (a) {
-        L.stopPropagation();
+    onPointerDown: (v) => {
+      if (l) {
+        v.stopPropagation();
         return;
       }
-      b == null || b(c, L);
+      m == null || m(c, v);
     },
-    onMouseEnter: () => h == null ? void 0 : h(c.id),
-    onMouseLeave: () => p == null ? void 0 : p(c.id),
-    onClick: u,
+    onMouseEnter: () => w == null ? void 0 : w(c.id),
+    onMouseLeave: () => G == null ? void 0 : G(c.id),
+    onClick: f,
     children: [
-      /* @__PURE__ */ T(
-        Ig,
+      /* @__PURE__ */ Q(
+        yg,
         {
           entity: c,
           layout: t,
-          direction: d,
-          edges: r,
+          direction: r,
+          edges: d,
           portOptions: e,
-          enableQuickAdd: i && !a,
-          onAddConnectedNode: f
+          enableQuickAdd: o && !l,
+          onAddConnectedNode: A
         }
       ),
-      G ? /* @__PURE__ */ T(G, { node: c, selected: g }) : /* @__PURE__ */ gt("div", { style: { padding: "10px 14px" }, children: [
-        /* @__PURE__ */ T("div", { style: { fontWeight: 600, fontSize: "13px" }, children: c.label }),
-        c.ports.length > 0 && /* @__PURE__ */ gt("div", { style: { fontSize: "11px", opacity: 0.6, marginTop: "4px" }, children: [
+      K ? /* @__PURE__ */ Q(K, { node: c, selected: g }) : /* @__PURE__ */ et("div", { style: { padding: "10px 14px" }, children: [
+        /* @__PURE__ */ Q("div", { style: { fontWeight: 600, fontSize: "13px" }, children: c.label }),
+        c.ports.length > 0 && /* @__PURE__ */ et("div", { style: { fontSize: "11px", opacity: 0.6, marginTop: "4px" }, children: [
           c.ports.length,
           " Port",
           c.ports.length > 1 ? "s" : ""
@@ -2124,95 +2151,95 @@ const og = ({
       ] })
     ]
   }
-), ig = ({
+), Bg = ({
   container: c,
   layout: t,
   selected: g,
-  isHovered: a = !1,
-  hasChildren: s = !1,
-  onToggleCollapse: d,
-  onPointerDown: r,
+  isHovered: l = !1,
+  hasChildren: I = !1,
+  onToggleCollapse: r,
+  onPointerDown: d,
   onMouseEnter: e,
-  onMouseLeave: i,
-  onClick: f,
-  customRenderer: b
-}) => /* @__PURE__ */ T(
+  onMouseLeave: o,
+  onClick: A,
+  customRenderer: m
+}) => /* @__PURE__ */ Q(
   "div",
   {
-    className: `sysflow-container ${g ? "sysflow-selected" : ""} ${a ? "sysflow-hovered" : ""} ${c.className || ""}`,
+    className: `sysflow-container ${g ? "sysflow-selected" : ""} ${l ? "sysflow-hovered" : ""} ${c.className || ""}`,
     style: {
       transform: `translate(${t.x}px, ${t.y}px)`,
       width: `${t.width}px`,
       height: `${t.height}px`
     },
-    onPointerDown: (h) => r(c, h),
+    onPointerDown: (w) => d(c, w),
     onMouseEnter: e,
-    onMouseLeave: i,
-    onClick: f,
-    children: b ? /* @__PURE__ */ T(
-      b,
+    onMouseLeave: o,
+    onClick: A,
+    children: m ? /* @__PURE__ */ Q(
+      m,
       {
         container: c,
         selected: g,
-        hasChildren: s,
-        onToggleCollapse: d
+        hasChildren: I,
+        onToggleCollapse: r
       }
-    ) : /* @__PURE__ */ gt(_t, { children: [
-      /* @__PURE__ */ gt("div", { className: "sysflow-container-header", children: [
-        /* @__PURE__ */ T("span", { className: "sysflow-container-title", title: c.label, children: c.label }),
-        /* @__PURE__ */ T(
+    ) : /* @__PURE__ */ et(Ie, { children: [
+      /* @__PURE__ */ et("div", { className: "sysflow-container-header", children: [
+        /* @__PURE__ */ Q("span", { className: "sysflow-container-title", title: c.label, children: c.label }),
+        /* @__PURE__ */ Q(
           "button",
           {
             className: "sysflow-collapse-btn",
-            onPointerDown: (h) => h.stopPropagation(),
-            onPointerUp: (h) => h.stopPropagation(),
-            onClick: (h) => {
-              h.stopPropagation(), d(c.id, !c.collapsed);
+            onPointerDown: (w) => w.stopPropagation(),
+            onPointerUp: (w) => w.stopPropagation(),
+            onClick: (w) => {
+              w.stopPropagation(), r(c.id, !c.collapsed);
             },
             children: c.collapsed ? "Expand ⊞" : "Collapse ⊟"
           }
         )
       ] }),
-      !c.collapsed && !s && /* @__PURE__ */ T("div", { className: "sysflow-container-empty-hint", children: "Drop tasks here" })
+      !c.collapsed && !I && /* @__PURE__ */ Q("div", { className: "sysflow-container-empty-hint", children: "Drop tasks here" })
     ] })
   }
 );
-function Vt(c) {
+function zt(c) {
   return Math.max(0, Math.min(1, c));
 }
-function Cg({
+function wg({
   containerRef: c,
   enabled: t,
   pointerRef: g,
-  panBy: a,
-  onScrollTick: s,
-  edgeThreshold: d = 48,
-  maxSpeed: r = 900
+  panBy: l,
+  onScrollTick: I,
+  edgeThreshold: r = 48,
+  maxSpeed: d = 900
 }) {
-  const e = Ct(s);
-  e.current = s, pt(() => {
+  const e = it(I);
+  e.current = I, Kt(() => {
     if (!t) return;
-    let i = 0, f = performance.now();
-    const b = (h) => {
-      var L;
-      const p = Math.min((h - f) / 1e3, 0.05);
-      f = h;
-      const u = c.current, G = g.current;
-      if (u && G) {
-        const I = u.getBoundingClientRect();
-        let o = 0, C = 0;
-        const n = G.x - I.left, l = I.right - G.x, w = G.y - I.top, H = I.bottom - G.y;
-        if (n < d ? o += Vt(1 - n / d) : l < d && (o -= Vt(1 - l / d)), w < d ? C += Vt(1 - w / d) : H < d && (C -= Vt(1 - H / d)), o !== 0 || C !== 0) {
-          const S = Math.sign(o) * o * o * r * p, E = Math.sign(C) * C * C * r * p;
-          a(S, E), (L = e.current) == null || L.call(e, G);
+    let o = 0, A = performance.now();
+    const m = (w) => {
+      var v;
+      const G = Math.min((w - A) / 1e3, 0.05);
+      A = w;
+      const f = c.current, K = g.current;
+      if (f && K) {
+        const s = f.getBoundingClientRect();
+        let n = 0, u = 0;
+        const i = K.x - s.left, y = s.right - K.x, S = K.y - s.top, k = s.bottom - K.y;
+        if (i < r ? n += zt(1 - i / r) : y < r && (n -= zt(1 - y / r)), S < r ? u += zt(1 - S / r) : k < r && (u -= zt(1 - k / r)), n !== 0 || u !== 0) {
+          const B = Math.sign(n) * n * n * d * G, Z = Math.sign(u) * u * u * d * G;
+          l(B, Z), (v = e.current) == null || v.call(e, K);
         }
       }
-      i = requestAnimationFrame(b);
+      o = requestAnimationFrame(m);
     };
-    return i = requestAnimationFrame(b), () => cancelAnimationFrame(i);
-  }, [t, c, g, a, d, r]);
+    return o = requestAnimationFrame(m), () => cancelAnimationFrame(o);
+  }, [t, c, g, l, r, d]);
 }
-const dg = {
+const bg = {
   bg: "--sysflow-bg",
   grid: "--sysflow-grid",
   nodeBg: "--sysflow-node-bg",
@@ -2235,547 +2262,665 @@ const dg = {
   panelBtnText: "--sysflow-panel-btn-text",
   shadow: "--sysflow-shadow"
 };
-function cg(c) {
+function mg(c) {
   if (!c) return {};
   const t = {};
-  for (const [g, a] of Object.entries(c))
-    if (a !== void 0) {
-      const s = dg[g] || `--sysflow-${g.replace(/([A-Z])/g, "-$1").toLowerCase()}`;
-      t[s] = a;
+  for (const [g, l] of Object.entries(c))
+    if (l !== void 0) {
+      const I = bg[g] || `--sysflow-${g.replace(/([A-Z])/g, "-$1").toLowerCase()}`;
+      t[I] = l;
     }
   return t;
 }
-const rg = new $e(), Bg = ({
+const Sg = new rg(), kg = ({
   graph: c,
   onChange: t,
   history: g,
-  enableShortcuts: a = !0,
-  onNodeClick: s,
-  layoutEngine: d,
-  interactionStrategy: r = rg,
+  enableShortcuts: l = !0,
+  onNodeClick: I,
+  layoutEngine: r,
+  interactionStrategy: d = Sg,
   direction: e = "TB",
-  layoutOptions: i,
-  portPlacementMode: f,
-  routing: b,
-  showEdgeArrows: h = !0,
-  nodeTypes: p,
-  containerTypes: u,
-  zoomBounds: G,
-  className: L = "",
-  selectedIds: I = [],
-  theme: o = "dark",
-  themeTokens: C,
-  style: n,
-  enableQuickAdd: l,
-  enableEdgeQuickAdd: w,
-  isDrawingEdge: H,
-  onDrawingEdgeChange: S,
-  onNodeCreate: E,
-  onEdgeCreate: y,
-  onNodeDelete: K,
-  onContainerDelete: A,
-  onEdgeDelete: m,
-  edgeScrollMode: Y = "always",
-  edgeScrollThreshold: P = 15,
+  layoutOptions: o,
+  portPlacementMode: A,
+  routing: m,
+  showEdgeArrows: w = !0,
+  nodeTypes: G,
+  containerTypes: f,
+  zoomBounds: K,
+  className: v = "",
+  selectedIds: s = [],
+  theme: n = "dark",
+  themeTokens: u,
+  style: i,
+  enableQuickAdd: y,
+  enableEdgeQuickAdd: S,
+  isDrawingEdge: k,
+  onDrawingEdgeChange: B,
+  onNodeCreate: Z,
+  onEdgeCreate: h,
+  onNodeDelete: p,
+  onContainerDelete: a,
+  onEdgeDelete: b,
+  edgeScrollMode: D = "always",
+  edgeScrollThreshold: X = 15,
   edgeScrollSpeed: M = 900
 }) => {
-  var ne, Ie, se;
-  const N = Ct(null), Z = Ct(null);
-  !d && !Z.current && (Z.current = new Ue());
-  const F = d || Z.current, {
-    transform: V,
-    panBy: W,
-    screenToWorld: x,
-    onWheel: v,
-    startPan: Q,
-    updatePan: J,
-    endPan: It,
+  var ae, Ae, ue;
+  const E = it(null), H = it(null);
+  !r && !H.current && (H.current = new Cg());
+  const T = r || H.current, {
+    transform: W,
+    panBy: V,
+    screenToWorld: Y,
+    startPan: N,
+    updatePan: F,
+    endPan: j,
+    applyPinch: It,
     resetTransform: dt,
-    zoomIn: U,
-    zoomOut: ct,
+    zoomIn: J,
+    zoomOut: lt,
     zoomToFit: Bt,
     isPanning: $
-  } = _e(N, G), { measurements: _, registerMeasureElement: ht } = qe(c), [it, Qt] = at({ nodes: {}, containers: {} }), [Mt, Zt] = at(!1), q = H ?? Mt, St = j(
-    (B) => {
-      H === void 0 && Zt(B), S == null || S(B);
+  } = cg(E, K), { measurements: _, registerMeasureElement: bt } = dg(c), [Ct, jt] = ct({ nodes: {}, containers: {} }), [Jt, Yt] = ct(!1), q = k ?? Jt, vt = O(
+    (C) => {
+      k === void 0 && Yt(C), B == null || B(C);
     },
-    [H, S]
-  ), [z, Et] = at(null), [Tt, mt] = at(null), [tt, ft] = at(null);
-  pt(() => {
-    q || (Et(null), mt(null), ft(null));
+    [k, B]
+  ), [z, Qt] = ct(null), [Ut, Gt] = ct(null), [tt, wt] = ct(null);
+  Kt(() => {
+    q || (Qt(null), Gt(null), wt(null));
   }, [q]);
-  const yt = Jt(
+  const mt = ne(
     () => ({
       direction: e,
-      mode: f ?? (e === "TB" || e === "BT" ? "strict-flow" : "perimeter-optimized"),
-      nodeLayouts: it.nodes
+      mode: A ?? (e === "TB" || e === "BT" ? "strict-flow" : "perimeter-optimized"),
+      nodeLayouts: Ct.nodes
     }),
-    [e, f, it.nodes]
-  ), ee = (i == null ? void 0 : i.mode) === "flow" || f === "strict-flow", [ot, Lt] = at(null), Nt = Ct(null), Rt = Ct(!1), {
-    dragState: rt,
-    hoveredContainerId: ye,
-    handlePointerDown: ge,
-    handlePointerMove: we,
-    handlePointerUp: Ft,
-    updateDragAtScreenPos: Ot,
-    consumeSuppressClick: be
-  } = tg(
+    [e, A, Ct.nodes]
+  ), re = (o == null ? void 0 : o.mode) === "flow" || A === "strict-flow", [ot, Zt] = ct(null), Dt = it(null), [St, Rt] = ct("select"), [Le, $t] = ct(!1), [ke, Et] = ct(!1), Lt = it(!1), yt = it(/* @__PURE__ */ new Map()), ht = it(null), _t = O(
+    (C, x) => !!(C.button === 1 || C.button === 2 || Lt.current || St === "pan" || C.pointerType === "touch" && x),
+    [St]
+  ), {
+    dragState: at,
+    hoveredContainerId: xe,
+    handlePointerDown: ce,
+    handlePointerMove: He,
+    handlePointerUp: qt,
+    updateDragAtScreenPos: te,
+    consumeSuppressClick: Ye
+  } = lg(
     c,
-    it,
-    r,
-    x,
+    Ct,
+    d,
+    Y,
     t,
-    I
-  ), kt = () => typeof crypto < "u" && crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (B) => {
-    const D = Math.random() * 16 | 0;
-    return (B === "x" ? D : D & 3 | 8).toString(16);
-  }), Pt = Ct(null), Kt = Ct(null), [xt, Xt] = at(!1), oe = j((B, D) => {
-    Pt.current = { x: B, y: D }, Kt.current = { x: B, y: D }, Xt(!1);
-  }, []), zt = j(
-    (B, D) => {
-      Pt.current = { x: B, y: D }, !xt && Kt.current && Math.hypot(
-        B - Kt.current.x,
-        D - Kt.current.y
-      ) > 4 && Xt(!0);
+    s
+  ), Nt = () => typeof crypto < "u" && crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (C) => {
+    const x = Math.random() * 16 | 0;
+    return (C === "x" ? x : x & 3 | 8).toString(16);
+  }), kt = it(null), xt = it(null), [Pt, Ft] = ct(!1), de = O((C, x) => {
+    kt.current = { x: C, y: x }, xt.current = { x: C, y: x }, Ft(!1);
+  }, []), ee = O(
+    (C, x) => {
+      kt.current = { x: C, y: x }, !Pt && xt.current && Math.hypot(
+        C - xt.current.x,
+        x - xt.current.y
+      ) > 4 && Ft(!0);
     },
-    [xt]
-  ), Se = !!rt && xt || !!ot && xt || !!(q && z && !tt) && xt, me = Y === "off" || $.current || tt ? !1 : Y === "always" ? !0 : Se;
-  Cg({
-    containerRef: N,
-    enabled: me,
-    pointerRef: Pt,
-    panBy: W,
-    edgeThreshold: P,
+    [Pt]
+  ), ve = !!at && Pt || !!ot && Pt || !!(q && z && !tt) && Pt, De = D === "off" || $.current || ht.current || tt ? !1 : D === "always" ? !0 : ve;
+  wg({
+    containerRef: E,
+    enabled: De,
+    pointerRef: kt,
+    panBy: V,
+    edgeThreshold: X,
     maxSpeed: M,
-    onScrollTick: (B) => {
-      const D = x(B.x, B.y);
-      q && z && mt(D), ot && Lt(
-        (k) => k ? { ...k, currentX: D.x, currentY: D.y } : null
-      ), !q && rt && Ot(B.x, B.y);
+    onScrollTick: (C) => {
+      const x = Y(C.x, C.y);
+      q && z && Gt(x), ot && Zt(
+        (P) => P ? { ...P, currentX: x.x, currentY: x.y } : null
+      ), !q && at && te(C.x, C.y);
     }
-  }), pt(() => {
-    if (!rt) return;
-    const B = (k) => {
-      var X;
-      zt(k.clientX, k.clientY), (X = N.current) != null && X.contains(k.target) || Ot(k.clientX, k.clientY);
-    }, D = (k) => {
-      var X;
-      (X = N.current) != null && X.contains(k.target) || Ft(k), Kt.current = null, Xt(!1);
+  }), Kt(() => {
+    if (!at) return;
+    const C = (P) => {
+      var L;
+      ee(P.clientX, P.clientY), (L = E.current) != null && L.contains(P.target) || te(P.clientX, P.clientY);
+    }, x = (P) => {
+      var L;
+      (L = E.current) != null && L.contains(P.target) || qt(P), xt.current = null, Ft(!1);
     };
-    return window.addEventListener("pointermove", B), window.addEventListener("pointerup", D), () => {
-      window.removeEventListener("pointermove", B), window.removeEventListener("pointerup", D);
+    return window.addEventListener("pointermove", C), window.addEventListener("pointerup", x), () => {
+      window.removeEventListener("pointermove", C), window.removeEventListener("pointerup", x);
     };
-  }, [rt, zt, Ot, Ft]);
-  const Wt = j(
-    (B, D) => {
-      if (!B.ports || B.ports.length === 0) return [];
-      if (!ee)
-        return B.ports;
-      const R = D === "source" ? e === "BT" ? "top" : e === "TB" ? "bottom" : e === "LR" ? "right" : "left" : e === "BT" ? "bottom" : e === "TB" ? "top" : e === "LR" ? "left" : "right", et = it.nodes[B.id], st = et ? vt(
-        B,
-        et,
+  }, [at, ee, te, qt]);
+  const Ot = O(
+    (C, x) => {
+      if (!C.ports || C.ports.length === 0) return [];
+      if (!re)
+        return C.ports;
+      const R = x === "source" ? e === "BT" ? "top" : e === "TB" ? "bottom" : e === "LR" ? "right" : "left" : e === "BT" ? "bottom" : e === "TB" ? "top" : e === "LR" ? "left" : "right", U = Ct.nodes[C.id], gt = U ? Tt(
+        C,
+        U,
         e,
         c.edges,
-        yt
+        mt
       ) : null;
-      return B.ports.filter((lt) => {
-        var ut;
-        return (((ut = st == null ? void 0 : st.get(lt.id)) == null ? void 0 : ut.side) ?? lt.side) === R;
+      return C.ports.filter((At) => {
+        var ft;
+        return (((ft = gt == null ? void 0 : gt.get(At.id)) == null ? void 0 : ft.side) ?? At.side) === R;
       });
     },
-    [ee, e, it.nodes, c.edges, yt]
-  ), jt = j(
-    (B, D, k, X, R) => {
-      if (B === k) return;
-      const et = `${B}:${D}->${k}:${X}`;
-      R != null && R.has(et) || Object.values(c.edges).some(
-        (lt) => lt.sourceId === B && lt.sourcePortId === D && lt.targetId === k && lt.targetPortId === X
-      ) || (R == null || R.add(et), t({
+    [re, e, Ct.nodes, c.edges, mt]
+  ), ge = O(
+    (C, x, P, L, R) => {
+      if (C === P) return;
+      const U = `${C}:${x}->${P}:${L}`;
+      R != null && R.has(U) || Object.values(c.edges).some(
+        (At) => At.sourceId === C && At.sourcePortId === x && At.targetId === P && At.targetPortId === L
+      ) || (R == null || R.add(U), t({
         type: "EDGE_CREATE",
         payload: {
           edge: {
-            sourceId: B,
-            sourcePortId: D,
-            targetId: k,
-            targetPortId: X
+            sourceId: C,
+            sourcePortId: x,
+            targetId: P,
+            targetPortId: L
           }
         }
       }));
     },
     [c.edges, t]
-  ), wt = j(() => {
-    Et(null), mt(null), ft(null), St(!1);
-  }, [St]), Ht = j(
-    (B, D, k = /* @__PURE__ */ new Set()) => {
-      for (let X = 0; X < D.length; X++) {
-        const R = D[X];
-        if (R === B.nodeId) continue;
-        const et = c.nodes[R];
-        if (!et) continue;
-        const st = Wt(et, "destination");
-        if (st.length !== 0)
-          if (st.length === 1)
-            jt(
-              B.nodeId,
-              B.portId,
-              et.id,
-              st[0].id,
-              k
+  ), Ht = O(() => {
+    Qt(null), Gt(null), wt(null), vt(!1);
+  }, [vt]), Xt = O(
+    (C, x, P = /* @__PURE__ */ new Set()) => {
+      for (let L = 0; L < x.length; L++) {
+        const R = x[L];
+        if (R === C.nodeId) continue;
+        const U = c.nodes[R];
+        if (!U) continue;
+        const gt = Ot(U, "destination");
+        if (gt.length !== 0)
+          if (gt.length === 1)
+            ge(
+              C.nodeId,
+              C.portId,
+              U.id,
+              gt[0].id,
+              P
             );
           else {
-            ft({
+            wt({
               role: "destination",
-              node: et,
-              candidatePorts: st,
-              source: B,
-              remainingDestNodeIds: D.slice(X + 1)
+              node: U,
+              candidatePorts: gt,
+              source: C,
+              remainingDestNodeIds: x.slice(L + 1)
             });
             return;
           }
       }
-      wt();
+      Ht();
     },
-    [c.nodes, Wt, jt, wt]
-  ), Yt = Jt(() => {
+    [c.nodes, Ot, ge, Ht]
+  ), Wt = ne(() => {
     if (!z) return null;
-    const B = c.nodes[z.nodeId], D = it.nodes[z.nodeId];
-    if (!B || !D) return null;
-    const X = vt(
-      B,
-      D,
+    const C = c.nodes[z.nodeId], x = Ct.nodes[z.nodeId];
+    if (!C || !x) return null;
+    const L = Tt(
+      C,
+      x,
       e,
       c.edges,
-      yt
+      mt
     ).get(z.portId);
-    return X ? { x: X.worldX, y: X.worldY } : {
-      x: D.x + D.width / 2,
-      y: D.y + D.height / 2
+    return L ? { x: L.worldX, y: L.worldY } : {
+      x: x.x + x.width / 2,
+      y: x.y + x.height / 2
     };
-  }, [z, c.nodes, c.edges, it.nodes, e, yt]), Ke = j(
-    (B, D, k) => {
+  }, [z, c.nodes, c.edges, Ct.nodes, e, mt]), Ee = O(
+    (C, x, P) => {
       if (!tt) {
         if (!z) {
-          const X = Wt(B, "source");
-          if (X.length === 0) return;
-          X.length === 1 ? (Et({ nodeId: B.id, portId: X[0].id }), mt(x(D, k)), oe(D, k)) : ft({
+          const L = Ot(C, "source");
+          if (L.length === 0) return;
+          L.length === 1 ? (Qt({ nodeId: C.id, portId: L[0].id }), Gt(Y(x, P)), de(x, P)) : wt({
             role: "source",
-            node: B,
-            candidatePorts: X
+            node: C,
+            candidatePorts: L
           });
           return;
         }
-        B.id !== z.nodeId && Ht(z, [B.id]);
+        C.id !== z.nodeId && Xt(z, [C.id]);
       }
     },
     [
       tt,
       z,
-      Wt,
-      x,
-      Ht
+      Ot,
+      Y,
+      Xt
     ]
-  ), Ge = (B) => {
+  ), Ne = (C) => {
     if (tt) {
       if (tt.role === "source") {
-        const D = {
+        const x = {
           nodeId: tt.node.id,
-          portId: B.id
-        }, k = it.nodes[tt.node.id];
-        if (k) {
-          const R = vt(
+          portId: C.id
+        }, P = Ct.nodes[tt.node.id];
+        if (P) {
+          const R = Tt(
             tt.node,
-            k,
+            P,
             e,
             c.edges,
-            yt
-          ).get(B.id);
-          R && mt({ x: R.worldX, y: R.worldY });
+            mt
+          ).get(C.id);
+          R && Gt({ x: R.worldX, y: R.worldY });
         }
-        Et(D), ft(null);
+        Qt(x), wt(null);
       } else if (tt.role === "destination" && tt.source) {
-        const D = tt.source, k = tt.remainingDestNodeIds || [];
-        jt(D.nodeId, D.portId, tt.node.id, B.id), ft(null), k.length > 0 ? Ht(D, k) : wt();
+        const x = tt.source, P = tt.remainingDestNodeIds || [];
+        ge(x.nodeId, x.portId, tt.node.id, C.id), wt(null), P.length > 0 ? Xt(x, P) : Ht();
       }
     }
   };
-  pt(() => {
-    const B = (k) => {
-      var st, lt, At, ut;
-      if (k.target instanceof HTMLInputElement || k.target instanceof HTMLTextAreaElement || k.target instanceof HTMLSelectElement || k.target instanceof HTMLElement && k.target.isContentEditable)
+  Kt(() => {
+    const C = (L) => {
+      var At, ut, ft, nt;
+      if (L.target instanceof HTMLInputElement || L.target instanceof HTMLTextAreaElement || L.target instanceof HTMLSelectElement || L.target instanceof HTMLElement && L.target.isContentEditable)
         return;
-      const X = k.ctrlKey || k.metaKey, R = k.key.toLowerCase();
-      if (k.key === "Escape") {
-        k.preventDefault(), Lt(null), Nt.current = null, (q || tt || z) && wt(), t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
-        return;
-      }
-      if (a !== !1 && !X && !k.altKey && R === "e") {
-        k.preventDefault(), q ? wt() : St(!0);
+      const R = L.ctrlKey || L.metaKey, U = L.key.toLowerCase();
+      if (L.key === "Escape") {
+        L.preventDefault(), Zt(null), Dt.current = null, (q || tt || z) && Ht(), t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
         return;
       }
-      if (k.key === "Delete" || k.key === "Backspace") {
+      if (l !== !1 && !R && !L.altKey) {
+        if (U === "v") {
+          L.preventDefault(), Rt("select");
+          return;
+        }
+        if (U === "h") {
+          L.preventDefault(), Rt("pan");
+          return;
+        }
+      }
+      if (L.key === "Delete" || L.key === "Backspace") {
         if (q) return;
-        if (k.preventDefault(), I.length > 0) {
-          if (K || m || A)
-            for (const O of I)
-              c.nodes[O] ? K == null || K(O) : c.containers[O] ? (st = A || K) == null || st(O) : c.edges[O] && (m == null || m(O));
-          g != null && g.deleteSelection && g.deleteSelection(I), t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
+        if (L.preventDefault(), s.length > 0) {
+          if (p || b || a)
+            for (const rt of s)
+              c.nodes[rt] ? p == null || p(rt) : c.containers[rt] ? (At = a || p) == null || At(rt) : c.edges[rt] && (b == null || b(rt));
+          g != null && g.deleteSelection && g.deleteSelection(s), t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
         }
         return;
       }
-      if (a !== !1 && g) {
-        if (X && R === "z") {
-          k.preventDefault(), k.shiftKey ? g.redo() : g.undo();
+      if (l !== !1 && g) {
+        if (R && U === "z") {
+          L.preventDefault(), L.shiftKey ? g.redo() : g.undo();
           return;
         }
-        if (X && R === "y") {
-          k.preventDefault(), g.redo();
+        if (R && U === "y") {
+          L.preventDefault(), g.redo();
           return;
         }
-        if (X && R === "c" && I.length > 0) {
-          k.preventDefault(), (lt = g.copyEntity) == null || lt.call(g, I);
+        if (R && U === "c" && s.length > 0) {
+          L.preventDefault(), (ut = g.copyEntity) == null || ut.call(g, s);
           return;
         }
-        if (X && R === "x" && I.length > 0) {
-          k.preventDefault(), (At = g.cutEntity) == null || At.call(g, I), t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
+        if (R && U === "x" && s.length > 0) {
+          L.preventDefault(), (ft = g.cutEntity) == null || ft.call(g, s), t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
           return;
         }
-        if (X && R === "v") {
-          k.preventDefault();
-          const O = (ut = g.pasteEntity) == null ? void 0 : ut.call(g);
-          Array.isArray(O) && O.length > 0 && t({
+        if (R && U === "v") {
+          L.preventDefault();
+          const rt = (nt = g.pasteEntity) == null ? void 0 : nt.call(g);
+          Array.isArray(rt) && rt.length > 0 && t({
             type: "SELECTION_CHANGE",
-            payload: { selectedIds: O }
+            payload: { selectedIds: rt }
           });
           return;
         }
       }
-      if (k.code === "Space" && (Rt.current = !0), R === "f" && !X) {
-        k.preventDefault(), Bt(it);
+      if (L.code === "Space" && (L.preventDefault(), Lt.current = !0, $t(!0)), U === "f" && !R) {
+        L.preventDefault(), Bt(Ct);
         return;
       }
-      if (X && R === "a" && !q) {
-        k.preventDefault();
-        const O = [
+      if (R && U === "a" && !q) {
+        L.preventDefault();
+        const rt = [
           ...Object.keys(c.nodes),
           ...Object.keys(c.containers)
         ];
-        t({ type: "SELECTION_CHANGE", payload: { selectedIds: O } });
+        t({ type: "SELECTION_CHANGE", payload: { selectedIds: rt } });
         return;
       }
-      const et = Object.keys(c.nodes);
-      if (!(et.length === 0 || q) && k.key === "Tab") {
-        k.preventDefault();
-        const O = I.length > 0 ? et.indexOf(I[0]) : -1;
-        let Gt;
-        k.shiftKey ? Gt = O <= 0 ? et.length - 1 : O - 1 : Gt = (O + 1) % et.length, t({ type: "SELECTION_CHANGE", payload: { selectedIds: [et[Gt]] } });
+      const gt = Object.keys(c.nodes);
+      if (!(gt.length === 0 || q) && L.key === "Tab") {
+        L.preventDefault();
+        const rt = s.length > 0 ? gt.indexOf(s[0]) : -1;
+        let Vt;
+        L.shiftKey ? Vt = rt <= 0 ? gt.length - 1 : rt - 1 : Vt = (rt + 1) % gt.length, t({ type: "SELECTION_CHANGE", payload: { selectedIds: [gt[Vt]] } });
       }
-    }, D = (k) => {
-      k.code === "Space" && (Rt.current = !1);
+    }, x = (L) => {
+      L.code === "Space" && (Lt.current = !1, $t(!1));
+    }, P = () => {
+      Lt.current = !1, $t(!1);
     };
-    return window.addEventListener("keydown", B), window.addEventListener("keyup", D), () => {
-      window.removeEventListener("keydown", B), window.removeEventListener("keyup", D);
+    return window.addEventListener("keydown", C), window.addEventListener("keyup", x), window.addEventListener("blur", P), () => {
+      window.removeEventListener("keydown", C), window.removeEventListener("keyup", x), window.removeEventListener("blur", P);
     };
   }, [
     c,
-    it,
-    I,
+    Ct,
+    s,
     Bt,
     t,
     g,
+    l,
+    p,
     a,
-    K,
-    A,
-    m,
+    b,
     q,
     tt,
     z,
-    St,
-    wt
+    vt,
+    Ht
   ]);
-  const pe = j(
-    (B, D, k) => {
-      var Gt;
-      const X = kt(), R = kt(), et = B.ports.find((Ne) => Ne.id === D), st = ((Gt = et == null ? void 0 : et.label) == null ? void 0 : Gt.toLowerCase()) || "", lt = st === "in" || st.startsWith("in_") || st.endsWith("_in"), At = st === "out" || st.startsWith("out_") || st.endsWith("_out"), O = lt ? !0 : At ? !1 : e === "BT" && k === "bottom" || e === "TB" && k === "top" || e === "LR" && k === "left" || e === "RL" && k === "right";
-      E && y ? (E({
-        id: X,
-        type: B.type || "FlowTask",
-        label: `New ${B.type || "Task"}`,
-        parentId: B.parentId ?? null
-      }), O ? y(X, B.id, R) : y(B.id, X, R)) : t({
+  const Pe = O(
+    (C, x, P) => {
+      var rt;
+      const L = Nt(), R = Nt(), U = C.ports.find((Vt) => Vt.id === x), gt = ((rt = U == null ? void 0 : U.label) == null ? void 0 : rt.toLowerCase()) || "", At = gt === "in" || gt.startsWith("in_") || gt.endsWith("_in"), ut = gt === "out" || gt.startsWith("out_") || gt.endsWith("_out"), nt = At ? !0 : ut ? !1 : e === "BT" && P === "bottom" || e === "TB" && P === "top" || e === "LR" && P === "left" || e === "RL" && P === "right";
+      Z && h ? (Z({
+        id: L,
+        type: C.type || "FlowTask",
+        label: `New ${C.type || "Task"}`,
+        parentId: C.parentId ?? null
+      }), nt ? h(L, C.id, R) : h(C.id, L, R)) : t({
         type: "NODE_ADD_CONNECTED",
         payload: {
-          sourceNode: B,
-          position: k,
-          portId: D,
+          sourceNode: C,
+          position: P,
+          portId: x,
           direction: e,
-          suggestedNewNodeId: X,
+          suggestedNewNodeId: L,
           suggestedNewEdgeId: R
         }
       }), t({
         type: "SELECTION_CHANGE",
-        payload: { selectedIds: [X] }
+        payload: { selectedIds: [L] }
       });
     },
-    [e, t, E, y]
-  ), Ze = j(
-    (B) => {
-      const D = kt(), k = kt(), X = kt(), R = c.nodes[B.sourceId], et = (R == null ? void 0 : R.type) || "FlowTask";
-      E && y && m ? (m(B.id), E({
-        id: D,
-        type: et,
-        label: `New ${et}`,
+    [e, t, Z, h]
+  ), Xe = O(
+    (C) => {
+      const x = Nt(), P = Nt(), L = Nt(), R = c.nodes[C.sourceId], U = (R == null ? void 0 : R.type) || "FlowTask";
+      Z && h && b ? (b(C.id), Z({
+        id: x,
+        type: U,
+        label: `New ${U}`,
         parentId: (R == null ? void 0 : R.parentId) ?? null
-      }), y(B.sourceId, D, k), y(D, B.targetId, X)) : t({
+      }), h(C.sourceId, x, P), h(x, C.targetId, L)) : t({
         type: "EDGE_SPLIT_INSERT_NODE",
         payload: {
-          edge: B,
+          edge: C,
           direction: e,
-          suggestedNewNodeId: D,
-          suggestedNewEdge1Id: k,
-          suggestedNewEdge2Id: X
+          suggestedNewNodeId: x,
+          suggestedNewEdge1Id: P,
+          suggestedNewEdge2Id: L
         }
       }), t({
         type: "SELECTION_CHANGE",
-        payload: { selectedIds: [D] }
+        payload: { selectedIds: [x] }
       });
     },
-    [e, c.nodes, t, E, y, m]
+    [e, c.nodes, t, Z, h, b]
   );
-  pt(() => {
-    let B = !1, D = 16 / 9;
-    if (N.current) {
-      const X = N.current.getBoundingClientRect();
-      X.width > 0 && X.height > 0 && (D = X.width / X.height);
+  Kt(() => {
+    let C = !1, x = 16 / 9;
+    if (E.current) {
+      const L = E.current.getBoundingClientRect();
+      L.width > 0 && L.height > 0 && (x = L.width / L.height);
     }
-    const k = {
+    const P = {
       direction: e,
-      aspectRatio: D,
-      ...i
+      aspectRatio: x,
+      ...o
     };
-    return F.execute(c, _, k).then((X) => {
-      B || Qt(X);
+    return T.execute(c, _, P).then((L) => {
+      C || jt(L);
     }), () => {
-      B = !0;
+      C = !0;
     };
-  }, [c, _, F, e, i]);
-  const Le = (B) => {
-    if (B.button === 1 || Rt.current) {
-      Q(B.clientX, B.clientY);
+  }, [c, _, T, e, o]);
+  const We = (C) => {
+    const x = C.target;
+    if (!(x.closest(".sysflow-controls-panel") || x.closest(".sysflow-port-modal-backdrop") || x.closest(".sysflow-drawing-banner")) && (yt.current.set(C.pointerId, {
+      x: C.clientX,
+      y: C.clientY,
+      pointerType: C.pointerType
+    }), yt.current.size === 2)) {
+      j(), Et(!1), Zt(null), Dt.current = null;
+      const P = Array.from(yt.current.values()), L = Math.hypot(P[1].x - P[0].x, P[1].y - P[0].y) || 1, R = (P[0].x + P[1].x) / 2, U = (P[0].y + P[1].y) / 2, gt = Y(R, U);
+      ht.current = {
+        startDist: L,
+        startZoom: W.zoom,
+        worldMidX: gt.x,
+        worldMidY: gt.y
+      };
+    }
+  }, Ve = (C) => {
+    if (yt.current.has(C.pointerId) && (yt.current.set(C.pointerId, {
+      x: C.clientX,
+      y: C.clientY,
+      pointerType: C.pointerType
+    }), ht.current && yt.current.size === 2)) {
+      C.stopPropagation();
+      const x = Array.from(yt.current.values()), P = Math.hypot(x[1].x - x[0].x, x[1].y - x[0].y) || 1, L = (x[0].x + x[1].x) / 2, R = (x[0].y + x[1].y) / 2, U = ht.current.startZoom * (P / ht.current.startDist);
+      It(
+        ht.current.worldMidX,
+        ht.current.worldMidY,
+        L,
+        R,
+        U
+      );
+    }
+  }, le = (C) => {
+    if (yt.current.delete(C.pointerId), ht.current && yt.current.size < 2)
+      if (ht.current = null, C.pointerType === "touch" && (kt.current = null), yt.current.size === 1) {
+        const x = Array.from(yt.current.values())[0];
+        N(x.x, x.y), Et(!0);
+      } else
+        j(), Et(!1);
+  }, Me = (C) => {
+    if (ht.current) return;
+    const x = C.target, P = x === E.current || x.classList.contains("sysflow-viewport") || x.classList.contains("sysflow-dom-layer") || x.tagName.toLowerCase() === "svg";
+    if (_t(C, P)) {
+      C.currentTarget.setPointerCapture(C.pointerId), N(C.clientX, C.clientY), Et(!0);
       return;
     }
-    const D = B.target, k = D === N.current || D.classList.contains("sysflow-viewport") || D.classList.contains("sysflow-dom-layer") || D.tagName.toLowerCase() === "svg";
-    if (B.button === 0 && k) {
-      B.currentTarget.setPointerCapture(B.pointerId);
-      const X = x(B.clientX, B.clientY);
-      Nt.current = { x: B.clientX, y: B.clientY }, oe(B.clientX, B.clientY), Lt({
-        startX: X.x,
-        startY: X.y,
-        currentX: X.x,
-        currentY: X.y
+    if (C.button === 0 && P) {
+      C.currentTarget.setPointerCapture(C.pointerId);
+      const L = Y(C.clientX, C.clientY);
+      Dt.current = { x: C.clientX, y: C.clientY }, de(C.clientX, C.clientY), Zt({
+        startX: L.x,
+        startY: L.y,
+        currentX: L.x,
+        currentY: L.y
       }), q || t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
     }
-  }, ke = (B) => {
-    if (zt(B.clientX, B.clientY), q && z && mt(x(B.clientX, B.clientY)), $.current)
-      J(B.clientX, B.clientY);
-    else if (ot) {
-      const D = x(B.clientX, B.clientY);
-      Lt(
-        (k) => k ? { ...k, currentX: D.x, currentY: D.y } : null
-      );
-    } else !q && rt && we(B);
-  }, xe = (B) => {
-    if (Kt.current = null, Xt(!1), B.currentTarget.hasPointerCapture(B.pointerId) && B.currentTarget.releasePointerCapture(B.pointerId), $.current && It(), ot) {
-      const D = Math.min(ot.startX, ot.currentX), k = Math.min(ot.startY, ot.currentY), X = Math.max(ot.startX, ot.currentX), R = Math.max(ot.startY, ot.currentY), et = Nt.current, lt = (et ? Math.hypot(B.clientX - et.x, B.clientY - et.y) : 0) > 5 || X - D > 4 || R - k > 4;
+  }, Te = (C) => {
+    if (!ht.current)
+      if (C.pointerType !== "touch" && ee(C.clientX, C.clientY), q && z && Gt(Y(C.clientX, C.clientY)), $.current)
+        F(C.clientX, C.clientY);
+      else if (ot) {
+        const x = Y(C.clientX, C.clientY);
+        Zt(
+          (P) => P ? { ...P, currentX: x.x, currentY: x.y } : null
+        );
+      } else !q && at && He(C);
+  }, Qe = (C) => {
+    if (xt.current = null, Ft(!1), C.pointerType === "touch" && (kt.current = null), C.currentTarget.hasPointerCapture(C.pointerId) && C.currentTarget.releasePointerCapture(C.pointerId), $.current && (j(), Et(!1)), ot) {
+      const x = Math.min(ot.startX, ot.currentX), P = Math.min(ot.startY, ot.currentY), L = Math.max(ot.startX, ot.currentX), R = Math.max(ot.startY, ot.currentY), U = Dt.current, At = (U ? Math.hypot(C.clientX - U.x, C.clientY - U.y) : 0) > 5 || L - x > 4 || R - P > 4;
       if (q) {
-        if (!lt)
-          wt(), t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
+        if (!At)
+          Ht(), t({ type: "SELECTION_CHANGE", payload: { selectedIds: [] } });
         else if (z) {
-          const At = [];
-          for (const [ut, O] of Object.entries(it.nodes))
-            ut !== z.nodeId && O.x < X && O.x + O.width > D && O.y < R && O.y + O.height > k && At.push(ut);
-          At.length > 0 && Ht(z, At);
+          const ut = [];
+          for (const [ft, nt] of Object.entries(Ct.nodes))
+            ft !== z.nodeId && nt.x < L && nt.x + nt.width > x && nt.y < R && nt.y + nt.height > P && ut.push(ft);
+          ut.length > 0 && Xt(z, ut);
         }
-      } else if (lt) {
-        const At = [];
-        for (const [ut, O] of Object.entries(it.nodes))
-          O.x < X && O.x + O.width > D && O.y < R && O.y + O.height > k && At.push(ut);
-        for (const [ut, O] of Object.entries(it.containers))
-          O.x < X && O.x + O.width > D && O.y < R && O.y + O.height > k && At.push(ut);
-        t({ type: "SELECTION_CHANGE", payload: { selectedIds: At } });
+      } else if (At) {
+        const ut = [];
+        for (const [ft, nt] of Object.entries(Ct.nodes))
+          nt.x < L && nt.x + nt.width > x && nt.y < R && nt.y + nt.height > P && ut.push(ft);
+        for (const [ft, nt] of Object.entries(Ct.containers))
+          nt.x < L && nt.x + nt.width > x && nt.y < R && nt.y + nt.height > P && ut.push(ft);
+        t({ type: "SELECTION_CHANGE", payload: { selectedIds: ut } });
       }
-      Lt(null), Nt.current = null;
+      Zt(null), Dt.current = null;
     }
-    !q && rt && Ft(B);
-  }, He = l ?? (i == null ? void 0 : i.mode) === "flow", Ye = (w ?? l ?? (i == null ? void 0 : i.mode) === "flow") && !q, De = Object.values(c.containers), ve = o === "light" ? "sysflow-theme-light" : "sysflow-theme-dark", Ee = Jt(() => ({
+    !q && at && qt(C);
+  }, Re = y ?? (o == null ? void 0 : o.mode) === "flow", Fe = (S ?? y ?? (o == null ? void 0 : o.mode) === "flow") && !q, Oe = Object.values(c.containers), ze = n === "light" ? "sysflow-theme-light" : "sysflow-theme-dark", je = ne(() => ({
     outline: "none",
-    ...cg(C),
-    ...n
-  }), [C, n]);
-  return /* @__PURE__ */ gt(
+    ...mg(u),
+    ...i
+  }), [u, i]);
+  return /* @__PURE__ */ et(
     "div",
     {
-      ref: N,
-      className: `sysflow-canvas ${ve} ${q ? "sysflow-drawing-edge" : ""} ${L}`,
-      "data-theme": o,
-      style: Ee,
-      onWheel: v,
-      onPointerDown: Le,
-      onPointerMove: ke,
-      onPointerUp: xe,
+      ref: E,
+      className: `sysflow-canvas ${ze} ${q ? "sysflow-drawing-edge" : ""} ${St === "pan" || Le ? "sysflow-tool-pan" : ""} ${ke ? "sysflow-is-panning" : ""} ${v}`,
+      "data-theme": n,
+      style: je,
+      onContextMenu: (C) => C.preventDefault(),
+      onPointerDownCapture: We,
+      onPointerMoveCapture: Ve,
+      onPointerUpCapture: le,
+      onPointerCancelCapture: le,
+      onPointerDown: Me,
+      onPointerMove: Te,
+      onPointerUp: Qe,
       onPointerLeave: () => {
-        Y === "always" && !rt && !ot && !z && (Pt.current = null);
+        D === "always" && !at && !ot && !z && (kt.current = null);
       },
       tabIndex: 0,
       children: [
-        /* @__PURE__ */ T(
-          og,
+        /* @__PURE__ */ Q(
+          ug,
           {
             graph: c,
-            registerMeasureElement: ht,
-            nodeTypes: p,
-            containerTypes: u
+            registerMeasureElement: bt,
+            nodeTypes: G,
+            containerTypes: f
           }
         ),
-        q && /* @__PURE__ */ T(
+        q && /* @__PURE__ */ Q(
           "div",
           {
             className: "sysflow-drawing-banner",
-            onPointerDown: (B) => B.stopPropagation(),
-            children: /* @__PURE__ */ T("span", { children: z ? `Source: "${((ne = c.nodes[z.nodeId]) == null ? void 0 : ne.label) || z.nodeId}" — Click destination node or drag marquee to connect (Esc to cancel)` : "Edge Drawing Mode — Click a source node (Esc or click background to exit)" })
+            onPointerDown: (C) => C.stopPropagation(),
+            children: /* @__PURE__ */ Q("span", { children: z ? `Source: "${((ae = c.nodes[z.nodeId]) == null ? void 0 : ae.label) || z.nodeId}" — Click destination node or drag marquee to connect (Esc to cancel)` : "Edge Drawing Mode — Click a source node (Esc or click background to exit)" })
           }
         ),
-        /* @__PURE__ */ gt(
+        /* @__PURE__ */ et(
           "div",
           {
             className: "sysflow-controls-panel",
-            onPointerDown: (B) => B.stopPropagation(),
+            onPointerDown: (C) => C.stopPropagation(),
             children: [
-              /* @__PURE__ */ T("button", { onClick: U, className: "sysflow-control-btn", title: "Zoom In (+)", children: "+" }),
-              /* @__PURE__ */ T("button", { onClick: ct, className: "sysflow-control-btn", title: "Zoom Out (-)", children: "−" }),
-              /* @__PURE__ */ gt(
+              /* @__PURE__ */ Q(
                 "button",
                 {
-                  onClick: dt,
+                  type: "button",
+                  onClick: (C) => {
+                    C.currentTarget.blur(), Rt("select");
+                  },
+                  className: `sysflow-control-btn ${St === "select" ? "active" : ""}`,
+                  title: "Select Tool (V)",
+                  children: "Select"
+                }
+              ),
+              /* @__PURE__ */ Q(
+                "button",
+                {
+                  type: "button",
+                  onClick: (C) => {
+                    C.currentTarget.blur(), Rt("pan");
+                  },
+                  className: `sysflow-control-btn ${St === "pan" ? "active" : ""}`,
+                  title: "Hand / Pan Tool (H or hold Space)",
+                  children: "Hand"
+                }
+              ),
+              /* @__PURE__ */ Q("div", { className: "sysflow-control-sep" }),
+              /* @__PURE__ */ Q(
+                "button",
+                {
+                  type: "button",
+                  onClick: (C) => {
+                    C.currentTarget.blur(), J();
+                  },
+                  className: "sysflow-control-btn",
+                  title: "Zoom In (+)",
+                  children: "+"
+                }
+              ),
+              /* @__PURE__ */ Q(
+                "button",
+                {
+                  type: "button",
+                  onClick: (C) => {
+                    C.currentTarget.blur(), lt();
+                  },
+                  className: "sysflow-control-btn",
+                  title: "Zoom Out (-)",
+                  children: "−"
+                }
+              ),
+              /* @__PURE__ */ et(
+                "button",
+                {
+                  type: "button",
+                  onClick: (C) => {
+                    C.currentTarget.blur(), dt();
+                  },
                   className: "sysflow-control-btn",
                   title: "Reset Zoom (0)",
                   children: [
-                    Math.round(V.zoom * 100),
+                    Math.round(W.zoom * 100),
                     "%"
                   ]
+                }
+              ),
+              /* @__PURE__ */ Q(
+                "button",
+                {
+                  type: "button",
+                  onClick: (C) => {
+                    C.currentTarget.blur(), Bt(Ct);
+                  },
+                  className: "sysflow-control-btn",
+                  title: "Zoom to Fit (F)",
+                  children: "Fit"
                 }
               )
             ]
           }
         ),
-        /* @__PURE__ */ gt(
+        /* @__PURE__ */ et(
           "div",
           {
             className: "sysflow-viewport",
             style: {
-              transform: `translate(${V.x}px, ${V.y}px) scale(${V.zoom})`
+              transform: `translate(${W.x}px, ${W.y}px) scale(${W.zoom})`
             },
             children: [
-              ot && /* @__PURE__ */ T(
+              ot && /* @__PURE__ */ Q(
                 "div",
                 {
                   style: {
@@ -2792,151 +2937,147 @@ const rg = new $e(), Bg = ({
                   }
                 }
               ),
-              q && Yt && Tt && /* @__PURE__ */ gt("svg", { className: "sysflow-edge-layer", style: { pointerEvents: "none", zIndex: 80 }, children: [
-                /* @__PURE__ */ T(
+              q && Wt && Ut && /* @__PURE__ */ et("svg", { className: "sysflow-edge-layer", style: { pointerEvents: "none", zIndex: 80 }, children: [
+                /* @__PURE__ */ Q(
                   "line",
                   {
-                    x1: Yt.x,
-                    y1: Yt.y,
-                    x2: Tt.x,
-                    y2: Tt.y,
+                    x1: Wt.x,
+                    y1: Wt.y,
+                    x2: Ut.x,
+                    y2: Ut.y,
                     stroke: "var(--sysflow-edge-selected, #38bdf8)",
                     strokeWidth: 2,
                     strokeDasharray: "6 4"
                   }
                 ),
-                /* @__PURE__ */ T(
+                /* @__PURE__ */ Q(
                   "circle",
                   {
-                    cx: Yt.x,
-                    cy: Yt.y,
+                    cx: Wt.x,
+                    cy: Wt.y,
                     r: 4,
                     fill: "var(--sysflow-edge-selected, #38bdf8)"
                   }
                 )
               ] }),
-              /* @__PURE__ */ T(
+              /* @__PURE__ */ Q(
                 "div",
                 {
                   className: "sysflow-containers-layer",
                   style: { position: "absolute", zIndex: 1, pointerEvents: "none" },
-                  children: De.map((B) => {
-                    const D = it.containers[B.id];
-                    if (!D) return null;
-                    const k = Object.values(c.nodes).some((X) => X.parentId === B.id) || Object.values(c.containers).some((X) => X.parentId === B.id);
-                    return /* @__PURE__ */ T(
-                      ig,
+                  children: Oe.map((C) => {
+                    const x = Ct.containers[C.id];
+                    if (!x) return null;
+                    const P = Object.values(c.nodes).some((L) => L.parentId === C.id) || Object.values(c.containers).some((L) => L.parentId === C.id);
+                    return /* @__PURE__ */ Q(
+                      Bg,
                       {
-                        container: B,
-                        layout: D,
-                        selected: I.includes(B.id),
-                        isHovered: ye === B.id,
-                        hasChildren: k,
-                        customRenderer: B.type ? u == null ? void 0 : u[B.type] : void 0,
-                        onToggleCollapse: (X, R) => {
+                        container: C,
+                        layout: x,
+                        selected: s.includes(C.id),
+                        isHovered: xe === C.id,
+                        hasChildren: P,
+                        customRenderer: C.type ? f == null ? void 0 : f[C.type] : void 0,
+                        onToggleCollapse: (L, R) => {
                           q || t({
                             type: "CONTAINER_TOGGLE_COLLAPSE",
-                            payload: { containerId: X, collapsed: R }
+                            payload: { containerId: L, collapsed: R }
                           });
                         },
-                        onPointerDown: (X, R) => {
-                          if (q) {
-                            R.stopPropagation();
-                            return;
+                        onPointerDown: (L, R) => {
+                          if (!_t(R, !1)) {
+                            if (q) {
+                              R.stopPropagation();
+                              return;
+                            }
+                            ce(L, R);
                           }
-                          ge(X, R);
                         },
-                        onMouseEnter: () => {
-                        },
-                        onMouseLeave: () => {
-                        },
-                        onClick: (X) => {
-                          X.stopPropagation(), !q && t({
+                        onClick: (L) => {
+                          L.stopPropagation(), !(q || St === "pan" || Lt.current) && t({
                             type: "SELECTION_CHANGE",
-                            payload: { selectedIds: [B.id] }
+                            payload: { selectedIds: [C.id] }
                           });
                         }
                       },
-                      B.id
+                      C.id
                     );
                   })
                 }
               ),
-              /* @__PURE__ */ T(
-                ng,
+              /* @__PURE__ */ Q(
+                fg,
                 {
                   graph: c,
-                  layout: it,
-                  selectedIds: I,
+                  layout: Ct,
+                  selectedIds: s,
                   direction: e,
-                  showArrows: h,
-                  routing: b,
-                  portOptions: yt,
-                  enableEdgeQuickAdd: Ye,
-                  onInsertNodeOnEdge: Ze,
-                  onEdgeClick: (B) => {
-                    q || t({ type: "SELECTION_CHANGE", payload: { selectedIds: [B] } });
+                  showArrows: w,
+                  routing: m,
+                  portOptions: mt,
+                  enableEdgeQuickAdd: Fe,
+                  onInsertNodeOnEdge: Xe,
+                  onEdgeClick: (C) => {
+                    q || t({ type: "SELECTION_CHANGE", payload: { selectedIds: [C] } });
                   }
                 }
               ),
-              /* @__PURE__ */ T(
+              /* @__PURE__ */ Q(
                 "div",
                 {
                   className: "sysflow-nodes-layer",
                   style: { position: "absolute", zIndex: 10, pointerEvents: "none" },
-                  children: Object.values(c.nodes).map((B) => {
-                    const D = it.nodes[B.id];
-                    return D ? /* @__PURE__ */ T(
-                      sg,
+                  children: Object.values(c.nodes).map((C) => {
+                    const x = Ct.nodes[C.id];
+                    return x ? /* @__PURE__ */ Q(
+                      hg,
                       {
-                        node: B,
-                        layout: D,
+                        node: C,
+                        layout: x,
                         direction: e,
                         edges: c.edges,
-                        portOptions: yt,
-                        selected: I.includes(B.id),
+                        portOptions: mt,
+                        selected: s.includes(C.id),
                         isDrawingEdge: q,
-                        isDrawingSource: (z == null ? void 0 : z.nodeId) === B.id,
-                        customRenderer: B.type ? p == null ? void 0 : p[B.type] : void 0,
-                        enableQuickAdd: He,
-                        onAddConnectedNode: pe,
-                        onPointerDown: ge,
-                        onMouseEnter: () => {
+                        isDrawingSource: (z == null ? void 0 : z.nodeId) === C.id,
+                        customRenderer: C.type ? G == null ? void 0 : G[C.type] : void 0,
+                        enableQuickAdd: Re,
+                        onAddConnectedNode: Pe,
+                        onPointerDown: (P, L) => {
+                          _t(L, !1) || ce(P, L);
                         },
-                        onMouseLeave: () => {
-                        },
-                        onClick: (k) => {
-                          if (k.stopPropagation(), !be()) {
+                        onClick: (P) => {
+                          if (P.stopPropagation(), !(St === "pan" || Lt.current) && !Ye()) {
                             if (q) {
-                              Ke(B, k.clientX, k.clientY);
+                              Ee(C, P.clientX, P.clientY);
                               return;
                             }
                             t({
                               type: "SELECTION_CHANGE",
-                              payload: { selectedIds: [B.id] }
-                            }), s == null || s(B.id, B);
+                              payload: { selectedIds: [C.id] }
+                            }), I == null || I(C.id, C);
                           }
                         }
                       },
-                      B.id
+                      C.id
                     ) : null;
                   })
                 }
               ),
-              !q && rt && /* @__PURE__ */ T(
+              !q && at && /* @__PURE__ */ Q(
                 "div",
                 {
                   className: "sysflow-node sysflow-ghost-node",
                   style: {
-                    transform: `translate(${rt.ghostPosition.x}px, ${rt.ghostPosition.y}px)`,
-                    width: `${((Ie = _.get(rt.draggedEntity.id)) == null ? void 0 : Ie.width) || 200}px`,
-                    height: `${((se = _.get(rt.draggedEntity.id)) == null ? void 0 : se.height) || 64}px`
+                    transform: `translate(${at.ghostPosition.x}px, ${at.ghostPosition.y}px)`,
+                    width: `${((Ae = _.get(at.draggedEntity.id)) == null ? void 0 : Ae.width) || 200}px`,
+                    height: `${((ue = _.get(at.draggedEntity.id)) == null ? void 0 : ue.height) || 64}px`
                   },
-                  children: /* @__PURE__ */ gt("div", { style: { padding: "8px 12px", fontWeight: 600 }, children: [
-                    rt.draggedEntity.label,
-                    rt.draggedEntities.length > 1 && /* @__PURE__ */ gt("span", { style: { marginLeft: 8, opacity: 0.75, fontSize: "0.85em" }, children: [
+                  children: /* @__PURE__ */ et("div", { style: { padding: "8px 12px", fontWeight: 600 }, children: [
+                    at.draggedEntity.label,
+                    at.draggedEntities.length > 1 && /* @__PURE__ */ et("span", { style: { marginLeft: 8, opacity: 0.75, fontSize: "0.85em" }, children: [
                       "+",
-                      rt.draggedEntities.length - 1,
+                      at.draggedEntities.length - 1,
                       " more"
                     ] })
                   ] })
@@ -2945,70 +3086,70 @@ const rg = new $e(), Bg = ({
             ]
           }
         ),
-        tt && /* @__PURE__ */ T(
+        tt && /* @__PURE__ */ Q(
           "div",
           {
             className: "sysflow-port-modal-backdrop",
-            onPointerDown: (B) => B.stopPropagation(),
-            onClick: (B) => {
-              B.stopPropagation(), ft(null);
+            onPointerDown: (C) => C.stopPropagation(),
+            onClick: (C) => {
+              C.stopPropagation(), wt(null);
             },
-            children: /* @__PURE__ */ gt(
+            children: /* @__PURE__ */ et(
               "div",
               {
                 className: "sysflow-port-modal",
-                onClick: (B) => B.stopPropagation(),
+                onClick: (C) => C.stopPropagation(),
                 children: [
-                  /* @__PURE__ */ gt("div", { className: "sysflow-port-modal-header", children: [
-                    /* @__PURE__ */ T("h4", { style: { margin: 0, fontSize: 15 }, children: tt.role === "source" ? "Select Source Port" : "Select Destination Port" }),
-                    /* @__PURE__ */ gt("span", { style: { fontSize: 12, color: "var(--sysflow-node-subtext)" }, children: [
+                  /* @__PURE__ */ et("div", { className: "sysflow-port-modal-header", children: [
+                    /* @__PURE__ */ Q("h4", { style: { margin: 0, fontSize: 15 }, children: tt.role === "source" ? "Select Source Port" : "Select Destination Port" }),
+                    /* @__PURE__ */ et("span", { style: { fontSize: 12, color: "var(--sysflow-node-subtext)" }, children: [
                       "Node: ",
-                      /* @__PURE__ */ T("strong", { children: tt.node.label }),
-                      tt.remainingDestNodeIds && tt.remainingDestNodeIds.length > 0 && /* @__PURE__ */ gt(_t, { children: [
+                      /* @__PURE__ */ Q("strong", { children: tt.node.label }),
+                      tt.remainingDestNodeIds && tt.remainingDestNodeIds.length > 0 && /* @__PURE__ */ et(Ie, { children: [
                         " (",
                         tt.remainingDestNodeIds.length,
                         " more queued)"
                       ] })
                     ] })
                   ] }),
-                  /* @__PURE__ */ T("div", { className: "sysflow-port-modal-list", children: tt.candidatePorts.map((B) => {
-                    var D;
-                    return /* @__PURE__ */ gt(
+                  /* @__PURE__ */ Q("div", { className: "sysflow-port-modal-list", children: tt.candidatePorts.map((C) => {
+                    var x;
+                    return /* @__PURE__ */ et(
                       "button",
                       {
                         type: "button",
                         className: "sysflow-port-modal-option",
-                        onClick: () => Ge(B),
+                        onClick: () => Ne(C),
                         children: [
-                          /* @__PURE__ */ T("span", { style: { fontWeight: 600 }, children: B.label }),
-                          /* @__PURE__ */ gt("span", { style: { fontSize: 11, opacity: 0.7 }, children: [
-                            B.side ? `side: ${B.side}` : B.id,
-                            (D = B.data) != null && D.busWidth ? ` • ${String(B.data.busWidth)}` : ""
+                          /* @__PURE__ */ Q("span", { style: { fontWeight: 600 }, children: C.label }),
+                          /* @__PURE__ */ et("span", { style: { fontSize: 11, opacity: 0.7 }, children: [
+                            C.side ? `side: ${C.side}` : C.id,
+                            (x = C.data) != null && x.busWidth ? ` • ${String(C.data.busWidth)}` : ""
                           ] })
                         ]
                       },
-                      B.id
+                      C.id
                     );
                   }) }),
-                  /* @__PURE__ */ gt("div", { className: "sysflow-port-modal-footer", children: [
-                    tt.role === "destination" && tt.remainingDestNodeIds && tt.remainingDestNodeIds.length > 0 && /* @__PURE__ */ T(
+                  /* @__PURE__ */ et("div", { className: "sysflow-port-modal-footer", children: [
+                    tt.role === "destination" && tt.remainingDestNodeIds && tt.remainingDestNodeIds.length > 0 && /* @__PURE__ */ Q(
                       "button",
                       {
                         type: "button",
                         className: "sysflow-control-btn",
                         onClick: () => {
-                          const B = tt.source, D = tt.remainingDestNodeIds;
-                          ft(null), Ht(B, D);
+                          const C = tt.source, x = tt.remainingDestNodeIds;
+                          wt(null), Xt(C, x);
                         },
                         children: "Skip Node"
                       }
                     ),
-                    /* @__PURE__ */ T(
+                    /* @__PURE__ */ Q(
                       "button",
                       {
                         type: "button",
                         className: "sysflow-control-btn",
-                        onClick: () => ft(null),
+                        onClick: () => wt(null),
                         children: "Cancel"
                       }
                     )
@@ -3023,21 +3164,21 @@ const rg = new $e(), Bg = ({
   );
 };
 export {
-  ug as EdgeRewireStrategy,
-  ig as GraphContainer,
-  ng as GraphEdgeLayer,
-  sg as GraphNode,
-  Ig as GraphPortLayer,
-  $e as ReparentStrategy,
-  ze as SugiyamaEngine,
-  Bg as SysFlowCanvas,
-  Ue as WorkerBridge,
-  vt as computeEntityPortLocations,
-  ie as pruneDanglingEdges,
-  ue as resolveEffectiveEntityId,
-  cg as themeTokensToStyle,
-  _e as useCanvasTransform,
-  tg as useDragGesture,
-  fg as useGraphHistory,
-  qe as useMeasurement
+  Zg as EdgeRewireStrategy,
+  Bg as GraphContainer,
+  fg as GraphEdgeLayer,
+  hg as GraphNode,
+  yg as GraphPortLayer,
+  rg as ReparentStrategy,
+  sg as SugiyamaEngine,
+  kg as SysFlowCanvas,
+  Cg as WorkerBridge,
+  Tt as computeEntityPortLocations,
+  fe as pruneDanglingEdges,
+  pe as resolveEffectiveEntityId,
+  mg as themeTokensToStyle,
+  cg as useCanvasTransform,
+  lg as useDragGesture,
+  Lg as useGraphHistory,
+  dg as useMeasurement
 };

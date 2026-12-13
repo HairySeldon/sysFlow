@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { LayoutResult } from '../layout/LayoutEngine';
 
 export interface ViewportTransform {
@@ -19,6 +19,9 @@ export function useCanvasTransform(
   const transformRef = useRef<ViewportTransform>(transform);
   const isPanningRef = useRef(false);
   const startPanRef = useRef({ x: 0, y: 0 });
+
+  const minZoom = zoomBounds.min;
+  const maxZoom = zoomBounds.max;
 
   const setTransform = useCallback(
     (
@@ -93,8 +96,8 @@ export function useCanvasTransform(
       const scaleX = (rect.width - padding * 2) / graphWidth;
       const scaleY = (rect.height - padding * 2) / graphHeight;
       const fitZoom = Math.min(
-        Math.max(Math.min(scaleX, scaleY), zoomBounds.min),
-        Math.min(zoomBounds.max, 1.25)
+        Math.max(Math.min(scaleX, scaleY), minZoom),
+        Math.min(maxZoom, 1.25)
       );
 
       const targetX = (rect.width - graphWidth * fitZoom) / 2 - minX * fitZoom;
@@ -106,25 +109,33 @@ export function useCanvasTransform(
         zoom: fitZoom,
       });
     },
-    [containerRef, zoomBounds, setTransform]
+    [containerRef, minZoom, maxZoom, setTransform]
   );
 
-  const onWheel = useCallback(
-    (e: React.WheelEvent) => {
+  // Non-passive wheel listener: blocks browser back/forward swipe & handles Figma-style pan/zoom
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const handleNativeWheel = (e: WheelEvent) => {
       e.preventDefault();
-      if (!containerRef.current) return;
+      e.stopPropagation();
+
+      // Normalize line/page wheel deltas to pixels
+      const scaleMult =
+        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+      const dx = e.deltaX * scaleMult;
+      const dy = e.deltaY * scaleMult;
 
       if (e.ctrlKey || e.metaKey) {
-        const rect = containerRef.current.getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
         const mouseX = e.clientX - rect.left;
         const mouseY = e.clientY - rect.top;
         const t = transformRef.current;
 
-        const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
-        const newZoom = Math.min(
-          Math.max(t.zoom * zoomFactor, zoomBounds.min),
-          zoomBounds.max
-        );
+        const clampedDy = Math.max(-100, Math.min(100, dy));
+        const zoomFactor = Math.exp(-clampedDy * 0.01);
+        const newZoom = Math.min(Math.max(t.zoom * zoomFactor, minZoom), maxZoom);
 
         const newX = mouseX - (mouseX - t.x) * (newZoom / t.zoom);
         const newY = mouseY - (mouseY - t.y) * (newZoom / t.zoom);
@@ -133,13 +144,20 @@ export function useCanvasTransform(
       } else {
         setTransform((prev) => ({
           ...prev,
-          x: prev.x - e.deltaX,
-          y: prev.y - e.deltaY,
+          x: prev.x - dx,
+          y: prev.y - dy,
         }));
       }
-    },
-    [zoomBounds, containerRef, setTransform]
-  );
+    };
+
+    el.addEventListener('wheel', handleNativeWheel, { passive: false });
+    return () => {
+      el.removeEventListener('wheel', handleNativeWheel);
+    };
+  }, [containerRef, minZoom, maxZoom, setTransform]);
+
+  // Kept as a no-op for backward compatibility if any external caller still passes it
+  const onWheel = useCallback((_e: React.WheelEvent) => {}, []);
 
   const startPan = useCallback((screenX: number, screenY: number) => {
     isPanningRef.current = true;
@@ -163,23 +181,53 @@ export function useCanvasTransform(
     isPanningRef.current = false;
   }, []);
 
+  const applyPinch = useCallback(
+    (
+      worldMidX: number,
+      worldMidY: number,
+      screenMidX: number,
+      screenMidY: number,
+      targetZoom: number
+    ) => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const clampedZoom = Math.min(Math.max(targetZoom, minZoom), maxZoom);
+      setTransform({
+        x: screenMidX - rect.left - worldMidX * clampedZoom,
+        y: screenMidY - rect.top - worldMidY * clampedZoom,
+        zoom: clampedZoom,
+      });
+    },
+    [containerRef, minZoom, maxZoom, setTransform]
+  );
+
   const resetTransform = useCallback(() => {
     setTransform({ x: 80, y: 80, zoom: 1 });
   }, [setTransform]);
 
-  const zoomIn = useCallback(() => {
-    setTransform((prev) => ({
-      ...prev,
-      zoom: Math.min(prev.zoom * 1.2, zoomBounds.max),
-    }));
-  }, [zoomBounds, setTransform]);
+  const zoomByCenter = useCallback(
+    (factor: number) => {
+      setTransform((prev) => {
+        const newZoom = Math.min(Math.max(prev.zoom * factor, minZoom), maxZoom);
+        if (!containerRef.current) {
+          return { ...prev, zoom: newZoom };
+        }
+        const rect = containerRef.current.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const scale = newZoom / prev.zoom;
+        return {
+          x: cx - (cx - prev.x) * scale,
+          y: cy - (cy - prev.y) * scale,
+          zoom: newZoom,
+        };
+      });
+    },
+    [containerRef, minZoom, maxZoom, setTransform]
+  );
 
-  const zoomOut = useCallback(() => {
-    setTransform((prev) => ({
-      ...prev,
-      zoom: Math.max(prev.zoom / 1.2, zoomBounds.min),
-    }));
-  }, [zoomBounds, setTransform]);
+  const zoomIn = useCallback(() => zoomByCenter(1.2), [zoomByCenter]);
+  const zoomOut = useCallback(() => zoomByCenter(1 / 1.2), [zoomByCenter]);
 
   return {
     transform,
@@ -190,6 +238,7 @@ export function useCanvasTransform(
     startPan,
     updatePan,
     endPan,
+    applyPinch,
     resetTransform,
     zoomIn,
     zoomOut,

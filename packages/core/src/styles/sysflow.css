@@ -54,17 +54,35 @@
   --sysflow-panel-btn-text: #14171F;
   --sysflow-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.06);
 }
+
+/* Replace the existing .sysflow-canvas rule with this */
 .sysflow-canvas {
   position: relative;
   overflow: hidden;
   width: 100%;
   height: 100%;
+  overscroll-behavior: none;
+  touch-action: none;
   background-color: var(--sysflow-bg);
   background-image: radial-gradient(var(--sysflow-grid) 1px, transparent 1px);
   background-size: 24px 24px;
   user-select: none;
+  -webkit-user-select: none;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--sysflow-node-text);
+}
+
+/* Pan tool & active panning cursors */
+.sysflow-canvas.sysflow-tool-pan,
+.sysflow-canvas.sysflow-tool-pan .sysflow-node,
+.sysflow-canvas.sysflow-tool-pan .sysflow-container {
+  cursor: grab;
+}
+
+.sysflow-canvas.sysflow-is-panning,
+.sysflow-canvas.sysflow-is-panning .sysflow-node,
+.sysflow-canvas.sysflow-is-panning .sysflow-container {
+  cursor: grabbing !important;
 }
 
 .sysflow-viewport {
@@ -227,6 +245,18 @@
   font-size: 12px;
   font-weight: 600;
   transition: background 0.15s ease;
+}
+
+.sysflow-control-btn.active {
+  background: var(--sysflow-node-selected);
+  border-color: var(--sysflow-node-selected);
+  color: #ffffff;
+}
+
+.sysflow-control-sep {
+  width: 1px;
+  background: var(--sysflow-panel-border);
+  margin: 2px 2px;
 }
 
 .sysflow-control-btn:hover {

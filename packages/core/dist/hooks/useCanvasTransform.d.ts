@@ -16,10 +16,11 @@ export declare function useCanvasTransform(containerRef: React.RefObject<HTMLDiv
         x: number;
         y: number;
     };
-    onWheel: (e: React.WheelEvent) => void;
+    onWheel: (_e: React.WheelEvent) => void;
     startPan: (screenX: number, screenY: number) => void;
     updatePan: (screenX: number, screenY: number) => void;
     endPan: () => void;
+    applyPinch: (worldMidX: number, worldMidY: number, screenMidX: number, screenMidY: number, targetZoom: number) => void;
     resetTransform: () => void;
     zoomIn: () => void;
     zoomOut: () => void;
