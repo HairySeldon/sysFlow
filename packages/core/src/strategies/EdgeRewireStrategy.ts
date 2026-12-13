@@ -36,7 +36,71 @@ export class EdgeRewireStrategy implements InteractionStrategy {
       cursorWorld.y - startWorldPos.y
     );
 
-    // 1. Reparenting: Dropped explicitly onto another container
+    const findTargetPort = (entity: NodeEntity | ContainerEntity): string => {
+      const node = graph.nodes[entity.id] || (entity as NodeEntity);
+      if (!node.ports || node.ports.length === 0) return '';
+
+      const incomingEdge = Object.values(graph.edges).find((e) => e.targetId === entity.id);
+      if (incomingEdge) {
+        const matchingPort = node.ports.find((p) => p.id === incomingEdge.targetPortId);
+        if (matchingPort) return matchingPort.id;
+      }
+
+      const sourcePortIds = new Set(
+        Object.values(graph.edges)
+          .filter((e) => e.sourceId === entity.id)
+          .map((e) => e.sourcePortId)
+      );
+      const availableTargetPort = node.ports.find((p) => !sourcePortIds.has(p.id));
+      return availableTargetPort ? availableTargetPort.id : node.ports[0].id;
+    };
+
+    const canRewireSingleNode =
+      !isMulti && Boolean(graph.nodes[draggedEntity.id]) && dragDist > 4;
+
+    // 1. Edge Rewire: Spliced directly into hovered edge (takes precedence over enclosing container)
+    if (
+      canRewireSingleNode &&
+      hoveredEdge &&
+      hoveredEdge.sourceId !== draggedEntity.id &&
+      hoveredEdge.targetId !== draggedEntity.id
+    ) {
+      return {
+        type: 'EDGE_REWIRE',
+        payload: {
+          edgeId: hoveredEdge.id,
+          newSourceId: hoveredEdge.sourceId,
+          newTargetId: draggedEntity.id,
+          newTargetPortId: findTargetPort(draggedEntity),
+        },
+      };
+    }
+
+    // 2. Edge Rewire: Reorder when dropped over an adjacent node
+    if (
+      canRewireSingleNode &&
+      hoveredEntity &&
+      hoveredEntity.id !== draggedEntity.id &&
+      graph.nodes[hoveredEntity.id]
+    ) {
+      const incomingEdge = Object.values(graph.edges).find(
+        (e) => e.targetId === hoveredEntity.id && e.sourceId !== draggedEntity.id
+      );
+
+      if (incomingEdge) {
+        return {
+          type: 'EDGE_REWIRE',
+          payload: {
+            edgeId: incomingEdge.id,
+            newSourceId: incomingEdge.sourceId,
+            newTargetId: draggedEntity.id,
+            newTargetPortId: findTargetPort(draggedEntity),
+          },
+        };
+      }
+    }
+
+    // 3. Reparenting: Dropped explicitly onto another container
     if (hoveredEntity && graph.containers[hoveredEntity.id]) {
       const reparentIds = entities
         .filter((e) => e.id !== hoveredEntity.id && e.parentId !== hoveredEntity.id)
@@ -63,7 +127,7 @@ export class EdgeRewireStrategy implements InteractionStrategy {
       };
     }
 
-    // 2. Drag Off Edge / Unparent: Dropped onto empty canvas away from original position
+    // 4. Drag Off Edge / Unparent: Dropped onto empty canvas away from original position
     if (!hoveredEntity && !hoveredEdge) {
       if (isMulti) {
         if (dragDist >= this.dragOffThreshold) {
@@ -93,25 +157,19 @@ export class EdgeRewireStrategy implements InteractionStrategy {
 
       // Check if candidate for extraction: exactly 1 in and 1 out edge, connecting distinct nodes
       if (
+        graph.nodes[draggedEntity.id] &&
         incomingEdges.length === 1 &&
         outgoingEdges.length === 1 &&
         incomingEdges[0].sourceId !== outgoingEdges[0].targetId
       ) {
-        if (
-           graph.nodes[draggedEntity.id] &&
-           incomingEdges.length === 1 &&
-           outgoingEdges.length === 1 &&
-           incomingEdges[0].sourceId !== outgoingEdges[0].targetId
-         ) {
-          return {
-            type: 'NODE_EXTRACT',
-            payload: {
-              nodeId: draggedEntity.id,
-              incomingEdgeId: incomingEdges[0].id,
-              outgoingEdgeId: outgoingEdges[0].id,
-            },
-          };
-        }
+        return {
+          type: 'NODE_EXTRACT',
+          payload: {
+            nodeId: draggedEntity.id,
+            incomingEdgeId: incomingEdges[0].id,
+            outgoingEdgeId: outgoingEdges[0].id,
+          },
+        };
       }
 
       // Only unparent if explicitly dragged past dragOffThreshold
@@ -130,66 +188,6 @@ export class EdgeRewireStrategy implements InteractionStrategy {
       }
 
       return null;
-    }
-
-   // Edge rewiring only applies to single-node drags (never containers)
-   if (isMulti || !graph.nodes[draggedEntity.id] || dragDist <= 4) {
-     return null;
-   }
-
-    const findTargetPort = (entity: NodeEntity | ContainerEntity): string => {
-      const node = graph.nodes[entity.id] || (entity as NodeEntity);
-      if (!node.ports || node.ports.length === 0) return '';
-
-      const incomingEdge = Object.values(graph.edges).find((e) => e.targetId === entity.id);
-      if (incomingEdge) {
-        const matchingPort = node.ports.find((p) => p.id === incomingEdge.targetPortId);
-        if (matchingPort) return matchingPort.id;
-      }
-
-      const sourcePortIds = new Set(
-        Object.values(graph.edges)
-          .filter((e) => e.sourceId === entity.id)
-          .map((e) => e.sourcePortId)
-      );
-      const availableTargetPort = node.ports.find((p) => !sourcePortIds.has(p.id));
-      return availableTargetPort ? availableTargetPort.id : node.ports[0].id;
-    };
-
-    // 3. Edge Rewire: Spliced directly into hovered edge
-    if (hoveredEdge) {
-      if (hoveredEdge.sourceId === draggedEntity.id || hoveredEdge.targetId === draggedEntity.id) {
-        return null;
-      }
-
-      return {
-        type: 'EDGE_REWIRE',
-        payload: {
-          edgeId: hoveredEdge.id,
-          newSourceId: hoveredEdge.sourceId,
-          newTargetId: draggedEntity.id,
-          newTargetPortId: findTargetPort(draggedEntity),
-        },
-      };
-    }
-
-    // 4. Edge Rewire: Reorder when dropped over an adjacent node
-    if (hoveredEntity && hoveredEntity.id !== draggedEntity.id && graph.nodes[hoveredEntity.id]) {
-      const incomingEdge = Object.values(graph.edges).find(
-        (e) => e.targetId === hoveredEntity.id && e.sourceId !== draggedEntity.id
-      );
-
-      if (incomingEdge) {
-        return {
-          type: 'EDGE_REWIRE',
-          payload: {
-            edgeId: incomingEdge.id,
-            newSourceId: incomingEdge.sourceId,
-            newTargetId: draggedEntity.id,
-            newTargetPortId: findTargetPort(draggedEntity),
-          },
-        };
-      }
     }
 
     return null;

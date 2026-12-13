@@ -22,7 +22,7 @@ export function useDragGesture(
   selectedIds: ID[] = [],
   direction: LayoutDirection = 'LR',
   portOptions?: ComputePortOptions
-) { 
+) {
   const [dragState, setDragState] = useState<{
     draggedEntity: NodeEntity | ContainerEntity;
     draggedEntities: (NodeEntity | ContainerEntity)[];
@@ -41,10 +41,23 @@ export function useDragGesture(
   const activeHoveredEntity = useRef<NodeEntity | ContainerEntity | null>(null);
   const activeHoveredEdge = useRef<EdgeEntity | null>(null);
 
-  // Geometric hit-test to find target container or node under cursor
+  // Geometric hit-test to find target node or container under cursor
   const findEntityAtWorld = useCallback(
     (worldPos: { x: number; y: number }, draggedId: string) => {
-      // Check containers first (choose deepest/innermost match)
+      // 1. Check nodes first (nodes sit visually above containers)
+      for (const [nId, nLayout] of Object.entries(layout.nodes)) {
+        if (nId === draggedId) continue;
+        if (
+          worldPos.x >= nLayout.x &&
+          worldPos.x <= nLayout.x + nLayout.width &&
+          worldPos.y >= nLayout.y &&
+          worldPos.y <= nLayout.y + nLayout.height
+        ) {
+          return graph.nodes[nId] || null;
+        }
+      }
+
+      // 2. Check containers (choose deepest/innermost match)
       let matchedContainer: ContainerEntity | null = null;
       let minArea = Infinity;
 
@@ -77,22 +90,7 @@ export function useDragGesture(
         }
       }
 
-      if (matchedContainer) return matchedContainer;
-
-      // Check nodes
-      for (const [nId, nLayout] of Object.entries(layout.nodes)) {
-        if (nId === draggedId) continue;
-        if (
-          worldPos.x >= nLayout.x &&
-          worldPos.x <= nLayout.x + nLayout.width &&
-          worldPos.y >= nLayout.y &&
-          worldPos.y <= nLayout.y + nLayout.height
-        ) {
-          return graph.nodes[nId] || null;
-        }
-      }
-
-      return null;
+      return matchedContainer;
     },
     [layout, graph]
   );
@@ -141,7 +139,10 @@ export function useDragGesture(
         const t =
           lenSq === 0
             ? 0
-            : Math.max(0, Math.min(1, ((worldPos.x - p0.x) * dx + (worldPos.y - p0.y) * dy) / lenSq));
+            : Math.max(
+                0,
+                Math.min(1, ((worldPos.x - p0.x) * dx + (worldPos.y - p0.y) * dy) / lenSq)
+              );
         const projX = p0.x + t * dx;
         const projY = p0.y + t * dy;
 
@@ -189,7 +190,7 @@ export function useDragGesture(
     [graph, strategy, screenToWorld, selectedIds]
   );
 
-const updateDragAtScreenPos = useCallback(
+  const updateDragAtScreenPos = useCallback(
     (clientX: number, clientY: number) => {
       const currentDrag = dragStateRef.current;
       if (!currentDrag) return;
