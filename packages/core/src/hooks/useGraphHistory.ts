@@ -420,6 +420,149 @@ export function useGraphHistory(
         ) {
           return;
         }
+
+        const nextEdges = { ...prev.edges };
+        // 1. Delete both old edges so diff catches both deletions
+        delete nextEdges[incomingEdgeId];
+        delete nextEdges[outgoingEdgeId];
+
+        // 2. Create a new bypass edge with a new UUID so diff catches the creation
+        const newBypassEdgeId = generateUUID();
+        nextEdges[newBypassEdgeId] = {
+          id: newBypassEdgeId,
+          sourceId: inEdge.sourceId,
+          sourcePortId: inEdge.sourcePortId,
+          targetId: outEdge.targetId,
+          targetPortId: outEdge.targetPortId,
+        };
+
+        pushState({
+          ...prev,
+          edges: nextEdges,
+        });
+      } else if (action.type === 'EDGE_REWIRE') {
+        const { edgeId, newTargetId, newTargetPortId } = action.payload;
+        if (!newTargetId || !prev.nodes[newTargetId] || !prev.edges[edgeId]) return;
+
+        const splicedNodeId = newTargetId;
+        const oldEdge = prev.edges[edgeId];
+        const origSource = oldEdge.sourceId;
+        const origTarget = oldEdge.targetId;
+
+        if (splicedNodeId === origSource || splicedNodeId === origTarget) return;
+
+        const oldIn = Object.values(prev.edges).find((e) => e.targetId === splicedNodeId);
+        const oldOut = Object.values(prev.edges).find((e) => e.sourceId === splicedNodeId);
+        const shouldBridge = oldIn && oldOut && oldIn.sourceId !== oldOut.targetId;
+
+        // Collect all edges that will be removed by this rewire
+        const edgesToIgnore: ID[] = [oldEdge.id];
+        if (oldIn) edgesToIgnore.push(oldIn.id);
+        if (oldOut) edgesToIgnore.push(oldOut.id);
+        const rewireContext: CanConnectContext = {
+          ignoredEdgeIds: edgesToIgnore,
+          actionType: 'EDGE_REWIRE',
+        };
+
+        // Guardrails
+        if (opts?.canConnect) {
+          if (
+            shouldBridge &&
+            !opts.canConnect(
+              oldIn.sourceId,
+              oldOut.targetId,
+              oldIn.sourcePortId,
+              oldOut.targetPortId,
+              rewireContext
+            )
+          ) {
+            return;
+          }
+          if (
+            !opts.canConnect(
+              origSource,
+              splicedNodeId,
+              oldEdge.sourcePortId,
+              newTargetPortId,
+              rewireContext
+            )
+          ) {
+            return;
+          }
+          if (
+            !opts.canConnect(
+              splicedNodeId,
+              origTarget,
+              undefined,
+              oldEdge.targetPortId,
+              rewireContext
+            )
+          ) {
+            return;
+          }
+        }
+
+        const nextEdges: Record<ID, EdgeEntity> = { ...prev.edges };
+
+        // 1. Bridge previous connections (delete both old edges, create new bridge edge)
+        if (shouldBridge) {
+          delete nextEdges[oldIn.id];
+          delete nextEdges[oldOut.id];
+
+          const bridgeEdgeId = generateUUID();
+          nextEdges[bridgeEdgeId] = {
+            id: bridgeEdgeId,
+            sourceId: oldIn.sourceId,
+            sourcePortId: oldIn.sourcePortId,
+            targetId: oldOut.targetId,
+            targetPortId: oldOut.targetPortId,
+          };
+        } else {
+          if (oldIn) delete nextEdges[oldIn.id];
+          if (oldOut) delete nextEdges[oldOut.id];
+        }
+
+        // 2. Resolve ports on the spliced node
+        const splicedNode = prev.nodes[splicedNodeId];
+        const inPort =
+          (newTargetPortId && splicedNode?.ports.find((p) => p.id === newTargetPortId)) ||
+          splicedNode?.ports.find((p) => p.label?.toLowerCase().includes('in')) ||
+          splicedNode?.ports.find((p) => p.side === 'bottom') ||
+          splicedNode?.ports[0];
+
+        const outPort =
+          splicedNode?.ports.find((p) => p.id !== inPort?.id && p.label?.toLowerCase().includes('out')) ||
+          splicedNode?.ports.find((p) => p.side === 'top') ||
+          splicedNode?.ports.find((p) => p.id !== inPort?.id) ||
+          inPort;
+
+        const targetPortId = inPort?.id || 'p_in';
+        const sourcePortId = outPort?.id || 'p_out';
+
+        // 3. Delete original edge
+        delete nextEdges[edgeId];
+
+        // 4. Create incoming edge: origSource -> splicedNode
+        const firstEdgeId = generateUUID();
+        nextEdges[firstEdgeId] = {
+          id: firstEdgeId,
+          sourceId: origSource,
+          sourcePortId: oldEdge.sourcePortId,
+          targetId: splicedNodeId,
+          targetPortId: targetPortId,
+        };
+
+        // 5. Create outgoing edge: splicedNode -> origTarget
+        const secondEdgeId = generateUUID();
+        nextEdges[secondEdgeId] = {
+          id: secondEdgeId,
+          sourceId: splicedNodeId,
+          sourcePortId: sourcePortId,
+          targetId: origTarget,
+          targetPortId: oldEdge.targetPortId,
+        };
+
+        pushState({ ...prev, edges: nextEdges });
       } else if (action.type === 'NODE_ADD_CONNECTED') {
         const {
           sourceNode,
@@ -596,67 +739,6 @@ export function useGraphHistory(
         const nextEdges = { ...prev.edges };
         delete nextEdges[edgeId];
         pushState({ ...prev, edges: nextEdges });
-      } else if (action.type === 'EDGE_REWIRE') {
-        const { edgeId, newTargetId, newTargetPortId } = action.payload;
-        if (!newTargetId || !prev.nodes[newTargetId] || !prev.edges[edgeId]) return;
-
-        const splicedNodeId = newTargetId;
-        const oldEdge = prev.edges[edgeId];
-        const origSource = oldEdge.sourceId;
-        const origTarget = oldEdge.targetId;
-
-        if (splicedNodeId === origSource || splicedNodeId === origTarget) return;
-
-        const oldIn = Object.values(prev.edges).find((e) => e.targetId === splicedNodeId);
-        const oldOut = Object.values(prev.edges).find((e) => e.sourceId === splicedNodeId);
-        const shouldBridge = oldIn && oldOut && oldIn.sourceId !== oldOut.targetId;
-
-        // Collect all edges that will be removed by this rewire
-        const edgesToIgnore: ID[] = [oldEdge.id];
-        if (oldIn) edgesToIgnore.push(oldIn.id);
-        if (oldOut) edgesToIgnore.push(oldOut.id);
-        const rewireContext: CanConnectContext = {
-          ignoredEdgeIds: edgesToIgnore,
-          actionType: 'EDGE_REWIRE',
-        };
-
-        // Guardrails with rewireContext
-        if (opts?.canConnect) {
-          if (
-            shouldBridge &&
-            !opts.canConnect(
-              oldIn.sourceId,
-              oldOut.targetId,
-              oldIn.sourcePortId,
-              oldOut.targetPortId,
-              rewireContext
-            )
-          ) {
-            return;
-          }
-          if (
-            !opts.canConnect(
-              origSource,
-              splicedNodeId,
-              oldEdge.sourcePortId,
-              newTargetPortId,
-              rewireContext
-            )
-          ) {
-            return;
-          }
-          if (
-            !opts.canConnect(
-              splicedNodeId,
-              origTarget,
-              undefined,
-              oldEdge.targetPortId,
-              rewireContext
-            )
-          ) {
-            return;
-          }
-        }
       } else {
         // Fallback for custom delete actions passed through applyAction
         const rawAction = action as any;

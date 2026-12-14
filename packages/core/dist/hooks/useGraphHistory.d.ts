@@ -23,9 +23,13 @@ export interface GraphMutationDiff {
     createdEdges: EdgeEntity[];
     deletedEdges: EdgeEntity[];
 }
+export interface CanConnectContext {
+    ignoredEdgeIds?: ID[];
+    actionType?: 'EDGE_CREATE' | 'EDGE_REWIRE' | 'EDGE_SPLIT_INSERT_NODE' | 'NODE_EXTRACT' | 'NODE_ADD_CONNECTED';
+}
 export interface GraphHistoryOptions {
     createNodeEntity?: (context: CreateNodeContext) => Partial<NodeEntity>;
-    canConnect?: (sourceId: ID, targetId: ID, sourcePortId?: ID, targetPortId?: ID) => boolean;
+    canConnect?: (sourceId: ID, targetId: ID, sourcePortId?: ID, targetPortId?: ID, context?: CanConnectContext) => boolean;
     canDelete?: (entityIds: ID[]) => ID[] | boolean;
     onMutate?: (diff: GraphMutationDiff) => void;
 }
