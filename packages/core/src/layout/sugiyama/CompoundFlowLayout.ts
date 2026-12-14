@@ -361,6 +361,53 @@ function layoutComponent(
     (a, b) => (depths.get(b) || 0) - (depths.get(a) || 0)
   );
 
+  const secPadBefore = isVertical ? CONTAINER_PADDING_X : HEADER_HEIGHT + CONTAINER_PADDING_Y;
+  const secPadAfter = isVertical ? CONTAINER_PADDING_X : CONTAINER_PADDING_Y;
+  const minContainerSecBreadth = isVertical ? COLLAPSED_WIDTH : 0;
+
+  // Exact outer secondary bounds for a container (recursive so nested padding matches Step 8)
+  const getContainerSecBounds = (cId: ID): { left: number; right: number } => {
+    let minS = Infinity;
+    let maxS = -Infinity;
+    for (const childId of directChildrenMap.get(cId) || []) {
+      if (containerSpan.has(childId)) {
+        const cb = getContainerSecBounds(childId);
+        minS = Math.min(minS, cb.left);
+        maxS = Math.max(maxS, cb.right);
+      } else if (secondaryPos.has(childId)) {
+        const s = secondaryPos.get(childId)!;
+        minS = Math.min(minS, s);
+        maxS = Math.max(maxS, s + getBreadth(childId));
+      }
+    }
+    const left = minS - secPadBefore;
+    const right = Math.max(maxS + secPadAfter, left + minContainerSecBreadth);
+    return { left, right };
+  };
+
+  // Outermost ancestor of `itemId` that is NOT shared with `refChain`
+  const getOutermostDiffContainer = (itemId: ID, refChain: ID[]): ID | null => {
+    const itemChain = getContainerChain(itemId, graph, dummyParents);
+    let common = 0;
+    while (
+      common < itemChain.length &&
+      common < refChain.length &&
+      itemChain[common] === refChain[common]
+    ) {
+      common++;
+    }
+    return common < itemChain.length ? itemChain[common] : null;
+  };
+
+  const getItemOuterBounds = (itemId: ID, refChain: ID[]): { left: number; right: number } => {
+    const diffCont = getOutermostDiffContainer(itemId, refChain);
+    if (diffCont && containerSpan.has(diffCont)) {
+      return getContainerSecBounds(diffCont);
+    }
+    const s = secondaryPos.get(itemId) ?? 0;
+    return { left: s, right: s + getBreadth(itemId) };
+  };
+
   const emptyDummyParents = new Map<ID, ID | null>();
 
   for (let iter = 0; iter < 3; iter++) {
@@ -394,7 +441,6 @@ function layoutComponent(
       }
 
       // 6b. Push any succeeding nodes / sibling containers right if cId intrudes
-      // Track containers already shifted during this container's pass to avoid compounding
       const processedDiffContainers = new Set<ID>();
 
       for (let pIdx = span.minPIdx; pIdx <= span.maxPIdx; pIdx++) {
@@ -414,7 +460,6 @@ function layoutComponent(
           const diffCont = getOutermostDiffContainer(v, cChain);
 
           if (diffCont && containerSpan.has(diffCont)) {
-            // Only shift this container once across all its nodes in this pass
             if (!processedDiffContainers.has(diffCont)) {
               processedDiffContainers.add(diffCont);
               const vBounds = getContainerSecBounds(diffCont);
