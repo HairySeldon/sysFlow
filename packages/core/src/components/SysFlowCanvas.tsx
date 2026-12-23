@@ -242,6 +242,33 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
     }
   }, [effectiveDrawingEdge]);
 
+  const sortedContainers = useMemo(() => {
+    const depthCache = new Map<ID, number>();
+
+    const getDepth = (id: ID, visiting = new Set<ID>()): number => {
+      if (depthCache.has(id)) return depthCache.get(id)!;
+      if (visiting.has(id)) return 0; // cycle guard
+      visiting.add(id);
+
+      const parentId = graph.containers[id]?.parentId;
+      const depth =
+        parentId && graph.containers[parentId]
+          ? getDepth(parentId, visiting) + 1
+          : 0;
+
+      depthCache.set(id, depth);
+      return depth;
+    };
+
+    return (Object.values(graph.containers) as ContainerEntity[])
+      .map((container, index) => ({
+        container,
+        depth: getDepth(container.id),
+        index,
+      }))
+      .sort((a, b) => a.depth - b.depth || a.index - b.index);
+  }, [graph.containers]);
+
   const resolvedPortOptions: ComputePortOptions = useMemo(
     () => ({
       direction,
@@ -1360,7 +1387,7 @@ export const SysFlowCanvas: React.FC<SysFlowCanvasProps> = ({
           className="sysflow-containers-layer"
           style={{ position: 'absolute', zIndex: 1, pointerEvents: 'none' }}
         >
-          {containersList.map((container: ContainerEntity) => {
+          {sortedContainers.map(({ container, depth }) => {
             const containerLayout = layout.containers[container.id];
             if (!containerLayout) return null;
 
