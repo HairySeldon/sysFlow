@@ -178,6 +178,58 @@ function layoutComponent(
     for (const id of ids) rankMap.set(id, rank);
   }
 
+  // Anchor isolated nodes inside containers to their container's entry rank
+  // so they don't float to global Rank 0 alongside unrelated root nodes.
+  const hasEdge = new Set<ID>();
+  for (const e of componentEdges) {
+    hasEdge.add(e.sourceId);
+    hasEdge.add(e.targetId);
+  }
+
+  const emptyDummy = new Map<ID, ID | null>();
+  const containerConnectedRankBounds = new Map<ID, { minR: number; maxR: number }>();
+  for (const id of componentLeafIds) {
+    if (!hasEdge.has(id)) continue;
+    const r = rankMap.get(id)!;
+    for (const cId of getContainerChain(id, graph, emptyDummy)) {
+      const b = containerConnectedRankBounds.get(cId);
+      if (!b) {
+        containerConnectedRankBounds.set(cId, { minR: r, maxR: r });
+      } else {
+        b.minR = Math.min(b.minR, r);
+        b.maxR = Math.max(b.maxR, r);
+      }
+    }
+  }
+
+  for (const id of componentLeafIds) {
+    if (hasEdge.has(id)) continue;
+    const chain = getContainerChain(id, graph, emptyDummy);
+    if (chain.length === 0) continue;
+
+    let targetRank: number | null = null;
+    for (let i = chain.length - 1; i >= 0; i--) {
+      const b = containerConnectedRankBounds.get(chain[i]);
+      if (b) {
+        targetRank = isReverse ? b.maxR : b.minR;
+        break;
+      }
+    }
+
+    const currRank = rankMap.get(id)!;
+    if (targetRank !== null && targetRank !== currRank) {
+      const currArr = layers.get(currRank);
+      if (currArr) {
+        const idx = currArr.indexOf(id);
+        if (idx !== -1) currArr.splice(idx, 1);
+        if (currArr.length === 0) layers.delete(currRank);
+      }
+      if (!layers.has(targetRank)) layers.set(targetRank, []);
+      layers.get(targetRank)!.push(id);
+      rankMap.set(id, targetRank);
+    }
+  }
+
   // 2. Virtual dummy nodes for long edges (span > 1)
   const dummyIds = new Set<ID>();
   const dummyParents = new Map<ID, ID | null>();
@@ -246,16 +298,35 @@ function layoutComponent(
       const prevPos = new Map<ID, number>();
       orderedLayersMap.get(prevRank)!.forEach((id, idx) => prevPos.set(id, idx));
 
+      const nextPos = new Map<ID, number>();
+      if (li + 1 < sortedRankKeys.length) {
+        orderedLayersMap.get(sortedRankKeys[li + 1])!.forEach((id, idx) => nextPos.set(id, idx));
+      }
+
       const currIds = orderedLayersMap.get(currRank)!;
       const barycenter = new Map<ID, number>();
       currIds.forEach((id, idx) => {
-        const neighbors = Array.from(layeredInAdj.get(id) || []).filter((u) => prevPos.has(u));
-        barycenter.set(
-          id,
-          neighbors.length === 0
-            ? idx
-            : neighbors.reduce((sum, u) => sum + prevPos.get(u)!, 0) / neighbors.length
-        );
+        const upNeighbors = Array.from(layeredInAdj.get(id) || []).filter((u) => prevPos.has(u));
+        const downNeighbors = Array.from(layeredAdj.get(id) || []).filter((v) => nextPos.has(v));
+
+        if (upNeighbors.length > 0 && downNeighbors.length > 0) {
+          const upAvg = upNeighbors.reduce((s, u) => s + prevPos.get(u)!, 0) / upNeighbors.length;
+          const downAvg =
+            downNeighbors.reduce((s, v) => s + nextPos.get(v)!, 0) / downNeighbors.length;
+          barycenter.set(id, upAvg * 0.8 + downAvg * 0.2);
+        } else if (upNeighbors.length > 0) {
+          barycenter.set(
+            id,
+            upNeighbors.reduce((s, u) => s + prevPos.get(u)!, 0) / upNeighbors.length
+          );
+        } else if (downNeighbors.length > 0) {
+          barycenter.set(
+            id,
+            downNeighbors.reduce((s, v) => s + nextPos.get(v)!, 0) / downNeighbors.length
+          );
+        } else {
+          barycenter.set(id, idx);
+        }
       });
 
       orderedLayersMap.set(
@@ -270,16 +341,35 @@ function layoutComponent(
       const nextPos = new Map<ID, number>();
       orderedLayersMap.get(nextRank)!.forEach((id, idx) => nextPos.set(id, idx));
 
+      const prevPos = new Map<ID, number>();
+      if (li - 1 >= 0) {
+        orderedLayersMap.get(sortedRankKeys[li - 1])!.forEach((id, idx) => prevPos.set(id, idx));
+      }
+
       const currIds = orderedLayersMap.get(currRank)!;
       const barycenter = new Map<ID, number>();
       currIds.forEach((id, idx) => {
-        const neighbors = Array.from(layeredAdj.get(id) || []).filter((v) => nextPos.has(v));
-        barycenter.set(
-          id,
-          neighbors.length === 0
-            ? idx
-            : neighbors.reduce((sum, v) => sum + nextPos.get(v)!, 0) / neighbors.length
-        );
+        const downNeighbors = Array.from(layeredAdj.get(id) || []).filter((v) => nextPos.has(v));
+        const upNeighbors = Array.from(layeredInAdj.get(id) || []).filter((u) => prevPos.has(u));
+
+        if (downNeighbors.length > 0 && upNeighbors.length > 0) {
+          const downAvg =
+            downNeighbors.reduce((s, v) => s + nextPos.get(v)!, 0) / downNeighbors.length;
+          const upAvg = upNeighbors.reduce((s, u) => s + prevPos.get(u)!, 0) / upNeighbors.length;
+          barycenter.set(id, downAvg * 0.8 + upAvg * 0.2);
+        } else if (downNeighbors.length > 0) {
+          barycenter.set(
+            id,
+            downNeighbors.reduce((s, v) => s + nextPos.get(v)!, 0) / downNeighbors.length
+          );
+        } else if (upNeighbors.length > 0) {
+          barycenter.set(
+            id,
+            upNeighbors.reduce((s, u) => s + prevPos.get(u)!, 0) / upNeighbors.length
+          );
+        } else {
+          barycenter.set(id, idx);
+        }
       });
 
       orderedLayersMap.set(
@@ -311,7 +401,15 @@ function layoutComponent(
       common++;
     }
     const boundariesCrossed = c1.length - common + (c2.length - common);
-    return SECONDARY_GAP + boundariesCrossed * boundaryPadPerEdge;
+    const hasDummy = dummyIds.has(leftId) || dummyIds.has(rightId);
+    const baseGap = hasDummy ? SECONDARY_GAP / 2 : SECONDARY_GAP;
+    return baseGap + boundariesCrossed * boundaryPadPerEdge;
+  };
+
+  const sameGroup = (u: ID, v: ID): boolean => {
+    const c1 = getContainerChain(u, graph, dummyParents);
+    const c2 = getContainerChain(v, graph, dummyParents);
+    return c1.length > 0 && c2.length > 0 && c1[0] === c2[0];
   };
 
   const secondaryPos = CoordinateAssigner.assignBrandesKopf({
@@ -321,7 +419,8 @@ function layoutComponent(
     dummyIds,
     getBreadth,
     secondaryGap: SECONDARY_GAP,
-    getGap
+    getGap,
+    sameGroup
   });
 
   // 5. Filter to placement ranks containing real nodes
@@ -333,11 +432,13 @@ function layoutComponent(
   // Compute container spans across placement ranks
   const containerSpan = new Map<ID, { minPIdx: number; maxPIdx: number }>();
   const containerLeaves = new Map<ID, ID[]>();
+  const leafPIdx = new Map<ID, number>();
 
   for (let pIdx = 0; pIdx < placementRanks.length; pIdx++) {
     const rank = placementRanks[pIdx];
     for (const id of orderedLayersMap.get(rank) || []) {
       if (dummyIds.has(id)) continue;
+      leafPIdx.set(id, pIdx);
       for (const cId of getContainerChain(id, graph, dummyParents)) {
         const span = containerSpan.get(cId);
         if (!span) {
@@ -408,7 +509,7 @@ function layoutComponent(
     return { left: s, right: s + getBreadth(itemId) };
   };
 
-  const emptyDummyParents = new Map<ID, ID | null>();
+const emptyDummyParents = new Map<ID, ID | null>();
 
   for (let iter = 0; iter < 3; iter++) {
     for (const cId of spannedContainersDeepestFirst) {
@@ -486,42 +587,370 @@ function layoutComponent(
     }
   }
 
-  // 7. Primary-axis layout with header/padding reservation
+  // 6.5. Container-local secondary compaction (deepest-first)
+  // Moves children strictly within their post-Step-6 container span so external
+  // collision guarantees stay intact while eliminating internal horizontal voids.
+  for (const cId of spannedContainersDeepestFirst) {
+    const directChildren = (directChildrenMap.get(cId) || []).filter(
+      (id) => containerSpan.has(id) || secondaryPos.has(id)
+    );
+    if (directChildren.length <= 1) continue;
+
+    const getChildBounds = (d: ID): { left: number; right: number } => {
+      if (containerSpan.has(d)) return getContainerSecBounds(d);
+      const s = secondaryPos.get(d)!;
+      return { left: s, right: s + getBreadth(d) };
+    };
+
+    const getChildSpan = (d: ID): { minPIdx: number; maxPIdx: number } => {
+      if (containerSpan.has(d)) return containerSpan.get(d)!;
+      const p = leafPIdx.get(d)!;
+      return { minPIdx: p, maxPIdx: p };
+    };
+
+    const shiftChild = (d: ID, delta: number) => {
+      if (Math.abs(delta) < 1e-6) return;
+      if (containerSpan.has(d)) {
+        for (const leaf of containerLeaves.get(d) || []) {
+          secondaryPos.set(leaf, (secondaryPos.get(leaf) ?? 0) + delta);
+        }
+      } else {
+        secondaryPos.set(d, (secondaryPos.get(d) ?? 0) + delta);
+      }
+    };
+
+    let origMinS = Infinity;
+    let origMaxS = -Infinity;
+    for (const d of directChildren) {
+      const b = getChildBounds(d);
+      origMinS = Math.min(origMinS, b.left);
+      origMaxS = Math.max(origMaxS, b.right);
+    }
+
+    const getFreeRangeForGroup = (groupSet: Set<ID>) => {
+      let minDelta = -Infinity;
+      let maxDelta = Infinity;
+      for (const d of groupSet) {
+        const b = getChildBounds(d);
+        const span = getChildSpan(d);
+        minDelta = Math.max(minDelta, origMinS - b.left);
+        maxDelta = Math.min(maxDelta, origMaxS - b.right);
+
+        for (const sib of directChildren) {
+          if (groupSet.has(sib)) continue;
+          const sibSpan = getChildSpan(sib);
+          if (sibSpan.maxPIdx < span.minPIdx || sibSpan.minPIdx > span.maxPIdx) continue;
+          const sibB = getChildBounds(sib);
+          if (sibB.right <= b.left + 1e-6) {
+            minDelta = Math.max(minDelta, sibB.right + SECONDARY_GAP - b.left);
+          } else if (sibB.left >= b.right - 1e-6) {
+            maxDelta = Math.min(maxDelta, sibB.left - SECONDARY_GAP - b.right);
+          }
+        }
+      }
+      return { minDelta, maxDelta };
+    };
+
+    const directChildSet = new Set(directChildren);
+    const resolveToDirectChild = (entityId: ID): ID | null => {
+      let curr: ID | null = entityId;
+      while (curr) {
+        if (directChildSet.has(curr)) return curr;
+        curr = graph.nodes[curr]?.parentId ?? graph.containers[curr]?.parentId ?? null;
+      }
+      return null;
+    };
+
+    const intraAdj = new Map<ID, Set<ID>>();
+    for (const d of directChildren) intraAdj.set(d, new Set());
+    for (const e of componentEdges) {
+      const a = resolveToDirectChild(e.sourceId);
+      const b = resolveToDirectChild(e.targetId);
+      if (a && b && a !== b) {
+        intraAdj.get(a)!.add(b);
+        intraAdj.get(b)!.add(a);
+      }
+    }
+
+    // 6.5a. Align nodes/sub-containers toward their intra-container neighbors
+    for (let pass = 0; pass < 2; pass++) {
+      for (const d of directChildren) {
+        const neighbors = Array.from(intraAdj.get(d) || []);
+        if (neighbors.length === 0) continue;
+
+        const avgNeighborCenter =
+          neighbors.reduce((sum, n) => {
+            const nb = getChildBounds(n);
+            return sum + (nb.left + nb.right) / 2;
+          }, 0) / neighbors.length;
+
+        const b = getChildBounds(d);
+        const desiredDelta = avgNeighborCenter - (b.left + b.right) / 2;
+        const { minDelta, maxDelta } = getFreeRangeForGroup(new Set([d]));
+        if (minDelta <= maxDelta) {
+          shiftChild(d, Math.max(minDelta, Math.min(maxDelta, desiredDelta)));
+        }
+      }
+    }
+
+    // 6.5b. Pull disconnected intra-container components inward toward the main component
+    const visitedComp = new Set<ID>();
+    const intraComps: ID[][] = [];
+    for (const d of directChildren) {
+      if (visitedComp.has(d)) continue;
+      const comp: ID[] = [];
+      const queue: ID[] = [d];
+      visitedComp.add(d);
+      while (queue.length > 0) {
+        const curr = queue.shift()!;
+        comp.push(curr);
+        for (const nxt of intraAdj.get(curr) || []) {
+          if (!visitedComp.has(nxt)) {
+            visitedComp.add(nxt);
+            queue.push(nxt);
+          }
+        }
+      }
+      intraComps.push(comp);
+    }
+
+    if (intraComps.length > 1) {
+      const compSize = (comp: ID[]) =>
+        comp.reduce(
+          (sum, id) =>
+            sum + (containerSpan.has(id) ? containerLeaves.get(id)?.length || 1 : 1),
+          0
+        );
+      intraComps.sort((a, b) => compSize(b) - compSize(a));
+      const anchorComp = intraComps[0];
+
+      const getGroupCenter = (comp: ID[]) => {
+        let minL = Infinity;
+        let maxR = -Infinity;
+        for (const id of comp) {
+          const b = getChildBounds(id);
+          minL = Math.min(minL, b.left);
+          maxR = Math.max(maxR, b.right);
+        }
+        return (minL + maxR) / 2;
+      };
+
+      const anchorCenter = getGroupCenter(anchorComp);
+      const others = intraComps
+        .slice(1)
+        .sort(
+          (a, b) =>
+            Math.abs(getGroupCenter(a) - anchorCenter) -
+            Math.abs(getGroupCenter(b) - anchorCenter)
+        );
+
+      for (const comp of others) {
+        const desiredDelta = anchorCenter - getGroupCenter(comp);
+        const { minDelta, maxDelta } = getFreeRangeForGroup(new Set(comp));
+        if (minDelta <= maxDelta) {
+          const clamped = Math.max(minDelta, Math.min(maxDelta, desiredDelta));
+          for (const id of comp) {
+            shiftChild(id, clamped);
+          }
+        }
+      }
+    }
+  }
+
+// 6.6a. Pull root-level nodes toward their connected neighbors within free rank space
+  const rootAdj = new Map<ID, Set<ID>>();
+  for (const pIdxLayers of orderedRealLayers) {
+    for (const id of pIdxLayers) rootAdj.set(id, new Set());
+  }
+  for (const e of componentEdges) {
+    if (rootAdj.has(e.sourceId) && rootAdj.has(e.targetId)) {
+      rootAdj.get(e.sourceId)!.add(e.targetId);
+      rootAdj.get(e.targetId)!.add(e.sourceId);
+    }
+  }
+
+  for (let pass = 0; pass < 2; pass++) {
+    for (let pIdx = 0; pIdx < orderedRealLayers.length; pIdx++) {
+      const layer = orderedRealLayers[pIdx];
+      for (let i = 0; i < layer.length; i++) {
+        const id = layer[i];
+        if (getContainerChain(id, graph, dummyParents).length > 0) continue;
+        const neighbors = Array.from(rootAdj.get(id) || []);
+        if (neighbors.length === 0) continue;
+
+        const curLeft = secondaryPos.get(id)!;
+        const w = getBreadth(id);
+
+        const targetCenter =
+          neighbors.reduce((sum, n) => {
+            const ns = secondaryPos.get(n)!;
+            return sum + ns + getBreadth(n) / 2;
+          }, 0) / neighbors.length;
+
+        let minLeft = -Infinity;
+        let maxRight = Infinity;
+
+        if (i > 0) {
+          const leftOuter = getItemOuterBounds(layer[i - 1], []);
+          minLeft = Math.max(minLeft, leftOuter.right + SECONDARY_GAP);
+        }
+        if (i < layer.length - 1) {
+          const rightOuter = getItemOuterBounds(layer[i + 1], []);
+          maxRight = Math.min(maxRight, rightOuter.left - SECONDARY_GAP);
+        }
+
+        // Also respect any pass-through container spanning this rank
+        for (const cId of spannedContainersDeepestFirst) {
+          const span = containerSpan.get(cId)!;
+          if (pIdx < span.minPIdx || pIdx > span.maxPIdx) continue;
+          const cb = getContainerSecBounds(cId);
+          if (cb.right <= curLeft + 1e-6) {
+            minLeft = Math.max(minLeft, cb.right + SECONDARY_GAP);
+          } else if (cb.left >= curLeft + w - 1e-6) {
+            maxRight = Math.min(maxRight, cb.left - SECONDARY_GAP);
+          }
+        }
+
+        if (minLeft <= maxRight - w) {
+          const desiredLeft = targetCenter - w / 2;
+          secondaryPos.set(id, Math.max(minLeft, Math.min(maxRight - w, desiredLeft)));
+        }
+      }
+    }
+  }
+
+  // 6.6b. Collapse empty secondary-axis bands across the entire component
+  const MAX_BAND_GAP = SECONDARY_GAP * 2;
+  const occupiedIntervals: Array<{ left: number; right: number }> = [];
+
+  for (const pIdxLayers of orderedRealLayers) {
+    for (const id of pIdxLayers) {
+      const s = secondaryPos.get(id)!;
+      occupiedIntervals.push({ left: s, right: s + getBreadth(id) });
+    }
+  }
+  for (const cId of spannedContainersDeepestFirst) {
+    occupiedIntervals.push(getContainerSecBounds(cId));
+  }
+
+  if (occupiedIntervals.length > 0) {
+    occupiedIntervals.sort((a, b) => a.left - b.left);
+    const bands: Array<{ left: number; right: number }> = [{ ...occupiedIntervals[0] }];
+    for (let i = 1; i < occupiedIntervals.length; i++) {
+      const cur = occupiedIntervals[i];
+      const last = bands[bands.length - 1];
+      if (cur.left <= last.right + MAX_BAND_GAP) {
+        last.right = Math.max(last.right, cur.right);
+      } else {
+        bands.push({ ...cur });
+      }
+    }
+
+    if (bands.length > 1) {
+      const bandShifts: number[] = [0];
+      let cumShift = 0;
+      for (let i = 1; i < bands.length; i++) {
+        cumShift += bands[i].left - bands[i - 1].right - MAX_BAND_GAP;
+        bandShifts.push(cumShift);
+      }
+
+      for (const pIdxLayers of orderedRealLayers) {
+        for (const id of pIdxLayers) {
+          const s = secondaryPos.get(id)!;
+          let bIdx = bands.length - 1;
+          for (let i = 0; i < bands.length; i++) {
+            if (s >= bands[i].left - 1e-6 && s <= bands[i].right + 1e-6) {
+              bIdx = i;
+              break;
+            }
+          }
+          if (bandShifts[bIdx] > 0) {
+            secondaryPos.set(id, s - bandShifts[bIdx]);
+          }
+        }
+      }
+    }
+  }
+
+  // 7. Primary-axis layout with overlap-aware header/padding reservation
   const nodeBoxMap = new Map<ID, LocalBox>();
   const containerBoxMap = new Map<ID, LocalBox>();
   let curPrimary = 0;
+  let prevPrimaryBottom = 0;
+
+  interface RankBorderItem {
+    left: number;
+    right: number;
+    extra: number;
+  }
+
+  const getBorderItemsForRank = (pIdx: number, isStart: boolean): RankBorderItem[] => {
+    const items: RankBorderItem[] = [];
+    const perLevelExtra = isStart
+      ? isVertical
+        ? HEADER_HEIGHT + CONTAINER_PADDING_Y
+        : CONTAINER_PADDING_X
+      : isVertical
+      ? CONTAINER_PADDING_Y
+      : CONTAINER_PADDING_X;
+
+    for (const id of orderedRealLayers[pIdx]) {
+      const chain = getContainerChain(id, graph, dummyParents);
+      let count = 0;
+      let outerMatched: ID | null = null;
+      for (const cId of chain) {
+        const span = containerSpan.get(cId);
+        const matches = isStart ? span?.minPIdx === pIdx : span?.maxPIdx === pIdx;
+        if (matches) {
+          count++;
+          if (!outerMatched) outerMatched = cId;
+        }
+      }
+      if (outerMatched) {
+        const cb = getContainerSecBounds(outerMatched);
+        items.push({ left: cb.left, right: cb.right, extra: count * perLevelExtra });
+      } else {
+        const s = secondaryPos.get(id) ?? 0;
+        items.push({ left: s, right: s + getBreadth(id), extra: 0 });
+      }
+    }
+    return items;
+  };
+
+  let prevEndItems: RankBorderItem[] = [];
+  const CONTAINER_BORDER_GAP = 24;
 
   for (let pIdx = 0; pIdx < placementRanks.length; pIdx++) {
     const entities = orderedRealLayers[pIdx];
+    const currStartItems = getBorderItemsForRank(pIdx, true);
 
-    let maxStartNesting = 0;
-    let maxEndNesting = 0;
+    if (pIdx > 0) {
+      let requiredGap = PRIMARY_GAP;
+      for (const prevItem of prevEndItems) {
+        for (const currItem of currStartItems) {
+          if (
+            prevItem.left < currItem.right + SECONDARY_GAP &&
+            prevItem.right + SECONDARY_GAP > currItem.left
+          ) {
+            requiredGap = Math.max(
+              requiredGap,
+              prevItem.extra + currItem.extra + CONTAINER_BORDER_GAP
+            );
+          }
+        }
+      }
+      curPrimary = prevPrimaryBottom + requiredGap;
+    }
+
     let hasSingleColumnContainerInLR = false;
-
     for (const id of entities) {
-      const chain = getContainerChain(id, graph, dummyParents);
-      let startsHere = 0;
-      let endsHere = 0;
-      for (const cId of chain) {
+      for (const cId of getContainerChain(id, graph, dummyParents)) {
         const span = containerSpan.get(cId);
-        if (span?.minPIdx === pIdx) startsHere++;
-        if (span?.maxPIdx === pIdx) endsHere++;
         if (!isVertical && span?.minPIdx === pIdx && span?.maxPIdx === pIdx) {
           hasSingleColumnContainerInLR = true;
         }
       }
-      maxStartNesting = Math.max(maxStartNesting, startsHere);
-      maxEndNesting = Math.max(maxEndNesting, endsHere);
     }
-
-    const startPad = isVertical
-      ? maxStartNesting * (HEADER_HEIGHT + CONTAINER_PADDING_Y)
-      : maxStartNesting * CONTAINER_PADDING_X;
-    const endPad = isVertical
-      ? maxEndNesting * CONTAINER_PADDING_Y
-      : maxEndNesting * CONTAINER_PADDING_X;
-
-    curPrimary += startPad;
 
     let maxPrimaryBreadth = hasSingleColumnContainerInLR
       ? Math.max(0, COLLAPSED_WIDTH - CONTAINER_PADDING_X * 2)
@@ -549,7 +978,8 @@ function layoutComponent(
       maxPrimaryBreadth = Math.max(maxPrimaryBreadth, pb);
     }
 
-    curPrimary += maxPrimaryBreadth + endPad + PRIMARY_GAP;
+    prevPrimaryBottom = curPrimary + maxPrimaryBreadth;
+    prevEndItems = getBorderItemsForRank(pIdx, false);
   }
 
   // 8. Wrap expanded non-empty containers in this component (deepest-first)

@@ -11,6 +11,7 @@ export interface BrandesKopfOptions {
   getBreadth: (id: ID) => number;
   secondaryGap: number;
   getGap?: (leftId: ID, rightId: ID) => number;
+  sameGroup?: (u: ID, v: ID) => boolean;
 }
 
 export class CoordinateAssigner {
@@ -19,7 +20,7 @@ export class CoordinateAssigner {
    * Returns top-left secondary-axis coordinates for every node (including dummies).
    */
   public static assignBrandesKopf(opts: BrandesKopfOptions): Map<ID, number> {
-    const { layers, adjList, inAdjList, dummyIds, getBreadth, secondaryGap, getGap } = opts;
+    const { layers, adjList, inAdjList, dummyIds, getBreadth, secondaryGap, getGap, sameGroup } = opts;
     const result = new Map<ID, number>();
     if (layers.length === 0) return result;
 
@@ -113,6 +114,14 @@ export class CoordinateAssigner {
           const m2 = Math.floor(d / 2);
           const medians = m1 === m2 ? [m1] : [m1, m2];
 
+          if (sameGroup && medians.length === 2) {
+            const u1 = neighbors[medians[0]];
+            const u2 = neighbors[medians[1]];
+            if (sameGroup(v, u2) && !sameGroup(v, u1)) {
+              medians.reverse();
+            }
+          }
+
           for (const mIdx of medians) {
             const u = neighbors[mIdx];
             const posU = localPos.get(u)!;
@@ -128,18 +137,7 @@ export class CoordinateAssigner {
       }
 
       // 2. Horizontal compaction (non-negative shifts guarantee zero collisions)
-      const sink = new Map<ID, ID>();
-      const shift = new Map<ID, number>();
       const blockX = new Map<ID, number>();
-      const blockEdges = new Map<ID, Set<ID>>(); // leftRoot -> rightRoots
-
-      for (const layer of orientedLayers) {
-        for (const id of layer) {
-          sink.set(id, id);
-          shift.set(id, Infinity);
-          if (root.get(id) === id) blockEdges.set(id, new Set());
-        }
-      }
 
       const placeBlock = (v: ID) => {
         if (blockX.has(v)) return;
@@ -152,12 +150,8 @@ export class CoordinateAssigner {
             const u = root.get(pred)!;
             placeBlock(u);
 
-            if (sink.get(v) === v) {
-              sink.set(v, sink.get(u)!);
-            }
             const sep = getSeparation(pred, w);
             blockX.set(v, Math.max(blockX.get(v)!, blockX.get(u)! + sep));
-            if (u !== v) blockEdges.get(u)!.add(v);
           }
           w = align.get(w)!;
         } while (w !== v);
@@ -166,45 +160,6 @@ export class CoordinateAssigner {
       for (const layer of orientedLayers) {
         for (const id of layer) {
           if (root.get(id) === id) placeBlock(id);
-        }
-      }
-
-      // Pull blocks toward their right neighbors in reverse topological order
-      const allRoots = Array.from(blockEdges.keys());
-      const visited = new Set<ID>();
-      const topoOrder: ID[] = [];
-      const dfsTopo = (rId: ID) => {
-        if (visited.has(rId)) return;
-        visited.add(rId);
-        for (const next of blockEdges.get(rId) || []) dfsTopo(next);
-        topoOrder.push(rId); // post-order = reverse topological order
-      };
-      for (const rId of allRoots) dfsTopo(rId);
-
-      for (const rId of topoOrder) {
-        if (blockEdges.get(rId)!.size === 0) continue;
-        // Find tightest allowable rightward pull across all nodes in block rId
-        let minRoom = Infinity;
-        let w: ID = rId;
-        do {
-          const layerArr = orientedLayers[layerOf.get(w)!];
-          const posW = localPos.get(w)!;
-          if (posW < layerArr.length - 1) {
-            const succ = layerArr[posW + 1];
-            const succRoot = root.get(succ)!;
-            if (succRoot !== rId) {
-              const room = blockX.get(succRoot)! - blockX.get(rId)! - getSeparation(w, succ);
-              minRoom = Math.min(minRoom, room);
-            }
-          }
-          w = align.get(w)!;
-        } while (w !== rId);
-
-        if (minRoom > 0 && Number.isFinite(minRoom)) {
-          // Only pull isolated/sink-free roots so aligned chains don't pull apart
-          if (sink.get(rId) !== rId || allRoots.every((other) => !blockEdges.get(other)!.has(rId))) {
-            blockX.set(rId, blockX.get(rId)! + minRoom);
-          }
         }
       }
 
@@ -245,9 +200,17 @@ export class CoordinateAssigner {
       }
     }
 
-    // Align left-biased layouts to minLayout.minL, right-biased to minLayout.maxR
+    // Align equal-width passes to minLayout edges, and center wider passes
+    // so they don't fling one side of the graph far into negative/positive space.
+    const minMid = (minLayout.minL + minLayout.maxR) / 2;
     for (const l of layouts) {
-      const delta = l.hDir === 'left' ? minLayout.minL - l.minL : minLayout.maxR - l.maxR;
+      const lWidth = l.maxR - l.minL;
+      const delta =
+        lWidth <= minWidth + 1
+          ? l.hDir === 'left'
+            ? minLayout.minL - l.minL
+            : minLayout.maxR - l.maxR
+          : minMid - (l.minL + l.maxR) / 2;
       if (delta !== 0) {
         for (const [id, cx] of l.centers.entries()) {
           l.centers.set(id, cx + delta);
